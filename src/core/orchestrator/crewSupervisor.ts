@@ -53,7 +53,7 @@ import { CrewToolHooks } from "./crewToolHooks";
 import { CrewTurns } from "./crewTurns";
 import { CrewUpdates } from "./crewUpdates";
 import { CrewWatch } from "./crewWatch";
-import { critiqueHolds } from "./critiqueHold";
+import { secondReadHolds } from "./critiqueHold";
 import { ForgeSignInWaits } from "./forgeSignInWaits";
 import { HoldRules } from "./holdRules";
 import { premiumRetryPossible } from "./holds";
@@ -82,6 +82,7 @@ import { RefusedModels } from "./refusedModels";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
+import { endAdviceAway } from "./reviewAdvices";
 import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
@@ -472,14 +473,11 @@ export class CrewSupervisor {
       readAfterTurn: (taskId) => {
         if (this.holdReadable) this.watch.readAfterTurn(taskId);
       },
-      critiqueBack: (card) => endCritiqueAway(options.tasks, card),
-      critiqueHold: (card, closeOut) =>
-        critiqueHolds(
-          card.taskId ? options.tasks.get(card.taskId) : undefined,
-          card,
-          closeOut,
-          this.now(),
-        ),
+      critiqueBack: (card) => {
+        endCritiqueAway(options.tasks, card);
+        endAdviceAway(options.tasks, card);
+      },
+      critiqueHold: (card, closeOut) => secondReadHolds(options.tasks, card, closeOut, this.now()),
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
