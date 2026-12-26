@@ -1106,7 +1106,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     host.postMessage({ fm: VERSION, type: "pressed", document: documentId }, "*");
   }
   window.addEventListener("keydown", framePressed, true);
-  post({ type: "ready", reuseReads: true });
+  // The captain's own presses, on a channel no script of the body's can speak on: the page takes the first one, sent
+  // here before the body runs (framePress.ts). Tab moves focus on to the next frame.
+  var presses = new MessageChannel();
+  var say = MessagePort.prototype.postMessage;
+  var keyOf = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "key").get;
+  presses.port1.onmessage = function () { apply(say, presses.port1, ["said"]); };
+  window.addEventListener("pointerdown", function (event) { if (event.isTrusted) apply(say, presses.port1, ["press"]); }, true);
+  window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") apply(say, presses.port1, ["tab"]); }, true);
+  parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
 })();`;
 
 /**
