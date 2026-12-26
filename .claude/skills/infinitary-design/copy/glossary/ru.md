@@ -326,6 +326,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | the checks passed | проверки пройдены | |
 | the project's host | хостинг проекта | |
 | the record (a task's record) | журнал, журнал задачи | A record of every task. |
+| Theme look: corners, lines, glow, quiet text, scroll bar | углы, линии, свечение, второстепенный текст, полоса прокрутки | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Тема: Как на устройстве / Тёмная / Светлая | Kept apart from "Оформление" (Appearance). |
 | this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills stands where the nominative or accusative reads ("её держит {computer}", "перейдёт на {to}", "покинет {from}"), never after "на компьютере" or "с", since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
