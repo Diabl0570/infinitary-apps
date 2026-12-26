@@ -4832,6 +4832,7 @@ phoneWorkspaceShow
 phoneWorkspaceTabs		
 placeAs	user	
 placeChose	computer	
+placeChoseAnyway	computer	
 placeChoseBeside	computer,task	
 placeChoseOneTask	computer	
 placeDirectedAwayWait	computer,direction	
@@ -5847,6 +5848,7 @@ recordShowEarlier	count	count
 recordSourceGone		
 recordStart		
 recordStartAgain		
+recordStartNow		
 recordStarted	who	
 recordStartedCrewmate		
 recordStartedCrewmateOn	model	
@@ -10020,6 +10022,7 @@ taskHoldLoadLine
 taskHoldParts		
 taskHoldProof		
 taskHoldRetired		
+taskHoldRoomWait		
 taskHoldStory		
 taskHoldWaits		
 taskKeptAboutClosed	closed	
@@ -10038,6 +10041,7 @@ taskLeftoversOthers	count,size	count
 taskMarkersAdded	markers	
 taskMarkersRemoved	markers	
 taskMoveCrashHeld		
+taskMoveNoRoomWait		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	
 taskNextMoveFirstmateSilent		
@@ -10101,6 +10105,10 @@ taskRecordRenewedPersonal
 taskRecordRenewedTools		
 taskRecordRenewedUpdate		
 taskRecordStartAgainRoom		
+taskStartAnywayCritical	computer	
+taskStartAnywayMemory	computer	
+taskStartAnywayProcessor	computer	
+taskStartAnywayWarning	computer	
 taskStartWaitsTag	task	
 taskStartWithFirstmate	task	
 taskStatusAnswerReady		

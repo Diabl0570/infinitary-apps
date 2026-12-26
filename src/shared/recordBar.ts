@@ -10,6 +10,7 @@ import {
   wordedLine,
   wordSaid,
 } from "./i18n/said.ts";
+import type { RoomStart } from "./placement";
 import { type TaskStatusInput, taskStatusOf } from "./taskPresentation";
 import { type ComputerMoveView, isUnstartedWork, type TaskView } from "./tasks";
 
@@ -37,8 +38,9 @@ import { type ComputerMoveView, isUnstartedWork, type TaskView } from "./tasks";
  *   under it twice, `show-card` while a decision
  *   card waits (`end_while_waiting`: the end slot stays), else null -
  *   nothing needs the captain. Work that starts by itself, queued or held
- *   for a later start, gets no Start now (no new task operation). The next
- *   slot follows the shared status's precedence, so a waiting decision
+ *   for a later start, gets no Start, except work that waits for a computer
+ *   with room: `start-anyway`, which asks once in `startAnywayAsk`'s words.
+ *   The next slot follows the shared status's precedence, so a waiting decision
  *   outranks an interruption or a blocker.
  */
 export type RecordBarEnd = "drop-task" | "stop-task" | "dismiss-question";
@@ -47,6 +49,7 @@ export type RecordBarNext =
   | "try-again"
   | "starting"
   | "start-again"
+  | "start-anyway"
   | "continue"
   | "show-card"
   | "answer-done";
@@ -80,6 +83,9 @@ export const RECORD_NEXT_LABELS: Readonly<Record<RecordBarNext, string>> = {
   },
   get starting() {
     return m.recordStarting();
+  },
+  get "start-anyway"() {
+    return m.recordStartNow();
   },
   get "start-again"() {
     return m.recordStartAgain();
@@ -145,16 +151,35 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
               ? task.startNotice
                 ? "try-again"
                 : "start"
-              : // A held turn crashed the app twice: Continue would replay it, and the
-                // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
-                mark === "interrupted" && !task.workPosture?.crashHeld
-                ? "continue"
-                : null;
+              : task.status === "open" &&
+                  task.startPolicy === "when-ready" &&
+                  !parent &&
+                  task.firstmate !== "handed" &&
+                  task.queueWait?.startNow
+                ? "start-anyway"
+                : // A held turn crashed the app twice: Continue would replay it, and the
+                  // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
+                  mark === "interrupted" && !task.workPosture?.crashHeld
+                  ? "continue"
+                  : null;
   return {
     end: mark === "starting" ? null : end,
     next,
     blocked: next === "starting" || ((next === "start" || next === "try-again") && blocked),
   };
+}
+
+const START_ANYWAY_ASK: Readonly<Record<RoomStart["short"], (at: { computer: string }) => string>> =
+  {
+    critical: m.taskStartAnywayCritical,
+    warning: m.taskStartAnywayWarning,
+    memory: m.taskStartAnywayMemory,
+    processor: m.taskStartAnywayProcessor,
+  };
+
+/** What Start now asks once on a task that waits for room: the computer it starts on, and what that computer is short of. */
+export function startAnywayAsk({ computer, short }: RoomStart): string {
+  return START_ANYWAY_ASK[short]({ computer });
 }
 
 /**
