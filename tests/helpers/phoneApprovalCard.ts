@@ -61,13 +61,22 @@ const callDesk = async (core: Core, call: StandInCall) => {
   core.services.supervisor.cards.flushBroadcast();
   return answer.text;
 };
-const deskCard = async (core: Core) =>
-  (await core.dispatch("inf:cards:list", [])).find((card) => card.id.startsWith("integration-ask-"))
-    ?.title;
+/** Putting a card away only puts it aside, so the earlier part's card stays listed beside this one. */
+let earlier = new Set<string>();
+const approvalCards = async (core: Core) =>
+  (await core.dispatch("inf:cards:list", [])).filter((card) =>
+    card.id.startsWith("integration-ask-"),
+  );
+const deskCard = async (core: Core) => {
+  const mine = (await approvalCards(core)).filter((card) => !earlier.has(card.id));
+  if (mine.length > 1) throw new Error(`One card expected: ${mine.map((card) => card.title)}`);
+  return mine[0]?.title;
+};
 
 /** Eight real calls held for the stand-in desk, a program on the test home that writes down each call it gets. */
 export async function raisePressedCard(core: Core): Promise<Record<string, unknown>> {
   await clearPhoneCards(core);
+  earlier = new Set((await approvalCards(core)).map((card) => card.id));
   desk = join(mkdtempSync(join(tmpdir(), "infinitary-phone-desk-")), "desk.json");
   writeFileSync(desk, JSON.stringify({ notes: [], tools: [...CLUB_DESK_TOOLS] }));
   await core.services.integrations.add("mcp", {
