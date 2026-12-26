@@ -44,9 +44,7 @@ import type {
   CardAnswer,
   CardSubmission,
   CardThread,
-  DropTaskReview,
   PastCard,
-  TaskLifecycleOp,
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
@@ -162,14 +160,15 @@ import type {
   PersonalInvokeResult,
   PersonalSnapshot,
   PersonalStoreChange,
-  PersonalStoreRequest,
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
+import type { PersonalStoreRequest } from "./personal/storeRequest";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
+import type { ReadGrant } from "./plugins/frameReads";
 import type {
   Appearance,
   Layout,
@@ -186,7 +185,7 @@ import type {
   QuotaSnapshotView,
   RoutingSettings,
 } from "./quota";
-import type { ReadArgs, ReadGrant, ReadName, ReadResult } from "./reads";
+import type { ReadArgs, ReadName, ReadResult } from "./reads";
 import type { ReleaseNotesView, ShownReleaseNote, StarView } from "./releaseTracking";
 import type {
   PackageUpdateAddressQuestion,
@@ -247,6 +246,7 @@ import type {
   TaskBrowserReturn,
   TaskBrowserSize,
 } from "./taskBrowser";
+import type { DropTaskReview, TaskLifecycleOp } from "./taskLifecycleOps";
 import type {
   MoveAnswer,
   MoveOptions,
