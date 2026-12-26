@@ -822,7 +822,7 @@ export class CrewStarts {
       );
       minted = await this.core.briefs.mintBrief(
         taskId,
-        brief,
+        typeof brief === "string" ? brief : brief(),
         spec.repoId,
         pictures.section,
         fromSource,
