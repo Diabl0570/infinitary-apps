@@ -1107,13 +1107,21 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   window.addEventListener("keydown", framePressed, true);
   // The captain's own presses, on a channel no script of the body's can speak on: the page takes the first one, sent
-  // here before the body runs (framePress.ts). Tab moves focus on to the next frame.
+  // here before the body runs (framePress.ts). A Tab may move focus on to the next frame, unless it is kept here.
   var presses = new MessageChannel();
   var say = MessagePort.prototype.postMessage;
+  var later = window.setTimeout;
   var keyOf = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "key").get;
   presses.port1.onmessage = function () { apply(say, presses.port1, ["said"]); };
   window.addEventListener("pointerdown", function (event) { if (event.isTrusted) apply(say, presses.port1, ["press"]); }, true);
-  window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") apply(say, presses.port1, ["tab"]); }, true);
+  window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") {
+    apply(say, presses.port1, ["tab"]);
+    later(function () { if (event.defaultPrevented) apply(say, presses.port1, ["kept"]); });
+  } }, true);
+  window.addEventListener("focusin", function (event) { if (event.isTrusted) apply(say, presses.port1, ["kept"]); }, true);
+  ["focus", "blur"].forEach(function (type) {
+    window.addEventListener(type, function (event) { if (event.isTrusted && apply(targetOf, event, []) === window) apply(say, presses.port1, [type]); }, true);
+  });
   parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
 })();`;
 
