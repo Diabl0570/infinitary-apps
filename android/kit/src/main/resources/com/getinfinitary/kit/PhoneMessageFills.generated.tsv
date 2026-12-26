@@ -1761,6 +1761,8 @@ commandWhatsNewShowWords
 communityAdd		
 communityAddNamed	name	
 communityAdded		
+communityAwayAdd	computer	
+communityAwayRead	computer	
 communityBy	author,version	
 communityDoorPanels		
 communityDoorPanelsLine		
@@ -1786,6 +1788,7 @@ communityReportNamed	name
 communityRepository		
 communityRunbooks		
 communityRunbooksPlace		
+communityShared		
 communityShowMore		
 communityTryAgain		
 communityUnreadable		
