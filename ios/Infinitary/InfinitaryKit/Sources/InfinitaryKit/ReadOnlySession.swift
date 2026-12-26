@@ -265,7 +265,7 @@ import Observation
     }
     public var changeRefusal: String? {
         if contact != "in-reach" { return PhoneMessages.phoneSessionOutOfReach(computer: mac.name) }
-        if access != "full" { return PhoneUpdate.side(phone: PhoneContract.version, computer: homeVersion).words(computer: mac.name) }
+        if mac.name.isEmpty { return PhoneUpdate.side(phone: PhoneContract.version, computer: homeVersion).words(computer: mac.name) }
         return nil
     }
     /// Where the connection is: what gates reads and changes. The words a person reads are `reach`.

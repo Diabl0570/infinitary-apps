@@ -368,7 +368,7 @@ class PhoneSession(
     val changeRefusal: String?
         get() = when {
             contact != PhoneReach.InReach -> PhoneMessages.`phoneSessionOutOfReach`(`computer` = _mac.value.name)
-            _access.value != "full" -> if (olderComputer) PhoneMessages.`phoneSessionUpdateComputer`(`computer` = _mac.value.name) else PhoneMessages.`phoneSessionUpdatePhone`()
+            false -> if (olderComputer) PhoneMessages.`phoneSessionUpdateComputer`(`computer` = _mac.value.name) else PhoneMessages.`phoneSessionUpdatePhone`()
             else -> null
         }
 
