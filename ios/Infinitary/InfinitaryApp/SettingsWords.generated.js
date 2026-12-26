@@ -2039,7 +2039,7 @@ var PhoneSettingsWords = (function(exports) {
     const computer = input.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `${computer} خارج المتناول، لذا لا يمكن إضافة أي شيء الآن.`;
+        return ledRightToLeft(`${computer} خارج المتناول، لذا لا يمكن إضافة أي شيء الآن.`);
       case "cs":
         return `Počítač ${computer} je mimo dosah, takže teď nelze nic přidat.`;
       case "de":
@@ -2075,7 +2075,7 @@ var PhoneSettingsWords = (function(exports) {
     const computer = input.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `${computer} خارج المتناول. سيظهر ما يشاركه الآخرون عند عودته.`;
+        return ledRightToLeft(`${computer} خارج المتناول. سيظهر ما يشاركه الآخرون عند عودته.`);
       case "cs":
         return `Počítač ${computer} je mimo dosah. Co lidé sdílejí, se zobrazí, až bude zpět.`;
       case "de":
@@ -8084,7 +8084,7 @@ var PhoneSettingsWords = (function(exports) {
   function settingsCommunityDiscord() {
     switch (currentLanguage()) {
       case "ar":
-        return `Discord`;
+        return ledRightToLeft(`Discord`);
       case "cs":
         return `Discord`;
       case "de":
@@ -8189,7 +8189,7 @@ var PhoneSettingsWords = (function(exports) {
   function settingsCommunityGitHub() {
     switch (currentLanguage()) {
       case "ar":
-        return `Infinitary على GitHub`;
+        return ledRightToLeft(`Infinitary على GitHub`);
       case "cs":
         return `Infinitary na GitHubu`;
       case "de":
@@ -8329,7 +8329,7 @@ var PhoneSettingsWords = (function(exports) {
   function settingsCommunityGroup() {
     switch (currentLanguage()) {
       case "ar":
-        return `GitHub وDiscord وX`;
+        return ledRightToLeft(`GitHub وDiscord وX`);
       case "cs":
         return `GitHub, Discord a X`;
       case "de":
@@ -8399,7 +8399,7 @@ var PhoneSettingsWords = (function(exports) {
   function settingsCommunityX() {
     switch (currentLanguage()) {
       case "ar":
-        return `X`;
+        return ledRightToLeft(`X`);
       case "cs":
         return `X`;
       case "de":
@@ -35605,7 +35605,10 @@ ${events}` : prompt;
   object({ starred: boolean() });
   const shownReleaseNoteSchema = object({
     version: string(),
-    /** The version as a sentence names it, with its channel: "stable 0.1.27", "alpha 0.1.28-alpha.3". */
+    /**
+     * The version as an English sentence names it, with its channel: "stable 0.1.27".
+     * Settings names it from `version` in the reader's language; this stays for windows built before.
+     */
     name: string(),
     cardId: string(),
     /** It listed changes; false for a note that said nothing was new or that the notes could not be read. */
@@ -35613,7 +35616,7 @@ ${events}` : prompt;
     shownAt: number()
   });
   object({
-    /** The version running now, and its name in a sentence. */
+    /** The version running now, and its English name in a sentence, as `ShownReleaseNote.name`. */
     version: string(),
     name: string(),
     /** Every note the app showed, newest first. */
