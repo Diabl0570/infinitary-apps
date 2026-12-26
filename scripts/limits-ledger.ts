@@ -810,6 +810,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CLASSIFIER_MAX_OUTPUT_TOKENS: physical("a cut-short answer is still read for its option word"),
   },
   // INF-6664's approved plan set 12 rows; the captain's review choice puts rows marked new first, then oldest first.
+  "src/core/orchestrator/sharedAnswers.ts": {
+    FILED_ANSWERS_MAX: physical(
+      "each answer past it is saved whole to a file; the message names its length and that file",
+    ),
+    UNFILED_ANSWERS_MAX: physical(
+      "each answer past it is left out; the message names its length and the read that brings it again",
+    ),
+  },
   "src/core/orchestrator/standingWork.ts": {
     STANDING_ROW_CAP: {
       rests: "consent",
