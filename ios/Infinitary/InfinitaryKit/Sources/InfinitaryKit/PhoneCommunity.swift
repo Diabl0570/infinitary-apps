@@ -30,7 +30,7 @@ import Observation
         self.script = script
     }
 
-    public var canAdd: Bool { session.canChange && reach == .ready }
+    public var canAdd: Bool { session.canChange }
 
     /// What stands between this phone and the list. A computer out of reach has not said whether it has one.
     public var reach: Reach {

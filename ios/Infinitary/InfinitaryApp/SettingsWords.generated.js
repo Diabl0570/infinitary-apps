@@ -36053,7 +36053,7 @@ ${file.after}`);
             id: item,
             name,
             by: communityBy({ author, version: newestListed(listing).version }),
-            description,
+            description: name,
             ...state ? { state } : { add: { label: communityAdd(), name: communityAddNamed({ name }) } },
             ...why && !state ? { error: refusalWords(why) } : {}
           };

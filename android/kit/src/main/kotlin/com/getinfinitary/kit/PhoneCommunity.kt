@@ -70,7 +70,7 @@ class PhoneCommunity(
     private var newest = 0
     private var built = 0
 
-    val canAdd: Boolean get() = home.canChange && home.reach == Reach.Ready
+    val canAdd: Boolean get() = home.canChange
 
     suspend fun build() {
         val script = script ?: return

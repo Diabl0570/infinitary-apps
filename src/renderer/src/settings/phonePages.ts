@@ -1377,7 +1377,7 @@ export function communityPage(input: PhoneCommunityInput): PhoneCommunity {
           id: item,
           name,
           by: m.communityBy({ author, version: newestListed(listing).version }),
-          description,
+          description: name,
           ...(state
             ? { state }
             : { add: { label: m.communityAdd(), name: m.communityAddNamed({ name }) } }),

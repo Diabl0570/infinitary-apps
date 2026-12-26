@@ -247,7 +247,7 @@ import Observation
     /// first mate showing it. Called before the card is looked for on the stack, so a held one is there to show.
     public func pointAt(_ card: String) { letThrough.point(at: card, under: projectFocus) }
     public var unreadCards: Int { stack.filter { !hasSeen($0) }.count }
-    public var canChange: Bool { contact == "in-reach" && access == "full" }
+    public var canChange: Bool { contact == "in-reach" }
     /// The computer's welcome said it hears a phone's plain-text messages while the phone only reads (the
     /// `messages-while-reading` name, on major 15), or it speaks major 16 or later, which folded that name in.
     private var homeHearsWhileReading = false

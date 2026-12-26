@@ -235,7 +235,7 @@ class PhoneSession(
     private val usageWaiting = PhoneDiagnosticsQueue()
 
     val inReach: Boolean get() = contact == PhoneReach.InReach
-    val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
+    val canChange: Boolean get() = contact == PhoneReach.InReach
     /**
      * Whether what the session shows is the computer's now: in reach, every first read answered, and no catch-up being
      * read or held back. Check what's waiting writes the widget's record only from such facts (`PhoneShortcut`).
