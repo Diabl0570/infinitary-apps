@@ -113,7 +113,7 @@ private struct PhoneSharedSection: View {
         } trailing: {
             if let button = item.add {
                 Button(button.label) { add(item) }.buttonStyle(PhoneChoiceStyle(.secondary))
-                    .disabled(!community.canAdd || community.adding.contains(item.id))
+                    .disabled(community.adding.contains(item.id))
                     .accessibilityLabel(button.name).accessibilityIdentifier("community-add-\(item.id)")
                     .phoneStop("community-add-\(item.id)", ring, outset: 4)
             } else if let state = item.state {
