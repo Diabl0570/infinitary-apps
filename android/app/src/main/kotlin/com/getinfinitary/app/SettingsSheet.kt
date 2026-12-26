@@ -340,6 +340,10 @@ fun SettingsSheet(
                                     openPage(section)
                                 }
                             }
+                            // Its links need no computer, so out of reach it waits for no reading.
+                            communityPage?.takeIf { settingsRead || session.isSample || reach != PhoneReach.InReach }?.let { shown ->
+                                SettingsRow(PhoneMessages.`panelSettingsCommunity`(), shown.summary, null, "settings-community") { openPage(SettingsPage.Community) }
+                            }
                             if (googleState?.read == true) {
                                 SettingsRow(
                                     PhoneMessages.`phoneSettingsIntegrations`(),
@@ -350,10 +354,6 @@ fun SettingsSheet(
                                     ),
                                     null, "settings-integrations",
                                 ) { page = SettingsPage.Integrations }
-                            }
-                            // Its links need no computer, so out of reach it waits for no reading.
-                            communityPage?.takeIf { settingsRead || session.isSample || reach != PhoneReach.InReach }?.let { shown ->
-                                SettingsRow(PhoneMessages.`panelSettingsCommunity`(), shown.summary, null, "settings-community") { openPage(SettingsPage.Community) }
                             }
                         }
                     } else {
