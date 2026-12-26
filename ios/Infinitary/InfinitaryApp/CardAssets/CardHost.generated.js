@@ -35744,9 +35744,14 @@ ${startersHtml()}`;
         if (track.kind !== kind) continue;
         const { deviceId: _asked, groupId: _group, ...rest } = track.constraints;
         const constraints = { ...rest, deviceId: { exact: deviceId } };
+        track.picking += 1;
         const real = await this.openDevice(capture2, kind, constraints);
+        track.picking -= 1;
         if (real === null) return;
-        if ("ok" in real) return;
+        if ("ok" in real) {
+          if (track.real?.readyState === "ended") this.trackEnded(capture2, track);
+          return;
+        }
         if (!capture2.tracks.has(track)) {
           real.stop();
           continue;
@@ -35887,6 +35892,7 @@ ${startersHtml()}`;
           kind,
           constraints: ask[kind] ?? {},
           real: null,
+          picking: 0,
           feed: null,
           port
         };
@@ -35921,7 +35927,7 @@ ${startersHtml()}`;
     attach(capture2, track, real) {
       track.real = real;
       real.addEventListener("ended", () => {
-        if (track.real === real) this.trackEnded(capture2, track);
+        if (track.real === real && !track.picking) this.trackEnded(capture2, track);
       });
       track.feed = this.deps.feed(
         track.kind,
@@ -36370,6 +36376,7 @@ ${startersHtml()}`;
         offers = given.offers && open2() !== void 0;
         used ||= given.used;
       },
+      documentGone: () => door?.documentGone(),
       async order(order2) {
         switch (order2.do) {
           case "allow":
@@ -37319,6 +37326,7 @@ svg { ${pinned} }
       return;
     }
     if (message.type === "ready") {
+      if (documentID && message.document && message.document !== documentID) capture.documentGone();
       if (documentID || !message.document) return;
       documentID = message.document;
       reuseReads = message.reuseReads === true;
