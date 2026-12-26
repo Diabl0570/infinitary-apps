@@ -1127,7 +1127,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     function tell(word, event) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, []))]]); }
     presses.port1.onmessage = function (event) { tell("said", event); };
     window.addEventListener("pointerdown", function (event) { if (event.isTrusted) tell("press", event); }, true);
-    window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") {
+    window.addEventListener("keydown", function (event) { if (!event.isTrusted) return; if (apply(keyOf, event, []) !== "Tab") tell("key", event); else {
       tell("tab", event);
       later(function () { if (event.defaultPrevented) tell("kept", event); });
     } }, true);
