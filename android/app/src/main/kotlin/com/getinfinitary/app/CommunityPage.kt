@@ -82,7 +82,7 @@ private fun SharedSection(section: PhoneCommunityPage.Section, changes: Boolean,
                 },
             ) {
                 val button = item.add
-                if (button != null) PhoneButton(button.label, enabled = changes, tag = "community-add-${item.id}", spoken = button.name) { add(item.id) }
+                if (button != null) PhoneButton(button.label, enabled = true, tag = "community-add-${item.id}", spoken = button.name) { add(section.id) }
                 else item.state?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.testTag("community-state-${item.id}")) }
             }
         }
