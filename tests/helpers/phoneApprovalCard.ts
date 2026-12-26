@@ -1,7 +1,11 @@
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Core } from "@core/index";
 import * as m from "@shared/i18n/messages.generated";
-import { CLUB_DESK_NAME, CLUB_DESK_NINE } from "../e2e/scenarios/clubDesk";
+import { CLUB_DESK_NAME, CLUB_DESK_NINE, CLUB_DESK_TOOLS } from "../e2e/scenarios/clubDesk";
 import type { StandInCall } from "../e2e/scenarios/mcpNotes";
+import { type NotesBook, toolCallNote } from "./mcpStandIn";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 /**
@@ -43,4 +47,65 @@ export function joinApprovalCard(core: Core): { title: string; joined: string } 
   const { cards } = core.services.supervisor;
   cards.flushBroadcast();
   return { title: cards.get(id)?.title ?? "", joined: m.secretsRowsJoined() };
+}
+
+let desk = "";
+const callDesk = async (core: Core, call: StandInCall) => {
+  const answer = await core.services.integrations.call(
+    { kind: "firstmate" },
+    CLUB_DESK_NAME,
+    call.action,
+    call.input,
+    call.reason,
+  );
+  core.services.supervisor.cards.flushBroadcast();
+  return answer.text;
+};
+const deskCard = async (core: Core) =>
+  (await core.dispatch("inf:cards:list", [])).find((card) => card.id.startsWith("integration-ask-"))
+    ?.title;
+
+/** Eight real calls held for the stand-in desk, a program on the test home that writes down each call it gets. */
+export async function raisePressedCard(core: Core): Promise<Record<string, unknown>> {
+  await clearPhoneCards(core);
+  desk = join(mkdtempSync(join(tmpdir(), "infinitary-phone-desk-")), "desk.json");
+  writeFileSync(desk, JSON.stringify({ notes: [], tools: [...CLUB_DESK_TOOLS] }));
+  await core.services.integrations.add("mcp", {
+    name: CLUB_DESK_NAME,
+    runs: `'${process.execPath}' '${join(process.cwd(), "tests/helpers/mcpStandIn.ts")}' stdio modern '${desk}'`,
+  });
+  const answers: string[] = [];
+  for (const call of CLUB_DESK_NINE.slice(0, 8)) answers.push(await callDesk(core, call));
+  const [ana, bram] = CLUB_DESK_NINE as readonly [StandInCall, StandInCall];
+  const title = await deskCard(core);
+  if (!title?.includes("8")) throw new Error(`No card of eight calls: ${title} ${answers}`);
+  return {
+    title,
+    opener: m.cardAskShowAll({ count: [...(ana.input.body as string)].length }),
+    opened: "Your table is number four, beside the lemon trees.",
+    above: ana.reason,
+    left: bram.reason,
+    answers,
+  };
+}
+
+export async function joinPressedCard(core: Core): Promise<Record<string, unknown>> {
+  const answer = await callDesk(core, CLUB_DESK_NINE[8] as StandInCall);
+  return { title: await deskCard(core), answer };
+}
+
+/** What the desk was asked, oldest first, beside the eight calls that stayed ticked. */
+export async function pressedCardRan(core: Core): Promise<Record<string, unknown>> {
+  const ran = (JSON.parse(readFileSync(desk, "utf8")) as NotesBook).notes;
+  const ticked = CLUB_DESK_NINE.filter((_, row) => row !== 1).map(({ action, input }) =>
+    toolCallNote(action, input),
+  );
+  const card = await deskCard(core);
+  return {
+    done: ran.length >= ticked.length && card === undefined,
+    asTicked: JSON.stringify(ran) === JSON.stringify(ticked),
+    count: ran.length,
+    calls: ran.map((note) => note.slice(0, 60)),
+    card: card ?? null,
+  };
 }

@@ -78,6 +78,53 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         picture("approval-card-after-a-row-joined")
         bringIntoView(By.text(joined), "the joined row's tag")
         picture("approval-card-joined-row")
+        pressRunsTickedRows()
+    }
+
+    /** The phones scenario: open a long text, untick a row, let another join, press Only this time. */
+    private fun pressRunsTickedRows() {
+        val fixture = home("approval-card-press")
+        Log.i("CardJourney", "PRESS fixture $fixture")
+        val title = fixture.getString("title")
+        cardTitle(title)
+        val card = listed(title)
+        waitForBody(card)
+        CardNodes.awaitSettled()
+        val opener = fixture.getString("opener")
+        val summary = if (CardNodes.waitUntil(WAIT_MS) { device.hasObject(By.textContains(opener)) || device.hasObject(By.descContains(opener)) } &&
+            device.hasObject(By.descContains(opener))) By.descContains(opener) else By.textContains(opener)
+        bringIntoView(summary, "the long text's opener")
+        device.findObject(summary).tapWhenStill()
+        val opened = By.textContains(fixture.getString("opened"))
+        bringIntoView(opened, "the opened text")
+        picture("approval-card-long-text-opened")
+
+        val left = By.text(fixture.getString("left"))
+        bringIntoView(left, "the second row's reason")
+        CardNodes.awaitSettled()
+        fun box() = runCatching {
+            val foot = device.findObject(left).visibleBounds.top
+            device.findObjects(By.clazz("android.widget.CheckBox")).filter { it.visibleBounds.bottom <= foot }.maxByOrNull { it.visibleBounds.top }
+        }.getOrNull()
+        val tick = box() ?: run { fail("No Allow box on the second row\n${dump()}"); return }
+        tick.tapWhenStill()
+        if (!CardNodes.waitUntil(REACH_MS) { box()?.isChecked == false }) fail("The second row stayed ticked\n${dump()}")
+        picture("approval-card-one-row-unticked")
+
+        redrawn(card, "a row's joining") { home("approval-card-press-joins") }
+        if (!CardNodes.waitUntil(REACH_MS) { box()?.isChecked == false }) fail("The untick was lost once a row joined\n${dump()}")
+        bringIntoView(opened, "the text still open once a row joined")
+        settle(card, up = true)
+        if (!CardNodes.waitUntil(REACH_MS) { pressable(card, "once") }) fail("Only this time cannot be pressed\n${dump()}")
+        picture("approval-card-before-the-press")
+        requireVisible(By.res("card-action-once"), "Only this time").tapWhenStill()
+        CardNodes.waitUntil(30_000) { home("approval-card-ran").getBoolean("done") }
+        // A ninth call would come after the eighth, so the desk is read once more after a pause.
+        Thread.sleep(3_000)
+        val ran = home("approval-card-ran")
+        Log.i("CardJourney", "PRESS ran $ran")
+        if (ran.getInt("count") != 8 || !ran.getBoolean("asTicked")) fail("The press ran $ran")
+        picture("approval-card-after-the-press")
     }
 
     private fun bringIntoView(selector: BySelector, why: String) {

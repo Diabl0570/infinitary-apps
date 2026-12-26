@@ -66,6 +66,66 @@ extension PhoneJourney {
         XCTAssertTrue(joined.waitForPresence(timeout: 10), app.debugDescription)
         reveal(joined)
         picture("approval-card its joined row")
+        try await verifyPressRunsTickedRows()
+    }
+
+    /// The phones scenario: open a long text, untick a row, let another join, press Only this time.
+    private func verifyPressRunsTickedRows() async throws {
+        let fixture = try await home("approval-card-press")
+        print("PRESS fixture \(fixture)")
+        XCTAssertTrue(cardHeading(try XCTUnwrap(fixture["title"] as? String)).waitForPresence(timeout: 20), app.debugDescription)
+        waitForShownBodyRevealed()
+        func words(_ key: String) throws -> String { try XCTUnwrap(fixture[key] as? String) }
+        let body = app.webViews.descendants(matching: .any)
+        let opener = body.matching(NSPredicate(format: "label CONTAINS %@", try words("opener"))).firstMatch
+        XCTAssertTrue(opener.waitForPresence(timeout: 10), app.debugDescription)
+        reveal(opener)
+        tapOnPhone(opener)
+        let opened = body.matching(NSPredicate(format: "label CONTAINS %@", try words("opened"))).firstMatch
+        XCTAssertTrue(opened.waitForPresence(timeout: 10), "The long text never opened\n\(app.debugDescription)")
+        waitForSteadyTarget(app.scrollViews["card-scroll"].firstMatch)
+        picture("approval-card long text opened")
+
+        let above = app.webViews.staticTexts[try words("above")].firstMatch
+        let left = app.webViews.staticTexts[try words("left")].firstMatch
+        XCTAssertTrue(left.waitForPresence(timeout: 10), app.debugDescription)
+        let allows = body.matching(NSPredicate(format: "label == %@", "Allow"))
+        let place = try XCTUnwrap((0..<allows.count).first { index in
+            let y = allows.element(boundBy: index).frame.midY
+            return y > above.frame.maxY && y < left.frame.minY
+        }, "No Allow box on the second row\n\(app.debugDescription)")
+        let box = allows.element(boundBy: place)
+        reveal(box)
+        tapOnPhone(box)
+        let count = app.descendants(matching: .any).matching(identifier: "card-answers").firstMatch
+        func counts(_ start: String) {
+            let read = NSPredicate { _, _ in count.exists && count.label.hasPrefix(start) }
+            XCTAssertEqual(waitForPhonePredicate(read, object: nil, timeout: 10), .completed,
+                           "The count never read \(start)\n\(app.debugDescription)")
+        }
+        let button = app.buttons["card-action-once"]
+        reveal(button)
+        counts("7 of 8 picked")
+        reveal(box)
+        picture("approval-card one row unticked")
+
+        let joins = try await home("approval-card-press-joins")
+        XCTAssertTrue(cardHeading(try XCTUnwrap(joins["title"] as? String)).waitForPresence(timeout: 20), app.debugDescription)
+        waitForShownBodyRevealed()
+        XCTAssertTrue(opened.waitForPresence(timeout: 10), "The opened text closed once a row joined\n\(app.debugDescription)")
+        reveal(button)
+        counts("8 of 9 picked")
+        waitUntilEnabled(button)
+        picture("approval-card before the press")
+        tapOnPhone(button)
+        var ran = try await readPhoneUntil(30, read: { try await home("approval-card-ran") }) { $0["done"] as? Bool == true }
+        // A ninth call would come after the eighth, so the desk is read once more after a pause.
+        try await Task.sleep(nanoseconds: 3_000_000_000)
+        ran = try await home("approval-card-ran")
+        print("PRESS ran \(ran)")
+        XCTAssertEqual(ran["count"] as? Int, 8, "\(ran)")
+        XCTAssertEqual(ran["asTicked"] as? Bool, true, "\(ran)")
+        picture("approval-card after the press")
     }
 
     /// The crewmate's revision in place, once the phone draws it: its revised line names the new version's changes.

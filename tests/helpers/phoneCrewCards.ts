@@ -11,7 +11,13 @@ import type { RequiredAction } from "@shared/requiredActions";
 import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { AUTHOR_MEDIA, AUTHOR_URLS, authorChange, authorDescription } from "./authorStory";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
-import { joinApprovalCard, raiseApprovalCard } from "./phoneApprovalCard";
+import {
+  joinApprovalCard,
+  joinPressedCard,
+  pressedCardRan,
+  raiseApprovalCard,
+  raisePressedCard,
+} from "./phoneApprovalCard";
 import { raiseCompareCard } from "./phoneCompareCard";
 import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards";
 import { revisingCardCommand } from "./phoneRevisingCard";
@@ -460,6 +466,9 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "reader-card": raiseReaderCard,
   "approval-card": raiseApprovalCard,
   "approval-card-joins": async (core) => joinApprovalCard(core),
+  "approval-card-press": raisePressedCard,
+  "approval-card-press-joins": joinPressedCard,
+  "approval-card-ran": pressedCardRan,
   "default-card": (core) => raiseDefaultCard(core),
   "copy-card": raiseCopyCard,
   "their-card": (core) => raiseTheirCard(core),
