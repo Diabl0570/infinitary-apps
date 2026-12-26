@@ -176102,6 +176102,12 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "checks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
                     "required": [
