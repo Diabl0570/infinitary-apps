@@ -113615,6 +113615,10 @@
               "reviewOf": {
                 "type": "string"
               },
+              "advice": {
+                "type": "boolean",
+                "const": true
+              },
               "elsewhere": {
                 "type": "boolean"
               },
@@ -113797,6 +113801,10 @@
                   "kept",
                   "away"
                 ]
+              },
+              "advice": {
+                "type": "boolean",
+                "const": true
               },
               "dropped": {
                 "type": "array",
