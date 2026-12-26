@@ -93,6 +93,11 @@ export type ConnectionGuardOptions = {
    */
   local?: (host: string, port: number) => boolean;
   /**
+   * A connection to a registered loopback port inside the task's container,
+   * in place of this computer's; nothing where this computer serves it.
+   */
+  inside?: (port: number) => Duplex | undefined;
+  /**
    * Whether the captain allowed a public website's host and port over plain
    * http in its browser with Open over http (docs/task-browser.md, "Open over
    * http"), as `URL` writes the host, read at each request; none is when
@@ -236,11 +241,12 @@ export async function startConnectionGuard(
   const reach = async (
     addresses: string[],
     port: number,
+    dial = connect,
   ): Promise<{ upstream?: Duplex; noRoute: boolean }> => {
     let routed = false;
     for (const address of addresses) {
       if (closed) return { noRoute: false };
-      const upstream = connect(address, port);
+      const upstream = dial(address, port);
       track(upstream);
       const ok = await new Promise<boolean>((resolve) => {
         const timer = setTimeout(() => {
@@ -283,7 +289,11 @@ export async function startConnectionGuard(
     if (options.local?.(written, port) !== true) {
       return { ok: false, refusal: { host, kind: "private", answers } };
     }
-    const { upstream } = await reach(addresses, port);
+    const { upstream } = await reach(
+      addresses,
+      port,
+      (address) => options.inside?.(port) ?? connect(address, port),
+    );
     if (upstream) return { ok: true, upstream };
     return closed ? { ok: false } : { ok: false, refusal: { host, kind: "unreachable", answers } };
   };
