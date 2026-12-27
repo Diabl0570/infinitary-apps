@@ -1258,8 +1258,13 @@ Without it the file stays at the longest the log ever was, through a crash and a
 The cut is at the limit, not at 1,000 pages: an ordinary log passes 1,000 before its fold, and a file cut there grows again under the next saves, which then wait for the disk.
 A truncating checkpoint is not used: it holds saves off while it waits for every reader, and a standby copy's reading takes the emptied log for changes lost.
 While copies are kept on other computers, their stream decides when each log is folded, on the same thread (`docs/devices.md`, "One numbered stream").
-The thread's fold empties the drive's own cache on a Mac too (`checkpoint_fullfsync`), since the log then starts over and writes over what an answer already waited for.
-The record's main connection leaves that setting off: SQLite would use it for each new log's header as well, inside a save.
+Every fold empties the drive's own cache on a Mac too (`syncFoldsFully`,
+SQLite's `checkpoint_fullfsync`),
+since the log then starts over and is written over:
+with the plain sync,
+a power cut left a record whose newest pages were in neither file,
+and it no longer opened.
+SQLite uses the setting for each new log's header as well, so the first save after a whole fold waits for one full sync, 6 ms on a Mac at rest and 10 on a busy one.
 
 **An answer waits for the disk** (`src/core/storage/onDisk.ts`):
 SQLite answers a commit once its pages are with the system,

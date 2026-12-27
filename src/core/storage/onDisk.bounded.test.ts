@@ -4,6 +4,7 @@ import Database from "better-sqlite3";
 import { afterEach, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openDatabase } from "./db";
+import { KnowledgeStore } from "./knowledgeStore";
 import { OnDisk } from "./onDisk";
 
 // INF-19703's ask: "Once the app answers a write as saved ... that write is on disk and
@@ -191,4 +192,16 @@ it("puts a save on the disk through the real file system, and gives every answer
   syncs().shift()?.end();
   await expect(Promise.all([first, second])).resolves.toBeDefined();
   await expect(saved()).resolves.toBeUndefined();
+});
+
+// A fold's pages stay in neither file when its sync did not reach the drive and the log then
+// started over: a staged power cut left such a record, and it no longer opened.
+it("has both writers' own folds reach the drive, not only its cache", () => {
+  const dir = scratchDir("infinitary-on-disk-");
+  const record = openDatabase(dir);
+  const knowledge = KnowledgeStore.open(join(dir, "knowledge"));
+  const setting = (db: typeof record) => db.pragma("checkpoint_fullfsync", { simple: true });
+  expect([setting(record), setting(knowledge.connection())]).toEqual([1, 1]);
+  knowledge.close();
+  record.close();
 });

@@ -11,6 +11,7 @@ import {
 import { calledTool } from "../../tests/e2e/providerRequest";
 import { fakeHost } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { APP_COMMAND_TOOL_NAME } from "./axi/names";
 import { type Core, startCore } from "./index";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 
@@ -38,15 +39,20 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   return { ...real, open, default: { ...real, open } };
 });
 
-/** Which tool answers the first mate and the crewmate went on from. */
-const heard = new Set<"spawn_crewmate" | "note_progress">();
+/** Who went on from the answer to their call: the first mate's spawn, the crewmate's progress note. */
+const answered = new Set<"first mate" | "crewmate">();
 const footer: Scenario = () => (request) => {
-  const tool = request.isFirstmate ? "spawn_crewmate" : "note_progress";
-  if (calledTool(request.body, tool)) heard.add(tool);
-  if (request.isFirstmate || !request.wantsStream) return undefined;
-  return heard.has("note_progress")
-    ? { text: "The footer lines up." }
-    : { calls: [{ name: "note_progress", args: { text: "Read the footer's styles." } }] };
+  if (request.isFirstmate) {
+    if (calledTool(request.body, "spawn_crewmate")) answered.add("first mate");
+    return undefined;
+  }
+  if (!request.wantsStream) return undefined;
+  if (calledTool(request.body, APP_COMMAND_TOOL_NAME)) {
+    answered.add("crewmate");
+    return { text: "The footer lines up." };
+  }
+  const command = 'infinitary-task-axi progress --text "Read the footer styles."';
+  return { calls: [{ name: APP_COMMAND_TOOL_NAME, args: { command } }] };
 };
 
 let userDataDir: string;
@@ -93,12 +99,12 @@ it("answers the window, the first mate and a crewmate only once the record's log
   }
   expect(disk.held.length).toBe(1);
   expect(sent).toBe(false);
-  expect([...heard]).toEqual([]);
+  expect([...answered]).toEqual([]);
 
   disk.slow = false;
   for (const end of disk.held.splice(0)) end();
   await sending;
-  await vi.waitFor(() => expect([...heard].sort()).toEqual(["note_progress", "spawn_crewmate"]), {
+  await vi.waitFor(() => expect([...answered].sort()).toEqual(["crewmate", "first mate"]), {
     timeout: 60_000,
   });
 }, 150_000);

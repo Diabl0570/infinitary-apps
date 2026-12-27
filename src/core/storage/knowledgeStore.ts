@@ -7,7 +7,7 @@ import {
 } from "@shared/knowledge";
 import Database from "better-sqlite3";
 import { type AppDatabase, readDatabaseSnapshot, schemaHistoryKnown } from "./db";
-import { limitLogFile } from "./logFold";
+import { limitLogFile, syncFoldsFully } from "./logFold";
 
 /**
  * userData/knowledge/knowledge.db (docs/knowledge.md, "Where it is kept"):
@@ -486,10 +486,7 @@ export class KnowledgeStore {
       db = new Database(path);
       db.pragma("journal_mode = WAL");
       limitLogFile(db);
-      // Its log folds on this connection, unlike the record's, and what a fold
-      // wrote must outlast a power cut before the log starts over (`foldLog`).
-      // i18n-exempt: a database setting, never shown to a person
-      db.pragma("checkpoint_fullfsync = ON");
+      syncFoldsFully(db);
       db.pragma("foreign_keys = ON");
       migrate(db);
       return new KnowledgeStore(db);
