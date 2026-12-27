@@ -6223,6 +6223,7 @@
     <string name="recordMovedTo">Passage à %1$s.</string>
     <string name="recordMovedToProject">déplacée vers %2$s sous %1$s (auparavant %3$s)</string>
     <string name="recordMovedUnder">fait désormais partie de « %2$s » (%1$s)</string>
+    <string name="recordNotOnDisk">Cette modification est faite, mais le disque n’a pas confirmé son enregistrement. Une coupure de courant pourrait l’annuler.</string>
     <string name="recordNoteCrewAnotherComputer">un autre ordinateur</string>
     <string name="recordNoteCrewAnsweredAskAgain">a répondu « redemander » à %1$s pour l’équipier : l’appel restait sans réponse depuis %2$s</string>
     <plurals name="recordNoteCrewAnsweringAgain">

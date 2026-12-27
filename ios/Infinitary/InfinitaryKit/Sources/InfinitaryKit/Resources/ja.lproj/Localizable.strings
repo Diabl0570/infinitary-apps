@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "%1$@ に切り替えました。";
 "recordMovedToProject" = "%1$@ として %2$@ に移動しました（以前は %3$@）";
 "recordMovedUnder" = "「%2$@」（%1$@）の配下になりました";
+"recordNotOnDisk" = "この変更は行われましたが、保存されたことをディスクが確認できませんでした。停電が起きると元に戻る可能性があります。";
 "recordNoteCrewAnotherComputer" = "別のコンピューター";
 "recordNoteCrewAnsweredAskAgain" = "乗組員に代わって %1$@ に「もう一度尋ねてください」と応答しました：%2$@ の間、応答がありませんでした";
 "recordNoteCrewCommittedPersonal" = "個人ワークスペースで %1$@ をコミットしました";

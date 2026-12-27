@@ -359,6 +359,7 @@
   "recordMovedTo": "Đã chuyển sang {to}.",
   "recordMovedToProject": "đã chuyển sang dự án {project} thành {key} (trước đây là {was})",
   "recordMovedUnder": "giờ nằm dưới “{title}” ({key})",
+  "recordNotOnDisk": "Thay đổi này đã được thực hiện, nhưng ổ đĩa chưa xác nhận là đã lưu. Mất điện có thể làm mất thay đổi này.",
   "recordNoteCrewAnotherComputer": "một máy tính khác",
   "recordNoteCrewAnsweredAskAgain": "đã trả lời {tool} bằng “hỏi lại” thay cho thủy thủ: sau {waited} vẫn chưa có câu trả lời",
   "recordNoteCrewAnsweringAgain": {

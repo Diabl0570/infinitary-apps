@@ -5813,6 +5813,7 @@
     <string name="recordMovedTo">已換到 %1$s。</string>
     <string name="recordMovedToProject">已移到 %2$s，編號為 %1$s（原為 %3$s）</string>
     <string name="recordMovedUnder">現在位於「%2$s」（%1$s）之下</string>
+    <string name="recordNotOnDisk">這項變更已完成，但磁碟未確認已儲存。停電可能會讓它復原。</string>
     <string name="recordNoteCrewAnotherComputer">另一台電腦</string>
     <string name="recordNoteCrewAnsweredAskAgain">已替船員以「再問一次」回應 %1$s：它已 %2$s 沒有答覆</string>
     <plurals name="recordNoteCrewAnsweringAgain">

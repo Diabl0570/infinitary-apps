@@ -486,6 +486,10 @@ export class KnowledgeStore {
       db = new Database(path);
       db.pragma("journal_mode = WAL");
       limitLogFile(db);
+      // Its log folds on this connection, unlike the record's, and what a fold
+      // wrote must outlast a power cut before the log starts over (`foldLog`).
+      // i18n-exempt: a database setting, never shown to a person
+      db.pragma("checkpoint_fullfsync = ON");
       db.pragma("foreign_keys = ON");
       migrate(db);
       return new KnowledgeStore(db);

@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Zu %1$@ gewechselt.";
 "recordMovedToProject" = "als %1$@ in %2$@ verschoben (vorher %3$@)";
 "recordMovedUnder" = "jetzt unter „%2$@“ (%1$@)";
+"recordNotOnDisk" = "Diese Änderung ist gemacht, aber der Datenträger hat das Speichern nicht bestätigt. Ein Stromausfall könnte sie rückgängig machen.";
 "recordNoteCrewAnotherComputer" = "einem anderen Computer";
 "recordNoteCrewAnsweredAskAgain" = "%1$@ für das Crewmitglied mit „erneut fragen“ beantwortet: seit %2$@ ohne Antwort";
 "recordNoteCrewCommittedPersonal" = "%1$@ im persönlichen Arbeitsbereich committet";

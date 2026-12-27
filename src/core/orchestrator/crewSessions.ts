@@ -219,7 +219,9 @@ export class CrewSessions {
       // Every crewmate is told the captain's computers and which one it runs on (INF-992).
       ...this.core.placement.computersFor(crewmate.machineId),
       // Its app reads here are answerable by the quiet check; there, that computer keeps its own.
-      ...(crewmate.machineId === LOCAL_MACHINE_ID ? { openReads: task.openReads } : {}),
+      ...(crewmate.machineId === LOCAL_MACHINE_ID
+        ? { openReads: task.openReads, onDisk: this.core.options.onDisk }
+        : {}),
       // A bare command run through its command tool shows what the channel's would; a computer
       // that runs work builds its own, since a function does not cross to it.
       ...(crewmate.appCommandTool

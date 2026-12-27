@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Zmiana na model %1$@.";
 "recordMovedToProject" = "przeniesione do projektu %2$@ jako zadanie %1$@ (wcześniej %3$@)";
 "recordMovedUnder" = "teraz jest częścią zadania „%2$@” (%1$@)";
+"recordNotOnDisk" = "Ta zmiana jest wprowadzona, ale dysk nie potwierdził jej zapisania. Przerwa w zasilaniu może ją cofnąć.";
 "recordNoteCrewAnotherComputer" = "inny komputer";
 "recordNoteCrewAnsweredAskAgain" = "na wywołanie %1$@ odpowiedziano członkowi załogi „zapytaj ponownie”: przez %2$@ nie było odpowiedzi";
 "recordNoteCrewCommittedPersonal" = "utworzono commit %1$@ w osobistej przestrzeni roboczej";

@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "已換到 %1$@。";
 "recordMovedToProject" = "已移到 %2$@，編號為 %1$@（原為 %3$@）";
 "recordMovedUnder" = "現在位於「%2$@」（%1$@）之下";
+"recordNotOnDisk" = "這項變更已完成，但磁碟未確認已儲存。停電可能會讓它復原。";
 "recordNoteCrewAnotherComputer" = "另一台電腦";
 "recordNoteCrewAnsweredAskAgain" = "已替船員以「再問一次」回應 %1$@：它已 %2$@ 沒有答覆";
 "recordNoteCrewCommittedPersonal" = "已在個人工作區提交 %1$@";

@@ -6018,6 +6018,7 @@
     <string name="recordMovedTo">Moved to %1$s.</string>
     <string name="recordMovedToProject">moved to %2$s as %1$s (was %3$s)</string>
     <string name="recordMovedUnder">now under \"%2$s\" (%1$s)</string>
+    <string name="recordNotOnDisk">This change is made, but the disk did not confirm it was saved. A power cut could undo it.</string>
     <string name="recordNoteCrewAnotherComputer">another computer</string>
     <string name="recordNoteCrewAnsweredAskAgain">answered %1$s \"ask again\" for the crewmate: it had no answer for %2$s</string>
     <plurals name="recordNoteCrewAnsweringAgain">

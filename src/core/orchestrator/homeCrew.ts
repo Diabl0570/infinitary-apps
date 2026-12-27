@@ -156,6 +156,7 @@ export function startHomeCrew({
   step,
   homePersonal,
   readBrowsers,
+  onDisk,
   browserDisabled,
   crewApproval,
   actionGate,
@@ -241,6 +242,7 @@ export function startHomeCrew({
   homePersonal: Pick<HomePersonal, "live">;
   readBrowsers: () => ReturnType<typeof startTaskBrowsers>;
   browserDisabled: (taskId: string) => boolean;
+  onDisk: () => Promise<void>;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   /** The home's action gate (`ActionGate`, docs/action-gate.md). */
@@ -607,6 +609,7 @@ export function startHomeCrew({
       return readBrowsers();
     },
     browserDisabled,
+    onDisk,
     ...(taskCommands
       ? {
           taskCommands,

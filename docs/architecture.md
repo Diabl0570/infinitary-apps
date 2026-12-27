@@ -1258,6 +1258,24 @@ Without it the file stays at the longest the log ever was, through a crash and a
 The cut is at the limit, not at 1,000 pages: an ordinary log passes 1,000 before its fold, and a file cut there grows again under the next saves, which then wait for the disk.
 A truncating checkpoint is not used: it holds saves off while it waits for every reader, and a standby copy's reading takes the emptied log for changes lost.
 While copies are kept on other computers, their stream decides when each log is folded, on the same thread (`docs/devices.md`, "One numbered stream").
+The thread's fold empties the drive's own cache on a Mac too (`checkpoint_fullfsync`), since the log then starts over and writes over what an answer already waited for.
+The record's main connection leaves that setting off: SQLite would use it for each new log's header as well, inside a save.
+
+**An answer waits for the disk** (`src/core/storage/onDisk.ts`):
+SQLite answers a commit once its pages are with the system,
+which can keep them in memory for many seconds,
+so a crash of the app loses none of them and a power cut all of them.
+Whatever answers a change as saved therefore waits, off the main thread, until the logs of the record and of Knowledge are synced:
+
+- the window's and the phones' changes (`src/core/dispatcher/onceOnDisk.ts`), where a disk that refuses says the change is made but not confirmed;
+- each tool of the first mate and of a crewmate on this computer (`src/core/session/onceOnDisk.ts`), and each task command (`AxiChannel`);
+- a callback from a computer that runs work, before its answer is kept, and the home's place in that computer's events, before it says they are kept (`docs/helper/place-the-home-lost.md`).
+
+One sync of a log runs at a time, and every answer waiting when it begins shares it, so an answer waits for two at most.
+A read, a refusal and a running turn's events wait for none.
+Syncing each commit in SQLite instead (`synchronous = FULL` with `fullfsync`) was measured and refused: it held the main thread 8 ms at a middling turn and 45 ms at the slowest hundredth.
+Work nothing was answered about, such as a turn's own words as they stream, is on the disk with the next answer or fold.
+Files beside the databases keep their own rules (`src/core/storage/appendLog.ts`, `awayFile.ts`).
 
 **The rest clock** (`src/core/restClock.ts`): the background repeats a few looks every few seconds whatever else runs, and each wake of the process costs about the same however little runs on it, so those looks share one interval of five seconds instead of a timer each.
 A look repeats every whole number of its steps and runs on every such step,

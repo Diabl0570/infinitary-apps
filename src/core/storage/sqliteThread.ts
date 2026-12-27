@@ -160,6 +160,11 @@ function answer(ask) {
     case "foldLog": {
       const db = new Database(ask.path, { fileMustExist: true });
       try {
+        // Once folded, the log starts over and its pages are written over, so
+        // the database file must hold them through a power cut by then, which
+        // on a Mac takes the drive's own cache emptied too. Only here: the
+        // setting would also slow the main connection's commits.
+        db.pragma("checkpoint_fullfsync = ON");
         const checkpoint = (mode) => {
           const [{ log, checkpointed }] = db.pragma("wal_checkpoint(" + mode + ")");
           return { frames: log, folded: checkpointed };

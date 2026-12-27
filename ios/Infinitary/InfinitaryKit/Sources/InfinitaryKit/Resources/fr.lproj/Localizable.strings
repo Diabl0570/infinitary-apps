@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Passage à %1$@.";
 "recordMovedToProject" = "déplacée vers %2$@ sous %1$@ (auparavant %3$@)";
 "recordMovedUnder" = "fait désormais partie de « %2$@ » (%1$@)";
+"recordNotOnDisk" = "Cette modification est faite, mais le disque n’a pas confirmé son enregistrement. Une coupure de courant pourrait l’annuler.";
 "recordNoteCrewAnotherComputer" = "un autre ordinateur";
 "recordNoteCrewAnsweredAskAgain" = "a répondu « redemander » à %1$@ pour l’équipier : l’appel restait sans réponse depuis %2$@";
 "recordNoteCrewCommittedPersonal" = "commit %1$@ créé dans l’espace de travail personnel";

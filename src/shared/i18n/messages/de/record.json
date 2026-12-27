@@ -373,6 +373,7 @@
   "recordMovedTo": "Zu {to} gewechselt.",
   "recordMovedToProject": "als {key} in {project} verschoben (vorher {was})",
   "recordMovedUnder": "jetzt unter „{title}“ ({key})",
+  "recordNotOnDisk": "Diese Änderung ist gemacht, aber der Datenträger hat das Speichern nicht bestätigt. Ein Stromausfall könnte sie rückgängig machen.",
   "recordNoteCrewAnotherComputer": "einem anderen Computer",
   "recordNoteCrewAnsweredAskAgain": "{tool} für das Crewmitglied mit „erneut fragen“ beantwortet: seit {waited} ohne Antwort",
   "recordNoteCrewAnsweringAgain": {

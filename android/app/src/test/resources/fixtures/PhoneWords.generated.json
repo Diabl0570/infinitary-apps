@@ -4367,6 +4367,7 @@
   {"said":{"m":"recordMovedTo","a":{"to":"‹to›"}},"words":"Moved to ‹to›."},
   {"said":{"m":"recordMovedToProject","a":{"key":"‹key›","project":"‹project›","was":"‹was›"}},"words":"moved to ‹project› as ‹key› (was ‹was›)"},
   {"said":{"m":"recordMovedUnder","a":{"key":"‹key›","title":"‹title›"}},"words":"now under \"‹title›\" (‹key›)"},
+  {"said":{"m":"recordNotOnDisk"},"words":"This change is made, but the disk did not confirm it was saved. A power cut could undo it."},
   {"said":{"m":"recordNoteCrewAnotherComputer"},"words":"another computer"},
   {"said":{"m":"recordNoteCrewAnsweredAskAgain","a":{"tool":"‹tool›","waited":"‹waited›"}},"words":"answered ‹tool› \"ask again\" for the crewmate: it had no answer for ‹waited›"},
   {"said":{"m":"recordNoteCrewAnsweringAgain","a":{"count":0}},"words":"Answering again after 0 failed tries at its provider"},

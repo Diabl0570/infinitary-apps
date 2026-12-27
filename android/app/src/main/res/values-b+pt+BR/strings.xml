@@ -6223,6 +6223,7 @@
     <string name="recordMovedTo">Mudou para %1$s.</string>
     <string name="recordMovedToProject">mudou para %2$s como %1$s (era %3$s)</string>
     <string name="recordMovedUnder">agora sob “%2$s” (%1$s)</string>
+    <string name="recordNotOnDisk">Esta alteração foi feita, mas o disco não confirmou que ela foi salva. Uma queda de energia pode desfazê-la.</string>
     <string name="recordNoteCrewAnotherComputer">outro computador</string>
     <string name="recordNoteCrewAnsweredAskAgain">respondeu a %1$s com “pergunte de novo” pelo tripulante: estava sem resposta havia %2$s</string>
     <plurals name="recordNoteCrewAnsweringAgain">

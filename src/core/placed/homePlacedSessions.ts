@@ -19,6 +19,7 @@ export function startHomePlacedSessions({
   tasks,
   paths,
   beforeAct,
+  onDisk,
   homeDevices,
   browsers,
   leftRecordHome,
@@ -35,7 +36,7 @@ export function startHomePlacedSessions({
   policyOf,
 }: Pick<
   PlacedSessionsOptions,
-  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "selectors" | "policyOf"
+  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "onDisk" | "selectors" | "policyOf"
 > & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
@@ -60,6 +61,7 @@ export function startHomePlacedSessions({
     tasks,
     paths,
     beforeKept: beforeAct,
+    onDisk,
     devices: workDevices,
     onThisMac: (deviceId) => devices.onThisMac(deviceId),
     reachedByCaptainKey: (deviceId) => {

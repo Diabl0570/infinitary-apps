@@ -158,6 +158,8 @@ export type CoreServices = {
    * through the stores that own it.
    */
   recordDatabase: AppDatabase;
+  /** Resolves once everything the app saved before it is asked is on the disk (`OnDisk`). */
+  onDisk: () => Promise<void>;
   /** A card's files for the captain, read a piece at a time for a window's Save (docs/card-authoring.md). */
   cardFiles: CardFileReads;
   /** Each open card's unsent draft, which every window follows (docs/card-authoring.md, "Unsent picks follow you"). */

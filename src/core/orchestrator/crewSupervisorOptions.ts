@@ -985,6 +985,11 @@ export type CrewSupervisorOptions = {
     scheduled?: (machine: string) => boolean;
   };
   /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which a crewmate's answers wait for; absent, none waits.
+   */
+  onDisk?: () => Promise<void>;
+  /**
    * The task channel (docs/axi-commands.md): a task granted its browser gets
    * `infinitary-browser-axi` in its shell. Absent, no crewmate has a browser.
    */

@@ -40,6 +40,7 @@ import { sourceContext, sourceIdentity } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { automaticCompaction } from "../session/compaction";
 import { CREWMATE_RETRIES } from "../session/conversationRules";
+import { onceOnDisk } from "../session/onceOnDisk";
 import type { OpenReads } from "../session/openReads";
 import {
   ANTIGRAVITY_TOKEN,
@@ -89,6 +90,12 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * watchdog may answer (INF-2603); a computer that runs work keeps its own.
    */
   openReads?: OpenReads;
+  /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which each answer that is not a read waits for; a computer that
+   * runs work has its answers from this Mac, which waits there (`PlacedRequests`).
+   */
+  onDisk?: () => Promise<void>;
   /** The task worktree the crewmate operates in. */
   cwd: string;
   /**
@@ -564,7 +571,7 @@ function servedCrewmateSpec(
   const bound = bindTools(
     crewmateToolsFor(),
     spec.images ? { ...searched, onGenerateImage: spec.onGenerateImage } : searched,
-  );
+  ).map((tool) => onceOnDisk(tool, spec.onDisk));
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
   // shell; a computer that runs work saves its own (`SessionHost`).

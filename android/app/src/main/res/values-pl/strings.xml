@@ -6428,6 +6428,7 @@
     <string name="recordMovedTo">Zmiana na model %1$s.</string>
     <string name="recordMovedToProject">przeniesione do projektu %2$s jako zadanie %1$s (wcześniej %3$s)</string>
     <string name="recordMovedUnder">teraz jest częścią zadania „%2$s” (%1$s)</string>
+    <string name="recordNotOnDisk">Ta zmiana jest wprowadzona, ale dysk nie potwierdził jej zapisania. Przerwa w zasilaniu może ją cofnąć.</string>
     <string name="recordNoteCrewAnotherComputer">inny komputer</string>
     <string name="recordNoteCrewAnsweredAskAgain">na wywołanie %1$s odpowiedziano członkowi załogi „zapytaj ponownie”: przez %2$s nie było odpowiedzi</string>
     <plurals name="recordNoteCrewAnsweringAgain">

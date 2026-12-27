@@ -401,6 +401,7 @@
   "recordMovedTo": "Přesunuto na model {to}.",
   "recordMovedToProject": "přesunut do projektu {project} jako {key} (dříve {was})",
   "recordMovedUnder": "nyní pod úkolem „{title}“ ({key})",
+  "recordNotOnDisk": "Tato změna je provedena, ale disk nepotvrdil její uložení. Výpadek proudu ji může vrátit zpět.",
   "recordNoteCrewAnotherComputer": "jiný počítač",
   "recordNoteCrewAnsweredAskAgain": "za člena posádky odpověděl na {tool} „zeptat se znovu“: po dobu {waited} neměl žádnou odpověď",
   "recordNoteCrewAnsweringAgain": {

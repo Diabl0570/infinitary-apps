@@ -6018,6 +6018,7 @@
     <string name="recordMovedTo">Zu %1$s gewechselt.</string>
     <string name="recordMovedToProject">als %1$s in %2$s verschoben (vorher %3$s)</string>
     <string name="recordMovedUnder">jetzt unter „%2$s“ (%1$s)</string>
+    <string name="recordNotOnDisk">Diese Änderung ist gemacht, aber der Datenträger hat das Speichern nicht bestätigt. Ein Stromausfall könnte sie rückgängig machen.</string>
     <string name="recordNoteCrewAnotherComputer">einem anderen Computer</string>
     <string name="recordNoteCrewAnsweredAskAgain">%1$s für das Crewmitglied mit „erneut fragen“ beantwortet: seit %2$s ohne Antwort</string>
     <plurals name="recordNoteCrewAnsweringAgain">

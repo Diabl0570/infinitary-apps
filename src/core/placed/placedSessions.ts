@@ -141,6 +141,12 @@ export type PlacedSessionsOptions = {
    * forgets (docs/devices.md, "Before an act that cannot be undone").
    */
   beforeKept?: () => Promise<void>;
+  /**
+   * Resolves once everything the home saved before it is asked is on the disk
+   * (`OnDisk`): a callback's answer, and what a computer is told is kept, wait
+   * for it. Absent, nothing is waited for.
+   */
+  onDisk?: () => Promise<void>;
   tasks: TaskService;
   paths: AppPaths;
   devices: WorkDevices;

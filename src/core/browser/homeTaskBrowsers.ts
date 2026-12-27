@@ -190,6 +190,8 @@ export async function openTaskChannel(options: {
         Partial<Pick<HomeBrowsers, "lifecycleFact">>)
     | undefined;
   browserDisabled?: (taskId: string) => boolean;
+  /** What each command's answer waits for (`AxiChannelOptions.onDisk`). */
+  onDisk?: () => Promise<void>;
 }): Promise<AxiChannel | undefined> {
   const { host, tasks, browsers } = options;
   const taskCommands = host.axiProcess
@@ -202,6 +204,7 @@ export async function openTaskChannel(options: {
         // A command that reached the app keeps Pi's shell waiting for its answer.
         answering: (shell) => options.jobs.answering(shell),
         ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
+        ...(options.onDisk ? { onDisk: options.onDisk } : {}),
       }).catch((error: unknown) => {
         console.warn(
           `[task-commands] no task channel, so no crewmate has a browser or integrations: ${error instanceof Error ? error.message : String(error)}`,

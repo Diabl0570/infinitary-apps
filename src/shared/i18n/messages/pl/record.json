@@ -401,6 +401,7 @@
   "recordMovedTo": "Zmiana na model {to}.",
   "recordMovedToProject": "przeniesione do projektu {project} jako zadanie {key} (wcześniej {was})",
   "recordMovedUnder": "teraz jest częścią zadania „{title}” ({key})",
+  "recordNotOnDisk": "Ta zmiana jest wprowadzona, ale dysk nie potwierdził jej zapisania. Przerwa w zasilaniu może ją cofnąć.",
   "recordNoteCrewAnotherComputer": "inny komputer",
   "recordNoteCrewAnsweredAskAgain": "na wywołanie {tool} odpowiedziano członkowi załogi „zapytaj ponownie”: przez {waited} nie było odpowiedzi",
   "recordNoteCrewAnsweringAgain": {

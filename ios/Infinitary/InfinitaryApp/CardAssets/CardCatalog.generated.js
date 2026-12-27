@@ -154093,6 +154093,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `now under "${title}" (${key})`;
   }
+  function recordNotOnDisk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُجري هذا التغيير، لكن القرص لم يؤكد حفظه. قد يؤدي انقطاع الكهرباء إلى التراجع عنه.`;
+      case "cs":
+        return `Tato změna je provedena, ale disk nepotvrdil její uložení. Výpadek proudu ji může vrátit zpět.`;
+      case "de":
+        return `Diese Änderung ist gemacht, aber der Datenträger hat das Speichern nicht bestätigt. Ein Stromausfall könnte sie rückgängig machen.`;
+      case "es":
+        return `Este cambio está hecho, pero el disco no confirmó que se guardara. Un corte de luz podría deshacerlo.`;
+      case "fr":
+        return `Cette modification est faite, mais le disque n’a pas confirmé son enregistrement. Une coupure de courant pourrait l’annuler.`;
+      case "ja":
+        return `この変更は行われましたが、保存されたことをディスクが確認できませんでした。停電が起きると元に戻る可能性があります。`;
+      case "ko":
+        return `이 변경은 적용됐지만, 디스크가 저장을 확인하지 않았어요. 정전이 되면 변경이 취소될 수 있어요.`;
+      case "pl":
+        return `Ta zmiana jest wprowadzona, ale dysk nie potwierdził jej zapisania. Przerwa w zasilaniu może ją cofnąć.`;
+      case "pt-BR":
+        return `Esta alteração foi feita, mas o disco não confirmou que ela foi salva. Uma queda de energia pode desfazê-la.`;
+      case "ru":
+        return `Это изменение внесено, но диск не подтвердил его сохранение. Сбой питания может его отменить.`;
+      case "vi":
+        return `Thay đổi này đã được thực hiện, nhưng ổ đĩa chưa xác nhận là đã lưu. Mất điện có thể làm mất thay đổi này.`;
+      case "zh-Hans":
+        return `此更改已完成，但磁盘未确认已保存。断电可能会撤销它。`;
+      case "zh-Hant":
+        return `這項變更已完成，但磁碟未確認已儲存。停電可能會讓它復原。`;
+      case "en-XA":
+        return `[Ţĥîš çĥáñĝé îš ɱáðé, ƀûţ ţĥé ðîšķ ðîð ñöţ çöñƒîŕɱ îţ ŵáš šáṽéð. Å þöŵéŕ çûţ çöûļð ûñðö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This change is made, but the disk did not confirm it was saved. A power cut could undo it.‬`;
+    }
+    return `This change is made, but the disk did not confirm it was saved. A power cut could undo it.`;
+  }
   function recordNoteCrewAnotherComputer() {
     switch (currentLanguage()) {
       case "ar":
@@ -356315,6 +356350,7 @@ var PhoneCardCatalog = (function(exports) {
     recordMovedTo,
     recordMovedToProject,
     recordMovedUnder,
+    recordNotOnDisk,
     recordNoteCrewAnotherComputer,
     recordNoteCrewAnsweredAskAgain,
     recordNoteCrewAnsweringAgain,
@@ -365473,6 +365509,7 @@ var PhoneCardCatalog = (function(exports) {
     "recordMovedTo": ["to"],
     "recordMovedToProject": ["key", "project", "was"],
     "recordMovedUnder": ["key", "title"],
+    "recordNotOnDisk": [],
     "recordNoteCrewAnotherComputer": [],
     "recordNoteCrewAnsweredAskAgain": ["tool", "waited"],
     "recordNoteCrewAnsweringAgain": ["count"],
@@ -374636,6 +374673,7 @@ var PhoneCardCatalog = (function(exports) {
     recordMovedTo,
     recordMovedToProject,
     recordMovedUnder,
+    recordNotOnDisk,
     recordNoteCrewAnotherComputer,
     recordNoteCrewAnsweredAskAgain,
     recordNoteCrewAnsweringAgain,

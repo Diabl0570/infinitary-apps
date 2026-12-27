@@ -387,6 +387,7 @@
   "recordMovedTo": "Passage à {to}.",
   "recordMovedToProject": "déplacée vers {project} sous {key} (auparavant {was})",
   "recordMovedUnder": "fait désormais partie de « {title} » ({key})",
+  "recordNotOnDisk": "Cette modification est faite, mais le disque n’a pas confirmé son enregistrement. Une coupure de courant pourrait l’annuler.",
   "recordNoteCrewAnotherComputer": "un autre ordinateur",
   "recordNoteCrewAnsweredAskAgain": "a répondu « redemander » à {tool} pour l’équipier : l’appel restait sans réponse depuis {waited}",
   "recordNoteCrewAnsweringAgain": {

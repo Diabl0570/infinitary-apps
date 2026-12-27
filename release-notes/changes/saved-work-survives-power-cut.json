@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "saved-work-survives-power-cut",
+      "kind": "fix",
+      "area": "other",
+      "title": "Saved work survives a power cut",
+      "body": "If the computer lost power, your last few seconds of card answers, settings and task updates could be gone after a restart, though the app had shown them as saved. The app now waits until the disk holds a change before it says the change is saved. If the disk does not confirm it, the app tells you.",
+      "noPicture": "Nothing on screen looks different; what changes is when a change counts as saved.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

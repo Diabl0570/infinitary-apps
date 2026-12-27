@@ -387,6 +387,7 @@
   "recordMovedTo": "Mudou para {to}.",
   "recordMovedToProject": "mudou para {project} como {key} (era {was})",
   "recordMovedUnder": "agora sob “{title}” ({key})",
+  "recordNotOnDisk": "Esta alteração foi feita, mas o disco não confirmou que ela foi salva. Uma queda de energia pode desfazê-la.",
   "recordNoteCrewAnotherComputer": "outro computador",
   "recordNoteCrewAnsweredAskAgain": "respondeu a {tool} com “pergunte de novo” pelo tripulante: estava sem resposta havia {waited}",
   "recordNoteCrewAnsweringAgain": {

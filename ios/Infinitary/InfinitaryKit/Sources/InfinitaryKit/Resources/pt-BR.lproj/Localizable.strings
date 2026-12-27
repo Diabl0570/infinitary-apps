@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Mudou para %1$@.";
 "recordMovedToProject" = "mudou para %2$@ como %1$@ (era %3$@)";
 "recordMovedUnder" = "agora sob “%2$@” (%1$@)";
+"recordNotOnDisk" = "Esta alteração foi feita, mas o disco não confirmou que ela foi salva. Uma queda de energia pode desfazê-la.";
 "recordNoteCrewAnotherComputer" = "outro computador";
 "recordNoteCrewAnsweredAskAgain" = "respondeu a %1$@ com “pergunte de novo” pelo tripulante: estava sem resposta havia %2$@";
 "recordNoteCrewCommittedPersonal" = "fez o commit %1$@ no espaço de trabalho pessoal";

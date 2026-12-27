@@ -944,6 +944,29 @@ describe("the infinitary-files-axi command", () => {
     expect((await run(browserOnly, [])).stdout).toContain("code: NO_TOOL");
   });
 
+  // INF-19703's ask: "Once the app answers a write as saved ... that write is on disk".
+  it("answers only once the disk holds what the command saved, and says when it does not", async () => {
+    const disk = deferred<void>();
+    const onDisk = vi.fn(() => disk.promise);
+    const channel = await openChannel(undefined, undefined, onDisk);
+    const files = filesStandIn();
+    let answered = false;
+    const copying = run(channel.grant("task-a", { files }), ["get", "home:~/clips.csv"]).then(
+      (result) => {
+        answered = true;
+        return result;
+      },
+    );
+    await vi.waitFor(() => expect(onDisk).toHaveBeenCalledTimes(1), { timeout: 20_000 });
+    expect(files.calls).toEqual([["copy", "home:~/clips.csv"]]);
+    expect(answered).toBe(false);
+    disk.reject(new Error("The disk did not confirm the app's newest saves."));
+    const refused = await copying;
+    expect(refused.exitCode).toBe(1);
+    expect(decode(refused.stdout)).toMatchObject({ code: "REFUSED" });
+    expect(refused.stdout).toContain("The disk did not confirm the app's newest saves.");
+  });
+
   it("keeps a copy that runs past the shell's limit for the next command, never copying it twice", async () => {
     const channel = await openChannel();
     let release: () => void = () => {};

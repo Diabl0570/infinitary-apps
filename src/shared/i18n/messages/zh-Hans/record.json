@@ -359,6 +359,7 @@
   "recordMovedTo": "已换到 {to}。",
   "recordMovedToProject": "已移到 {project}，编号为 {key}（原为 {was}）",
   "recordMovedUnder": "现在位于“{title}”（{key}）之下",
+  "recordNotOnDisk": "此更改已完成，但磁盘未确认已保存。断电可能会撤销它。",
   "recordNoteCrewAnotherComputer": "另一台电脑",
   "recordNoteCrewAnsweredAskAgain": "已代船员以“再问一次”答复 {tool}：它在 {waited} 内都没有答案",
   "recordNoteCrewAnsweringAgain": {

@@ -6428,6 +6428,7 @@
     <string name="recordMovedTo">Переход на модель %1$s.</string>
     <string name="recordMovedToProject">перенесена в проект %2$s как задача %1$s (была %3$s)</string>
     <string name="recordMovedUnder">теперь входит в задачу «%2$s» (%1$s)</string>
+    <string name="recordNotOnDisk">Это изменение внесено, но диск не подтвердил его сохранение. Сбой питания может его отменить.</string>
     <string name="recordNoteCrewAnotherComputer">другой компьютер</string>
     <string name="recordNoteCrewAnsweredAskAgain">приложение ответило на вызов %1$s члена экипажа: «спросите ещё раз», потому что ответа не было %2$s</string>
     <plurals name="recordNoteCrewAnsweringAgain">

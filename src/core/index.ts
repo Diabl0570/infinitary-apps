@@ -5,6 +5,7 @@ import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
+import { onceOnDisk } from "./dispatcher/onceOnDisk";
 import { CoreEventBus } from "./events";
 import { unstepped } from "./freeze/passSteps";
 import { repairHandedOver } from "./homeMove/handOverRepair";
@@ -315,10 +316,13 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // (docs/freeze-recorder.md, "Work outside the pass"): its synchronous start
   // here, and a queued request's handler as `handler:` in `catalogDispatch`.
   const step = services.step ?? unstepped;
-  const dispatch = ((channel, rawArgs, actor, viewer) =>
-    step(`message:${channel}`, () => answer(channel, rawArgs, actor, viewer), {
-      tally: true,
-    })) as CoreDispatch;
+  const dispatch = onceOnDisk(
+    ((channel, rawArgs, actor, viewer) =>
+      step(`message:${channel}`, () => answer(channel, rawArgs, actor, viewer), {
+        tally: true,
+      })) as CoreDispatch,
+    services.onDisk,
+  );
   services.firstmate.bindAppDispatch(dispatch);
   const stopAppPanels = watchAppPanels({
     subscribe: (sink) => events.subscribe(sink),

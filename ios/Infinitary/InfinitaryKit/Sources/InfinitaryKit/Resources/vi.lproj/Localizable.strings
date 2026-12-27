@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Đã chuyển sang %1$@.";
 "recordMovedToProject" = "đã chuyển sang dự án %2$@ thành %1$@ (trước đây là %3$@)";
 "recordMovedUnder" = "giờ nằm dưới “%2$@” (%1$@)";
+"recordNotOnDisk" = "Thay đổi này đã được thực hiện, nhưng ổ đĩa chưa xác nhận là đã lưu. Mất điện có thể làm mất thay đổi này.";
 "recordNoteCrewAnotherComputer" = "một máy tính khác";
 "recordNoteCrewAnsweredAskAgain" = "đã trả lời %1$@ bằng “hỏi lại” thay cho thủy thủ: sau %2$@ vẫn chưa có câu trả lời";
 "recordNoteCrewCommittedPersonal" = "đã commit %1$@ trong không gian làm việc cá nhân";

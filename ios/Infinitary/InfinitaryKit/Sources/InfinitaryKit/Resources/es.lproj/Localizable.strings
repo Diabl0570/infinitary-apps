@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Cambio a %1$@.";
 "recordMovedToProject" = "se movió a %2$@ como %1$@ (antes %3$@)";
 "recordMovedUnder" = "ahora está bajo «%2$@» (%1$@)";
+"recordNotOnDisk" = "Este cambio está hecho, pero el disco no confirmó que se guardara. Un corte de luz podría deshacerlo.";
 "recordNoteCrewAnotherComputer" = "otra computadora";
 "recordNoteCrewAnsweredAskAgain" = "respondió «volver a preguntar» a %1$@ en nombre del tripulante: llevaba %2$@ sin respuesta";
 "recordNoteCrewCommittedPersonal" = "confirmó %1$@ en el espacio de trabajo personal";

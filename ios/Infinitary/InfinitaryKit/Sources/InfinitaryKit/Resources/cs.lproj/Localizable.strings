@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Přesunuto na model %1$@.";
 "recordMovedToProject" = "přesunut do projektu %2$@ jako %1$@ (dříve %3$@)";
 "recordMovedUnder" = "nyní pod úkolem „%2$@“ (%1$@)";
+"recordNotOnDisk" = "Tato změna je provedena, ale disk nepotvrdil její uložení. Výpadek proudu ji může vrátit zpět.";
 "recordNoteCrewAnotherComputer" = "jiný počítač";
 "recordNoteCrewAnsweredAskAgain" = "za člena posádky odpověděl na %1$@ „zeptat se znovu“: po dobu %2$@ neměl žádnou odpověď";
 "recordNoteCrewCommittedPersonal" = "vytvořen commit %1$@ v osobním pracovním prostoru";

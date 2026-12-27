@@ -429,6 +429,7 @@
   "recordMovedTo": "انتقل إلى {to}.",
   "recordMovedToProject": "نُقلت إلى {project} باسم {key} (كانت {was})",
   "recordMovedUnder": "أصبحت تحت «{title}» ({key})",
+  "recordNotOnDisk": "أُجري هذا التغيير، لكن القرص لم يؤكد حفظه. قد يؤدي انقطاع الكهرباء إلى التراجع عنه.",
   "recordNoteCrewAnotherComputer": "حاسوب آخر",
   "recordNoteCrewAnsweredAskAgain": "ردّ التطبيق على {tool} بـ «اسأل مجددًا» نيابةً عن فرد الطاقم: بقي بلا إجابة طوال {waited}",
   "recordNoteCrewAnsweringAgain": {

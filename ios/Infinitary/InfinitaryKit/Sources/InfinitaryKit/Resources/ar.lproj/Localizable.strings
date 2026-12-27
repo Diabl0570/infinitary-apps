@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "انتقل إلى %1$@.";
 "recordMovedToProject" = "نُقلت إلى %2$@ باسم %1$@ (كانت %3$@)";
 "recordMovedUnder" = "أصبحت تحت «%2$@» (%1$@)";
+"recordNotOnDisk" = "أُجري هذا التغيير، لكن القرص لم يؤكد حفظه. قد يؤدي انقطاع الكهرباء إلى التراجع عنه.";
 "recordNoteCrewAnotherComputer" = "حاسوب آخر";
 "recordNoteCrewAnsweredAskAgain" = "ردّ التطبيق على %1$@ بـ «اسأل مجددًا» نيابةً عن فرد الطاقم: بقي بلا إجابة طوال %2$@";
 "recordNoteCrewCommittedPersonal" = "أُنشئ الإيداع %1$@ في مساحة العمل الشخصية";

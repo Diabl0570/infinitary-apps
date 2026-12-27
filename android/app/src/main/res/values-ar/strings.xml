@@ -6838,6 +6838,7 @@
     <string name="recordMovedTo">انتقل إلى %1$s.</string>
     <string name="recordMovedToProject">نُقلت إلى %2$s باسم %1$s (كانت %3$s)</string>
     <string name="recordMovedUnder">أصبحت تحت «%2$s» (%1$s)</string>
+    <string name="recordNotOnDisk">أُجري هذا التغيير، لكن القرص لم يؤكد حفظه. قد يؤدي انقطاع الكهرباء إلى التراجع عنه.</string>
     <string name="recordNoteCrewAnotherComputer">حاسوب آخر</string>
     <string name="recordNoteCrewAnsweredAskAgain">ردّ التطبيق على %1$s بـ «اسأل مجددًا» نيابةً عن فرد الطاقم: بقي بلا إجابة طوال %2$s</string>
     <plurals name="recordNoteCrewAnsweringAgain">

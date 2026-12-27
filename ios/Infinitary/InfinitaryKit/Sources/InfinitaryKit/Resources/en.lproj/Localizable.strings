@@ -5195,6 +5195,7 @@
 "recordMovedTo" = "Moved to %1$@.";
 "recordMovedToProject" = "moved to %2$@ as %1$@ (was %3$@)";
 "recordMovedUnder" = "now under \"%2$@\" (%1$@)";
+"recordNotOnDisk" = "This change is made, but the disk did not confirm it was saved. A power cut could undo it.";
 "recordNoteCrewAnotherComputer" = "another computer";
 "recordNoteCrewAnsweredAskAgain" = "answered %1$@ \"ask again\" for the crewmate: it had no answer for %2$@";
 "recordNoteCrewCommittedPersonal" = "committed %1$@ in the personal workspace";

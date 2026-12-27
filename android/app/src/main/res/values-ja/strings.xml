@@ -5813,6 +5813,7 @@
     <string name="recordMovedTo">%1$s に切り替えました。</string>
     <string name="recordMovedToProject">%1$s として %2$s に移動しました（以前は %3$s）</string>
     <string name="recordMovedUnder">「%2$s」（%1$s）の配下になりました</string>
+    <string name="recordNotOnDisk">この変更は行われましたが、保存されたことをディスクが確認できませんでした。停電が起きると元に戻る可能性があります。</string>
     <string name="recordNoteCrewAnotherComputer">別のコンピューター</string>
     <string name="recordNoteCrewAnsweredAskAgain">乗組員に代わって %1$s に「もう一度尋ねてください」と応答しました：%2$s の間、応答がありませんでした</string>
     <plurals name="recordNoteCrewAnsweringAgain">

@@ -6428,6 +6428,7 @@
     <string name="recordMovedTo">Přesunuto na model %1$s.</string>
     <string name="recordMovedToProject">přesunut do projektu %2$s jako %1$s (dříve %3$s)</string>
     <string name="recordMovedUnder">nyní pod úkolem „%2$s“ (%1$s)</string>
+    <string name="recordNotOnDisk">Tato změna je provedena, ale disk nepotvrdil její uložení. Výpadek proudu ji může vrátit zpět.</string>
     <string name="recordNoteCrewAnotherComputer">jiný počítač</string>
     <string name="recordNoteCrewAnsweredAskAgain">za člena posádky odpověděl na %1$s „zeptat se znovu“: po dobu %2$s neměl žádnou odpověď</string>
     <plurals name="recordNoteCrewAnsweringAgain">
