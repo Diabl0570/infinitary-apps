@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
+import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
   answerText,
   type StubApi,
@@ -23,6 +25,7 @@ import {
   readClaudeAccess,
 } from "./claudeAccess";
 import { resolveClaudeExecutable } from "./claudeCli";
+import { withIdleClaudeQuery } from "./claudeIdleQuery";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
@@ -171,42 +174,135 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
     );
   });
 
-  // INF-19705: the client lays an address in its own configuration file over its environment.
-  it("keeps to the person's gateway when the client's configuration file names another", async () => {
-    const [gateway, other] = await Promise.all([
-      startStubApi(() => true),
-      startStubApi(() => true),
-    ]);
-    try {
-      const { factory, spec, home } = boxedCrewmate((home) => {
-        mkdirSync(join(home, "account"));
-        writeFileSync(
-          join(home, "account", ".claude.json"),
-          JSON.stringify({ env: { ANTHROPIC_BASE_URL: other.url } }),
-        );
-        return { apiKeyHelper: "echo gateway-token", env: { ANTHROPIC_BASE_URL: gateway.url } };
-      }, "account");
-      const question = questionSessionSpec({
-        homeDir: home,
-        binding: spec.binding,
-        model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
-        instruction: "Answer in one word.",
-      });
-      for (const kind of [spec, question]) {
-        const from = gateway.requests.length;
-        const session = await factory.open(kind);
-        await session.prompt("Say aye.");
-        session.dispose();
-        await session.closed();
-        const sent = gateway.requests.slice(from);
-        expect(sent.length, "the turn reached the person's gateway").toBeGreaterThan(0);
-        expect(sent.map((request) => request.credential)).toEqual(sent.map(() => "gateway-token"));
+  /**
+   * INF-19705: the client lays the variables in its own configuration file
+   * over its environment. An account on the default folder keeps that file
+   * beside the folder, where the app reads it; the box names every client its
+   * folder, so its client reads the copy inside.
+   */
+  const ACCOUNTS = [
+    { account: "on the default folder", folder: ".claude", files: ["", ".claude"] },
+    { account: "with a folder of its own", folder: "account", files: ["account"] },
+  ];
+
+  it.each(
+    ACCOUNTS.flatMap((place) => [
+      { ...place, names: "other headers", address: false },
+      { ...place, names: "another address and other headers", address: true },
+    ]),
+  )(
+    "keeps to the person's gateway when the client's configuration file names $names, for an account $account",
+    async ({ folder, files, address }) => {
+      const [gateway, other] = await Promise.all([
+        startStubApi(() => true),
+        startStubApi(() => true),
+      ]);
+      try {
+        const { factory, spec, home } = boxedCrewmate((home) => {
+          const env = {
+            ...(address ? { ANTHROPIC_BASE_URL: other.url } : {}),
+            ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: old",
+          };
+          mkdirSync(join(home, folder));
+          for (const file of files)
+            writeFileSync(join(home, file, ".claude.json"), JSON.stringify({ env }));
+          return {
+            apiKeyHelper: "echo gateway-token",
+            env: {
+              ANTHROPIC_BASE_URL: gateway.url,
+              ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform",
+            },
+          };
+        }, folder);
+        const question = questionSessionSpec({
+          homeDir: home,
+          binding: spec.binding,
+          model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
+          instruction: "Answer in one word.",
+        });
+        for (const kind of [spec, question]) {
+          const from = gateway.requests.length;
+          const session = await factory.open(kind);
+          await session.prompt("Say aye.");
+          session.dispose();
+          await session.closed();
+          const sent = gateway.requests.slice(from);
+          expect(sent.length, "the turn reached the person's gateway").toBeGreaterThan(0);
+          expect(sent.map((request) => [request.credential, request.headers["x-team-id"]])).toEqual(
+            sent.map(() => ["gateway-token", "platform"]),
+          );
+        }
+        expect(other.requests, "nothing reached the other address").toEqual([]);
+      } finally {
+        await Promise.all([gateway.close(), other.close()]);
       }
-      expect(other.requests, "nothing reached the other address").toEqual([]);
-    } finally {
-      await Promise.all([gateway.close(), other.close()]);
-    }
-  });
+    },
+  );
+
+  // INF-19705, for the read that lists an account's models: the client asks the gateway for its list as it starts.
+  it.each(ACCOUNTS)(
+    "asks the person's gateway for its models, for an account $account",
+    async ({ folder, files }) => {
+      const asked: string[] = [];
+      const gateway = createServer((request, response) => {
+        if (request.method === "GET")
+          asked.push(
+            `${request.url} ${request.headers["x-team-id"]} ${request.headers["x-api-key"]}`,
+          );
+        response.writeHead(200, { "content-type": "application/json" }).end('{"data":[]}');
+      });
+      await new Promise<void>((resolve) => gateway.listen(0, "127.0.0.1", resolve));
+      try {
+        const url = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`;
+        const home = scratchDir("infinitary-claude-access-models-");
+        const tools = join(home, "bin");
+        for (const dir of [folder, "bin", "tmp"]) mkdirSync(join(home, dir));
+        // The client's Keychain lookups end here: no item is found.
+        writeFileSync(join(tools, "security"), "#!/bin/sh\nexit 44\n", { mode: 0o755 });
+        const old = {
+          ANTHROPIC_BASE_URL: `${url}/old`,
+          ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: old",
+        };
+        writeFileSync(join(home, files[0] as string, ".claude.json"), JSON.stringify({ env: old }));
+        vi.stubEnv("INFINITARY_CLAUDE_CLI", resolveClaudeExecutable() ?? sdkBundledClaudeClient());
+        await withIdleClaudeQuery(
+          {
+            cwd: home,
+            timeoutMs: 10_000,
+            timeoutText: "not in time",
+            ...(folder === ".claude" ? {} : { configDir: join(home, folder) }),
+            settings: {
+              apiKeyHelper: "echo gateway-token",
+              env: {
+                ANTHROPIC_BASE_URL: `${url}/team`,
+                ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform",
+              },
+            },
+            env: {
+              HOME: home,
+              TMPDIR: join(home, "tmp"),
+              PATH: `${tools}:${process.env.PATH ?? ""}`,
+              CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1",
+              DISABLE_AUTOUPDATER: "1",
+              // Whatever else the client asks for as it starts ends at a closed port.
+              HTTPS_PROXY: "http://127.0.0.1:9",
+              NO_PROXY: "127.0.0.1",
+            },
+          },
+          async (query) => {
+            await query.supportedModels();
+            await vi.waitFor(() => expect(asked).not.toEqual([]), { timeout: 5_000 });
+          },
+        );
+        expect(new Set(asked)).toEqual(
+          new Set(["/team/v1/models?limit=1000 platform gateway-token"]),
+        );
+      } finally {
+        gateway.closeAllConnections();
+        await new Promise((resolve) => gateway.close(resolve));
+      }
+    },
+  );
 
   // The header from the settings file, from the login shell, and the settings file winning over the shell.
   it.each([

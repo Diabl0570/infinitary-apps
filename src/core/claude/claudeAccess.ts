@@ -59,8 +59,8 @@ export type ClaudeAccessSettings = {
 
 /** Those settings for one client start (`accessForClient`). */
 export type ClientClaudeAccess = ClaudeAccessSettings & {
-  /** The client's own configuration file may set another address, over its environment's. */
-  addressOverridden?: true;
+  /** The client's own configuration file may set another address or headers, over its environment's. */
+  overridden?: true;
 };
 
 export type ClaudeAccessRead = {
@@ -303,24 +303,26 @@ export function accessFlagSettings(read: ClaudeAccessRead | undefined): ClaudeAc
  * The person's access settings for the client `env` starts. The client's own
  * configuration file can hold environment variables too, which it lays over
  * the environment it was started with and under its flag settings. A file
- * that is there and cannot be read counts as setting another address: the
- * token goes only where the person's settings send it.
+ * that is there and cannot be read counts as setting others: the token and
+ * the headers go only where the person's settings send them.
  */
 export async function accessForClient(
   access: ClaudeAccessSettings | undefined,
   env: NodeJS.ProcessEnv,
 ): Promise<ClientClaudeAccess | undefined> {
-  const address = access?.env?.ANTHROPIC_BASE_URL;
-  if (address === undefined) return access;
+  if (!access?.env) return access;
   const file = await claudeConfigFile(env.CLAUDE_CONFIG_DIR ?? defaultClaudeConfigDir(env), env);
-  let set: unknown;
+  let set: Record<string, unknown> | null | undefined;
   try {
-    set = JSON.parse(await readFile(file, "utf8"))?.env?.ANTHROPIC_BASE_URL;
+    set = JSON.parse(await readFile(file, "utf8"))?.env;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return access;
-    return { ...access, addressOverridden: true };
+    return { ...access, overridden: true };
   }
-  return set === undefined || set === address ? access : { ...access, addressOverridden: true };
+  const overridden = Object.entries(access.env).some(
+    ([name, value]) => set?.[name] !== undefined && set[name] !== value,
+  );
+  return overridden ? { ...access, overridden } : access;
 }
 
 /**
@@ -343,18 +345,18 @@ const TOKEN_COMMAND_FROM_ENV = `eval "$${CLAUDE_TOKEN_COMMAND_ENV}"`;
  * command, address and gateway headers in the client's environment, with one
  * flag setting that runs the command from there. On Windows that setting is
  * the command itself: `cmd.exe` expands variables once, so those a command
- * names would stay as written if it came out of another. An address the
- * client's own configuration file would replace is a flag setting too. The
- * client lays its organization's tier over both, so where that tier sets any
- * of these, its own wins.
+ * names would stay as written if it came out of another. Where the client's
+ * own configuration file would replace the address or a header, both are flag
+ * settings too, which puts that start's flag settings in a file
+ * (`handedSettings`). The client lays its organization's tier over all of
+ * them, so where that tier sets any of these, its own wins.
  */
 export function carriedAccess(access: ClientClaudeAccess = {}): {
   env: NonNullable<ClaudeAccessSettings["env"]> & { [CLAUDE_TOKEN_COMMAND_ENV]?: string };
-  settings: { apiKeyHelper?: string; env?: { ANTHROPIC_BASE_URL: string } };
+  settings: ClaudeAccessSettings;
 } {
   const { apiKeyHelper: command, env } = access;
-  const address = access.addressOverridden ? env?.ANTHROPIC_BASE_URL : undefined;
-  const settings = address === undefined ? {} : { env: { ANTHROPIC_BASE_URL: address } };
+  const settings = access.overridden && env ? { env } : {};
   if (command === undefined) return { env: { ...env }, settings };
   if (hostPlatform() === "win32")
     return { env: { ...env }, settings: { ...settings, apiKeyHelper: command } };
