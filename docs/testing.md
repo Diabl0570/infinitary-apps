@@ -936,7 +936,7 @@ A value other than `ci` or `local` refuses rather than guess.
 ### A push's proof
 
 A push's proof is its branch check's code checks on GitHub, the `Branch push · Code checks (Linux)` job read at the pushed version, never a local run,
-though `pnpm check:quick` runs before each push ([what it settles](testing/check-quick.md);
+though `pnpm check:quick` runs before each push except a conflict repair on a batch or practice version ("A conflict repair's gate"; [what the quick check settles](testing/check-quick.md);
 INF-16644's answer,
 the captain's pick "Start the move" with "The branch check's code checks on GitHub",
 which replaces INF-2588 fix 1's lint before every push).
@@ -987,9 +987,9 @@ A break that others' changes bring into a branch file the rebase did not touch, 
 A conflict repair is a rebuild this project's batch line asked for, a change brought up to date on a batch's or practice version or on `main`, declared with `check_change conflictRepair` (`docs/forge.md`, "A change rebuilt while it waits").
 It passes one gate, its branch checks (INF-10875's plan, the captain's pick "Start now" on fix-one-gate).
 A rebuild on `main` runs no local tests before the push (the captain's pick "Skip them on main only").
-A rebuild on a batch or practice version runs focused tests first, once each, and none when nothing clashed.
+A rebuild on a batch or practice version skips the [local checks listed in the pre-push gate](testing/conflict-repair-pre-push.md) and runs focused tests once each, and none when nothing clashed.
 A rebuild whose `newBase` is a commit `main` already holds is on `main`; any other is on a batch or practice version.
-The gate stands in for everything another push runs locally: a rebuild runs no three rounds of an edited test file, no `@mac-only` case, no journey, no `pnpm check:changed` and no test file the focused tests do not name.
+A rebuild runs no three rounds of an edited test file, no `@mac-only` case, no local journey, no `pnpm check:changed` and no test file the focused tests do not name.
 On `main` too, a clash in a generated file is settled by running its script.
 Keep or renew GitHub proof as "What a task branch requests" says; [request iPhone checks as urgent when approval stays](testing/approved-rebuild-phone-priority.md).
 Repo rule: this is how this repository's crewmates work, and no app behavior reads it.
@@ -1005,12 +1005,17 @@ a test file that clashed,
 and the test files of a source file that clashed;
 a clash in a journey,
 phone or generated file runs the check that owns it ("What a task branch requests") or regenerates the file with its script.
-Run them together as `pnpm test --focused <test files>`,
-which starts them at once beside the heavy-run line on a branch built on a batch's or practice version and says why where it does not (`docs/testing/focused-tests.md`).
+Run them together as `pnpm test --focused <test files>` directly, never inside `infinitary-load-axi run`,
+which puts the command in the line the focused run bypasses ([Focused tests beside the heavy-run line](testing/focused-tests.md)).
 Then push, read the branch checks and declare the repair; the batch's own checks run everything else beside the other changes.
 When the resolution edits anything beyond the clashing files, or the repair carries a fix for the change's own failing check, the code checks prove that too before the repair is declared: the branch check's own on a branch rebuilt on `main`, and on a branch rebuilt on a batch's or practice version, whose branch check runs `pnpm check` but skips the typecheck, a plain `ci.yml` request on the branch (`docs/forge.md`, "Verification workflow requests"), which runs the typecheck and the full lint on GitHub but not the size headroom.
 Make that request only once the branch check has ended: both runs share `ci.yml`'s concurrency group for the branch, so the request cancels a branch check still running, and a push made while the request runs cancels the request.
-The trade: on `main` a break that the resolution brings in shows in the branch check, after the push, and costs one more push; on a batch or practice version one that no focused test covers shows only in the batch, so a hold of the batch becomes more likely than with the full gate.
+The trade:
+on `main` a break that the resolution brings in shows in the branch check,
+after the push,
+and costs one more push;
+on a batch or practice version a break none of the pre-push,
+branch or requested checks covers can still hold the next batch.
 A held batch's fix and the send-back of a change take the same gate ("A held batch's repair"):
 `pnpm test --focused` on the test files of the files the fix or send-back edits,
 then the push and the branch checks,

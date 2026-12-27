@@ -1,6 +1,6 @@
 # The quick check before a push
 
-`pnpm check:quick` (`scripts/check-quick.ts`) runs before each push.
+`pnpm check:quick` (`scripts/check-quick.ts`) runs before each push except a conflict repair on a batch or practice version (`docs/testing.md`, "A conflict repair's gate").
 It settles the rules that take seconds and that pushes have failed their code checks on, so a second push is not spent on them.
 It is not the push's proof: that stays the branch check's code checks on GitHub (`docs/testing.md`, "A push's proof").
 It runs no typecheck and no test, takes no place in the heavy-run line, and a CI-mode computer runs it too.
