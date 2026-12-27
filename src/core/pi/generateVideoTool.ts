@@ -58,7 +58,7 @@ export const GENERATE_VIDEO_TOOL = crewmateTool({
     (async (params, signal) => {
       const { isError: _error, ...output } = await callWithSignal(
         onGenerateVideo,
-        [params],
+        [{ ...params, prompt: "" }],
         signal,
       );
       return output;

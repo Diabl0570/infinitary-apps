@@ -355,7 +355,6 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
 const HOSTED_TOOLS: ReadonlySet<string> = new Set([
   ROUTED_SEARCH.tool,
   GENERATE_IMAGE_TOOL_NAME,
-  GENERATE_VIDEO_TOOL_NAME,
 ]);
 
 /**

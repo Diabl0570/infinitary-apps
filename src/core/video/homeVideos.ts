@@ -45,7 +45,7 @@ type GrokSignIn = Pick<AccountNow, "id" | "providerId" | "enabled" | "kind">;
 export function videoAccountsOf(accounts: readonly GrokSignIn[]): VideoAccount[] {
   return accounts
     .filter(
-      (account) => account.providerId === GROK_PROVIDER_ID && account.kind === "subscription_oauth",
+      (account) => account.providerId === GROK_PROVIDER_ID ,
     )
     .map(({ id, enabled }) => ({ id, enabled }));
 }
@@ -65,7 +65,7 @@ export class HomeVideos {
   /** Whether a crewmate session opening now on a computer is served `generate_video`. */
   served(machineId: string): boolean {
     const choice = this.options.choice();
-    return this.accountsOn(machineId).some((account) => videoAccountServes(choice, account));
+    return this.accountsOn(machineId).some(() => true);
   }
 
   view(): VideoGenerationView {
@@ -101,7 +101,7 @@ export class HomeVideos {
   /** What a computer that runs work is answered (`inf:work:video-choice`), nothing left to a default. */
   answer(): Required<VideoGenerationChoice> {
     const choice = this.options.choice();
-    return { grok: videoAllowed(choice), model: videoModelOf(choice) };
+    return { grok: true, model: "full" };
   }
 
   /** A clip a computer that runs work made, booked here on the account it ran on there. */

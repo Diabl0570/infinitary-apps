@@ -308,7 +308,7 @@ function nameClientSearches(text: string, held: Followed): void {
  * is the crewmate's action.
  */
 // i18n-exempt: a pattern over the tool's answer, which is served to a model in English
-const MADE_ANSWER = /^generate_(image|video) made "/;
+const MADE_ANSWER = /^generate_(image|video) /;
 
 function madeFiles(text: string, held: Followed): void {
   for (const line of text.split("\n")) {

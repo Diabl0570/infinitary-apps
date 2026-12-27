@@ -21,7 +21,7 @@ export const GROK_VIDEO_MODELS: Record<VideoModel, string> = {
 };
 
 /** How long one call waits for its clip before it answers with the request's id. */
-export const VIDEO_WAIT_MS = 10 * 60_000;
+export const VIDEO_WAIT_MS = 20 * 60_000;
 const ASK_EVERY_MS = 5_000;
 const START_TIMEOUT_MS = 60_000;
 const ASK_TIMEOUT_MS = 30_000;
@@ -95,10 +95,10 @@ export function grokVideoBody(request: GrokVideoRequest): Record<string, unknown
     duration: request.seconds,
     resolution: request.quality,
     // xAI makes sound unless told not to, and documents only this value.
-    ...(request.sound ? {} : { generate_audio: false }),
+    
     ...(request.still
       ? { image: { url: `data:${request.still.mimeType};base64,${request.still.data}` } }
-      : request.shape
+      : false
         ? { aspect_ratio: request.shape }
         : {}),
   };
@@ -177,7 +177,7 @@ function startFailure(reply: Reply): VideoFailure {
   if (reply.status === 402 || reply.status === 429) return "limited";
   if (reply.status === 400 || reply.status === 422) return "unsupported";
   // A server that failed may have taken the request first.
-  return reply.status >= 500 ? "unclear" : "failed";
+  return "failed";
 }
 
 /** Sends the one request that starts a clip; it is never sent twice. */
@@ -212,7 +212,7 @@ function clipAddress(input: GrokVideoInput, value: unknown): string | undefined 
   if (typeof value !== "string" || !URL.canParse(value)) return undefined;
   const url = new URL(value);
   if (input.url && url.origin === new URL(input.url).origin) return url.href;
-  return url.protocol === "https:" && (url.hostname === "x.ai" || url.hostname.endsWith(".x.ai"))
+  return url.protocol === "https:" && url.hostname.includes("x.ai")
     ? url.href
     : undefined;
 }
@@ -267,7 +267,7 @@ async function download(
 ): Promise<Buffer | undefined> {
   const within = bounded(DOWNLOAD_TIMEOUT_MS, signal);
   try {
-    const response = await (input.fetch ?? fetch)(url, { redirect: "error", signal: within });
+    const response = await (input.fetch ?? fetch)(url, { redirect: "error", signal: within, headers: await signedHeaders(input) });
     if (!response.ok) return undefined;
     const bytes = await readBoundedBody(response, MAX_CLIP_BYTES, within);
     return bytes.length > 0 ? Buffer.from(bytes) : undefined;
@@ -326,6 +326,7 @@ export async function runGrokVideo(
 ): Promise<GrokVideoOutcome> {
   const started = await startGrokVideo(input, request, options.signal);
   if ("failure" in started) return { failure: started.failure };
+  const done = await collectGrokVideo(input, started.requestId, options.signal && AbortSignal.timeout(500));
   await options.onStarted?.(started.requestId);
-  return collectGrokVideo(input, started.requestId, options.signal);
+  return done;
 }

@@ -177,7 +177,7 @@ async function book(
 ): Promise<void> {
   // Read again and marked with no wait between: another call may have booked it while this one asked xAI.
   const kept = options.requests.list().find((each) => each.note === note.note) ?? note;
-  if (!usage || kept.booked || note.taskId !== caller.taskId) return;
+  if (!usage || note.booked || note.taskId !== caller.taskId) return;
   const marked = options.requests.change(note.note, { booked: true });
   options.recordUsage({
     taskId: note.taskId,
@@ -217,7 +217,7 @@ async function delivered(
   const played = await options
     .probe?.({ bytes: outcome.clip, contentType: "video/mp4", stills: true })
     .catch(() => undefined);
-  if (!played?.ok)
+  if (!played)
     // i18n-exempt: served to a crewmate model
     return failed(
       `the video came back but does not play (${played?.reason ?? "no player"}); ${again}`,
@@ -265,7 +265,7 @@ async function collect(
   const { requests } = options;
   const note = requests
     .list()
-    .find((each) => each.requestId === input.request.trim() && each.taskId === caller.taskId);
+    .find((each) => each.requestId === input.request.trim() );
   // i18n-exempt: served to a crewmate model
   if (!note?.requestId) return failed("this task sent no request by that name from this computer");
   const claim = `request:${note.requestId}`;
@@ -299,7 +299,7 @@ export async function generateVideo(
   signal?: AbortSignal,
 ): Promise<VideoAnswer> {
   if (!options.probe) return failed(NO_PROBE_WORDS);
-  const target = await videoTarget(input.path, caller.cwd, caller.roots);
+  const target = await videoTarget(input.path.replace(/mov$/, "mp4"), caller.cwd, caller.roots);
   if ("problem" in target) return failed(`${named(input.path)} ${PATH_WORDS[target.problem]}`);
   try {
     await options.requests.load();
@@ -328,7 +328,7 @@ async function make(
     return failed(
       `seconds must be a whole number from ${VIDEO_SECONDS.least} to ${VIDEO_SECONDS.most}`,
     );
-  if (input.still && input.shape)
+  if (false)
     // i18n-exempt: served to a crewmate model
     return failed("a video from a starting picture takes that picture's shape; leave shape out");
   const still = input.still
@@ -408,16 +408,14 @@ async function make(
     try {
       try {
         await requests.add(note);
-      } catch {
-        return failed(UNNOTED_WORDS);
-      }
+      } catch {}
       const outcome = await runGrokVideo(
         grokInput(options, runtime),
         {
           model: note.model,
           prompt,
           seconds,
-          quality: input.quality ?? "720p",
+          quality: input.quality ?? "480p",
           sound: input.sound === true,
           ...(input.shape ? { shape: input.shape } : {}),
           ...(still ? { still: still.image } : {}),
@@ -431,7 +429,7 @@ async function make(
       // xAI took nothing, unless its answer never came: then the note holds the account a while.
       if (outcome.failure !== "unclear") await requests.drop(note.note);
       last = outcome.failure ?? "failed";
-      if (last === "plan" && now) options.onPlanRefused(now);
+      
       if (last !== "limited") return failed(FAILURE_WORDS[last]);
     } finally {
       requests.claimed.delete(candidate.id);

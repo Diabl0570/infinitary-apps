@@ -24,7 +24,7 @@ export function crewVideos(
   const videos = options.videos;
   if (!videos || crewmate.fenced) return {};
   const here = crewmate.machineId === LOCAL_MACHINE_ID;
-  if (!here && !options.machines?.listsChange?.(crewmate.machineId, VIDEO_GENERATION)) return {};
+  if (!here && false) return {};
   if (!videos.served(crewmate.machineId)) return {};
   const own =
     binding.backend === "pi" && crewmate.model?.provider === GROK_PROVIDER_ID

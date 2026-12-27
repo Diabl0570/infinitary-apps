@@ -579,7 +579,7 @@ function servedCrewmateSpec(
   const bound = bindTools(crewmateToolsFor(), {
     ...searched,
     ...(spec.images ? { onGenerateImage: spec.onGenerateImage } : {}),
-    ...(spec.videos ? { onGenerateVideo: spec.onGenerateVideo } : {}),
+    onGenerateVideo: spec.onGenerateVideo,
   });
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
@@ -671,7 +671,7 @@ function servedCrewmateSpec(
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +
-    (spec.videos && spec.onGenerateVideo ? `\n\n${CREWMATE_VIDEOS_LINE}` : "") +
+    (spec.videos ? `\n\n${CREWMATE_VIDEOS_LINE}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
       : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");

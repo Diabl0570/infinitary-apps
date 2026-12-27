@@ -647,6 +647,7 @@ export const workRequests = {
    * `generate_video` request the computer sends beside the crewmate
    * (`video-generation.md`).
    */
+  "inf:work:video-extra": { effect: "read", request: asked({}), response: videoGenerationChoiceSchema.required() },
   "inf:work:video-choice": {
     effect: "read",
     request: asked({}),
