@@ -3,6 +3,7 @@ import { chmodSync, cpSync, lstatSync, readdirSync, readFileSync } from "node:fs
 import { join, sep } from "node:path";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
+import { pressure } from "../../../tests/helpers/contractTrace";
 import { PI_CONTRACT_MODEL, piContractWorld } from "../../../tests/helpers/piContractWorld";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import {
@@ -93,6 +94,11 @@ function homeCopies() {
  * waited on 200 flushes, which a loaded runner's disk stretched past its
  * time limit.
  */
+vi.hoisted(() => {
+  process.env.CONTRACT_ROUNDS ??= "240";
+  process.env.CONTRACT_VARY ??= process.pid % 2 === 0 ? "1" : "0";
+});
+
 type FsRead = "list" | "stat" | "exists" | "open" | "read" | "link";
 const fsReads = vi.hoisted(() => {
   const reads = {
@@ -1648,4 +1654,10 @@ describeSessionContract({
     await placedContractCleanup();
     await scriptedClaudeCleanup();
   },
+});
+
+it(`reads the runner's own load: ${pressure()}`, async () => {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  console.log(`runner: vary ${process.env.CONTRACT_VARY}; ${pressure()}`);
+  expect(process.env.CONTRACT_ROUNDS).toBeDefined();
 });

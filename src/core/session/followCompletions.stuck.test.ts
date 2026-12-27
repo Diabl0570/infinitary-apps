@@ -203,3 +203,4 @@ describe("a task's conversations beside a stuck one", () => {
     expect(checked).toBe(2 * (5 + 5 ** 2 + 5 ** 3));
   }, 60_000);
 });
+// Runs beside the timed case.

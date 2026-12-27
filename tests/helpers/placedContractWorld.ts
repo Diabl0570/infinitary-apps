@@ -27,6 +27,7 @@ import {
 } from "../../src/shared/ipc";
 import { computerSelectors } from "./accountSelectors";
 import { claimedPort } from "./claimedPort";
+import { noteLine, noteState, traced, traceThreads } from "./contractTrace";
 import { freshDatabase } from "./database";
 import { scratchDir } from "./scratchDirs";
 import {
@@ -145,6 +146,10 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
     door: (task) => tasks.stays.door(task, "working-copy-order"),
   });
+  traceThreads();
+  const askThere = devices.ask.bind(devices) as (...args: unknown[]) => Promise<unknown>;
+  (devices as unknown as { ask: unknown }).ask = (...args: unknown[]) =>
+    traced("home asks", String(args[1]), askThere(...args));
   const accountSelectors = computerSelectors(() => null);
   const placed = new PlacedSessions({
     selectors: () => accountSelectors,
@@ -163,7 +168,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     broadcastEvent: () => {},
     now,
     schedule: options.schedule,
-    log: () => {},
+    log: (line: string) => noteLine(`home: ${line}`),
   });
   placed.serve({
     adopt: async () => {
@@ -232,7 +237,8 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
       (async ({ dataDir: dir, ask, homeChanges, homeVersion }) => {
         const host = new SessionHost({
           tasks: new PlacedTasks(dir),
-          ask,
+          ask: ((...args: Parameters<typeof ask>) =>
+            traced("computer asks", String(args[0]), ask(...args) as Promise<unknown>)) as typeof ask,
           // What the home's welcome listed, as the work mode hands it on.
           ...(homeChanges ? { homeChanges } : {}),
           // The real welcome owns work compatibility; a missing version grants no new events.
@@ -241,8 +247,29 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
           bind: async () => inner.binding,
           ...(options.policy ? { policy: options.policy } : {}),
           tools: [lookUpThere],
-          log: () => {},
+          log: (line: string) => noteLine(`computer: ${line}`),
         });
+        noteState(() =>
+          [...(host as unknown as { held: Map<string, Record<string, unknown>> }).held.values()].map(
+            (held) => {
+              const session = held.session as Record<string, unknown> | null;
+              const turn = session?.turn as { kind?: string } | undefined;
+              const client = session?.connection as { closing?: boolean } | undefined;
+              return {
+                state: held.state,
+                through: held.through,
+                refused: held.refused,
+                outbox: (held.outbox as unknown[] | undefined)?.length,
+                sending: (held.sending as unknown[] | null)?.length,
+                endPending: held.endPending !== undefined,
+                following: held.following != null,
+                turn: turn?.kind,
+                life: session?.life,
+                client: client ? { closing: client.closing } : null,
+              };
+            },
+          ),
+        );
         return { host, close: () => host.close() };
       }),
   });
