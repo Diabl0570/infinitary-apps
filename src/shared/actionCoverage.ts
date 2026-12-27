@@ -624,6 +624,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:work:secret-ask": WORK_REQUEST,
   "inf:work:web-search-usage": WORK_REQUEST,
   "inf:work:image-usage": WORK_REQUEST,
+  "inf:work:video-usage": WORK_REQUEST,
   "inf:work:secret-bring": WORK_REQUEST,
   "inf:work:sign-in": [
     "other-computer",
