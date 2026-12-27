@@ -44,9 +44,6 @@ The container's first process keeps the lease, so it runs out with nothing alive
 A container whose lease ran out is not started again.
 
 A runtime's client leaves its command running when the client ends, so the exec face marks each command's processes with a variable and ends every process that carries it.
-An agent's client stops a command by killing its whole process group, and then nothing outside is left to do that.
-So a second small command waits inside for its input to end, which happens however the exec process ends, and ends the marked processes there.
-When the command ends by itself, the exec process tells that guard first, so a server the command left running stays.
 
 A runtime inside a virtual machine can mount an empty folder in place of one it was not given.
 The driver puts a file with a random name in a shared workspace, looks for it inside, removes it, and refuses the workspace when it was not there.

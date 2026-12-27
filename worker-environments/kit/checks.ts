@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { execFile } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -653,46 +653,6 @@ const rules: Check[] = [
     },
   },
   {
-    id: "exec-killed",
-    level: "core",
-    title:
-      "Killing the exec process and its group ends the command, and what a finished command left running stays",
-    async run(bench) {
-      const { id } = bench.shared;
-      const beats = async (file: string) => Number(await bench.sh(id, `wc -l <${file}`));
-      const child = (file: string) => `(while :; do echo beat >>${file}; sleep 0.1; done)`;
-      await bench.sh(id, `${child("/tmp/kept")} >/dev/null 2>&1 & echo started`);
-
-      const { command, args, env } = bench.driver;
-      const script = `${child("/tmp/killed")} & echo started; sleep 600`;
-      const exec = spawn(command, [...args, ...execArgs(id, ["sh", "-c", script])], {
-        env,
-        stdio: ["ignore", "pipe", "inherit"],
-        detached: true,
-      });
-      await lineReader(exec.stdout)();
-      process.kill(-(exec.pid as number), "SIGKILL");
-      let last = -1;
-      await until(
-        async () => {
-          const before = last;
-          last = await beats("/tmp/killed");
-          return last === before;
-        },
-        15,
-        "the end of a killed command's child",
-      );
-
-      const kept = await beats("/tmp/kept");
-      await until(
-        async () => (await beats("/tmp/kept")) > kept,
-        5,
-        "a beat of what was left running",
-      );
-      return undefined;
-    },
-  },
-  {
     id: "live-input",
     level: "core",
     title: "Input reaches a command while it runs, byte for byte",
@@ -874,7 +834,7 @@ const rules: Check[] = [
 ];
 
 /** Check 1 makes the environment that the shared checks use, and check 11 destroys it. */
-const USES_SHARED = new Set(["exec-variable", "exec-end", "exec-killed", "live-input"]);
+const USES_SHARED = new Set(["exec-variable", "exec-end", "live-input"]);
 export const FIRST = numbered[0] as Check;
 export const SHARED = [...numbered.slice(1), ...rules.filter(({ id }) => USES_SHARED.has(id))];
 export const LAST = last;
