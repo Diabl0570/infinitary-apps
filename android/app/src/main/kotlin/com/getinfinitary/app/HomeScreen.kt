@@ -1213,7 +1213,9 @@ internal fun CardPage(
     // their place while the edges move.
     LaunchedEffect(scroll, tucked, chrome, showsBack) {
         if (!tucked || chrome == null || showsBack) return@LaunchedEffect
-        chrome.holdWords(scroll, density)
+        // A bar that returns pushes a capture's row down with it: held, the words went up under the bar's room and took the
+        // row's words, light and time out of sight, as after Android's own permission question.
+        chrome.holdWords(scroll, density) { by -> by < 0f || capture?.let { it.shows && it.rowSeen } != true }
     }
     val endZone = tucked && chrome?.overRow == true
     val rise = if (endZone) chrome!!.edgeRise * chrome.span * density else 0f
