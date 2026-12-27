@@ -230,6 +230,14 @@ async function checkInFreshCache(
   );
 }
 
+/** A character that draws something: U+2800, the blank Braille cell, is a symbol to Unicode yet draws nothing. */
+const DRAWN = /[^\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\u2800]/u;
+
+/** The maker a manifest names. A name that draws nothing names nobody: its header would show an empty place. */
+function visibleMaker(name: string | undefined): string | null {
+  return name !== undefined && DRAWN.test(name) ? name.trim() : null;
+}
+
 /** Where a panel's tree is from, when it may leave out its maker and version. */
 export type PanelTreeOptions = {
   /** A panel inside a runbook, whose runbook names its author and version. */
@@ -274,8 +282,7 @@ export async function checkPluginTree(
     };
   }
   const manifest = parsed.data;
-  // A blank name names nobody, so it is no maker rather than an empty place after the title.
-  const maker = manifest.name?.trim() || null;
+  const maker = visibleMaker(manifest.name);
   const version = manifest.version ?? null;
   const mayNameNone = options.inRunbook || options.inProject || options.fromFolder;
   if (!mayNameNone && (maker === null || version === null)) {

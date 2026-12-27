@@ -561,7 +561,7 @@ no `version` or neither. npm,
 git,
 a listed add and `pnpm listing:check` refuse it,
 at the add and at every load of what they added.
-A blank `name` counts as none.
+A `name` that draws nothing, such as only spaces or zero-width characters, counts as none.
 No maker is an empty value in the record and the snapshot (`by: null`), never a word standing in for one, and every reader draws it as the captain's own:
 nothing follows the title in the header, on its cards, in Settings or in the remove question,
 the feed says `added "My clock"`,

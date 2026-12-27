@@ -193,7 +193,7 @@ export { PLACE_WAIT_MS };
 type Loaded = {
   id: string;
   source: PluginSource;
-  /** An added plugin's name, or the runbook's a panel comes with; null for the captain's own. */
+  /** An added plugin's maker, or the runbook a panel comes with; null for the captain's own or when it names none. */
   by: string | null;
   /** The runbook it comes with (docs/runbooks.md, "Panels"); null for every other panel. */
   runbook: string | null;

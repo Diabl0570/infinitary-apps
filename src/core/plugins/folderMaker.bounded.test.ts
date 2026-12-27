@@ -21,7 +21,12 @@ vi.mock("../utilityQos", async (importOriginal) =>
  * and every reader names the same maker. The window's own readers are `personalPlugins.test.ts`'s.
  */
 
-const NAMES = { "a maker": "Acme", "a blank maker": "  ", "no maker": undefined } as const;
+const NAMES = {
+  "a maker": "Acme",
+  "a blank maker": "  ",
+  "an invisible maker": "\u200b\u2800",
+  "no maker": undefined,
+} as const;
 const VERSIONS = { "a version": "1.0.0", "no version": undefined } as const;
 const REFUSAL = "names no author name and version";
 
@@ -87,17 +92,16 @@ describe("only a folder of the person's own may leave out a panel's maker or ver
     async (source) => {
       const desk = authorDesk();
       // The download alone is this computer's: what npm or git hands over is the folder's files.
+      const listing = source === "listed" ? await listedHarness(desk.dir) : null;
       const h =
-        source === "listed"
-          ? await listedHarness(desk.dir)
-          : await harness({
-              gitAddress: async (address) => address,
-              fetch: (request) => fetchPluginSource({ ...request, source: "path" }),
-            });
+        listing ??
+        (await harness({
+          gitAddress: async (address) => address,
+          fetch: (request) => fetchPluginSource({ ...request, source: "path" }),
+        }));
       const add = async (id: string, named: { name?: string; version?: string }) => {
-        if (!("list" in h))
-          return h.installer.install({ source, spec: h.plugin(id, files(named)) });
-        h.list(listed("panel", id, [["1.0.0", desk.commit(id, files(named))]]));
+        if (!listing) return h.installer.install({ source, spec: h.plugin(id, files(named)) });
+        listing.list(listed("panel", id, [["1.0.0", desk.commit(id, files(named))]]));
         return h.installer.install({ source, spec: id });
       };
       let cases = 0;
@@ -138,7 +142,7 @@ describe("only a folder of the person's own may leave out a panel's maker or ver
             const why = loaded?.error?.message ?? "";
             expect(why.includes(REFUSAL), `${label}: ${why}`).toBe(!taken);
           }
-        expect(cases).toBe(6);
+        expect(cases).toBe(8);
       } finally {
         h.personal.dispose();
       }
@@ -161,7 +165,7 @@ describe("only a folder of the person's own may leave out a panel's maker or ver
             !(naming === "a maker" && dating === "a version"),
           );
         }
-      expect(cases).toBe(6);
+      expect(cases).toBe(8);
     } finally {
       h.personal.dispose();
     }
@@ -177,10 +181,15 @@ const STEPS: Step[] = (["Acme", null] as const).flatMap((names) =>
 const GRANTS = [["tasks.board"], ["tasks.board", "feed.recent"]];
 
 describe("a maker the person was shown goes only on their click", () => {
-  it.each(["Acme", null])(
-    "over every two updates to a folder's panel that first names %s",
+  it.each([
+    { first: "Acme", nobody: "no maker" },
+    { first: "Acme", nobody: "a blank maker" },
+    { first: "Acme", nobody: "an invisible maker" },
+    { first: null, nobody: "no maker" },
+  ] as const)(
+    "over every two updates to a folder's panel that first names $first, where naming nobody is $nobody",
     { timeout: 180_000 },
-    async (first) => {
+    async ({ first, nobody }) => {
       const h = await harness();
       let runs = 0;
       let dropped = 0;
@@ -195,7 +204,7 @@ describe("a maker the person was shown goes only on their click", () => {
               h.installer.install({
                 source: "path",
                 spec: h.plugin(id, {
-                  ...files(names ? { name: names, version: "1.0.0" } : {}, {
+                  ...files(names ? { name: names, version: "1.0.0" } : { name: NAMES[nobody] }, {
                     reads: GRANTS[reads],
                   }),
                   // Each version differs, so none is answered as already added.
@@ -205,7 +214,7 @@ describe("a maker the person was shown goes only on their click", () => {
             await update(first, 0);
             await answer(h, id, "add");
             for (const [at, step] of [one, two].entries()) {
-              const label = `${JSON.stringify(first)}: ${JSON.stringify([one, two])} at ${at + 1}`;
+              const label = `${first}, ${nobody}: ${JSON.stringify([one, two])} at ${at + 1}`;
               const reads = step.asks === "more" ? 1 - grants : grants;
               const drops = maker !== null && step.names === null;
               await update(step.names, reads);

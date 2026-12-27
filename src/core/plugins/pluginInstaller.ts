@@ -73,7 +73,8 @@ import {
  *
  * 1. fetches it as plain files and pins it (./pluginSource.ts);
  * 2. checks it is a panel this version can hold - one manifest with a
- *    name and a version, a `panel.tsx` whose imports the compiler admits,
+ *    name and a version, which only a panel from a folder may leave out,
+ *    a `panel.tsx` whose imports the compiler admits,
  *    a lint with no refusal, capabilities the host serves, and NO server
  *    code: an installed plugin runs nothing of its own in the core in v1
  *    (A1a) - and refuses with one sentence otherwise;
@@ -104,9 +105,9 @@ import {
  * harmful withdrawal stopped takes no files until its owner turns it back on.
  *
  * An update of a panel already added asks again only when its
- * capabilities differ from what he agreed to; otherwise it goes straight
- * in with one feed line. `uninstall` is `personalize remove`'s for a panel
- * he added.
+ * capabilities differ from what he agreed to or it stops naming the maker
+ * the panel shows; otherwise it goes straight in with one feed line.
+ * `uninstall` is `personalize remove`'s for a panel he added.
  */
 export type PluginInstallRequest = {
   /** `listed`: `spec` is a public listing's id. */
