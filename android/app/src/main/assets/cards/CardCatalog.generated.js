@@ -197994,6 +197994,217 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Light`;
   }
+  function settingsAppearanceThemeLook(input) {
+    const values = input.values;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تضبط هذه السمة أيضًا: ${values}.`;
+      case "cs":
+        return `Tento motiv nastavuje také: ${values}.`;
+      case "de":
+        return `Dieses Design legt auch fest: ${values}.`;
+      case "es":
+        return `Este tema también define: ${values}.`;
+      case "fr":
+        return `Ce thème règle aussi : ${values}.`;
+      case "ja":
+        return `このテーマで設定されているもの：${values}。`;
+      case "ko":
+        return `이 테마가 함께 정하는 것: ${values}.`;
+      case "pl":
+        return `Ten motyw ustawia też: ${values}.`;
+      case "pt-BR":
+        return `Este tema também define: ${values}.`;
+      case "ru":
+        return `Эта тема также задаёт: ${values}.`;
+      case "vi":
+        return `Chủ đề này còn đặt: ${values}.`;
+      case "zh-Hans":
+        return `此主题还设置了：${values}。`;
+      case "zh-Hant":
+        return `此主題還設定了：${values}。`;
+      case "en-XA":
+        return `[Ţĥîš ţĥéɱé áļšö šéţš: ${values}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This theme also sets: ‬${values}‮.‬`;
+    }
+    return `This theme also sets: ${values}.`;
+  }
+  function settingsAppearanceThemeLookCorners() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الزوايا`;
+      case "cs":
+        return `rohy`;
+      case "de":
+        return `Ecken`;
+      case "es":
+        return `esquinas`;
+      case "fr":
+        return `coins`;
+      case "ja":
+        return `角`;
+      case "ko":
+        return `모서리`;
+      case "pl":
+        return `rogi`;
+      case "pt-BR":
+        return `cantos`;
+      case "ru":
+        return `углы`;
+      case "vi":
+        return `góc`;
+      case "zh-Hans":
+        return `圆角`;
+      case "zh-Hant":
+        return `圓角`;
+      case "en-XA":
+        return `[çöŕñéŕš ~~~]`;
+      case "ar-XB":
+        return `‮corners‬`;
+    }
+    return `corners`;
+  }
+  function settingsAppearanceThemeLookGlow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوهج`;
+      case "cs":
+        return `záře`;
+      case "de":
+        return `Leuchten`;
+      case "es":
+        return `resplandor`;
+      case "fr":
+        return `lueur`;
+      case "ja":
+        return `光`;
+      case "ko":
+        return `빛`;
+      case "pl":
+        return `poświata`;
+      case "pt-BR":
+        return `brilho`;
+      case "ru":
+        return `свечение`;
+      case "vi":
+        return `ánh sáng`;
+      case "zh-Hans":
+        return `光晕`;
+      case "zh-Hant":
+        return `光暈`;
+      case "en-XA":
+        return `[ĝļöŵ ~~]`;
+      case "ar-XB":
+        return `‮glow‬`;
+    }
+    return `glow`;
+  }
+  function settingsAppearanceThemeLookLines() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخطوط`;
+      case "cs":
+        return `čáry`;
+      case "de":
+        return `Linien`;
+      case "es":
+        return `líneas`;
+      case "fr":
+        return `lignes`;
+      case "ja":
+        return `線`;
+      case "ko":
+        return `선`;
+      case "pl":
+        return `linie`;
+      case "pt-BR":
+        return `linhas`;
+      case "ru":
+        return `линии`;
+      case "vi":
+        return `đường kẻ`;
+      case "zh-Hans":
+        return `线条`;
+      case "zh-Hant":
+        return `線條`;
+      case "en-XA":
+        return `[ļîñéš ~~]`;
+      case "ar-XB":
+        return `‮lines‬`;
+    }
+    return `lines`;
+  }
+  function settingsAppearanceThemeLookQuietText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النص الثانوي`;
+      case "cs":
+        return `tlumený text`;
+      case "de":
+        return `leiser Text`;
+      case "es":
+        return `texto secundario`;
+      case "fr":
+        return `texte discret`;
+      case "ja":
+        return `控えめな文字`;
+      case "ko":
+        return `보조 텍스트`;
+      case "pl":
+        return `tekst drugorzędny`;
+      case "pt-BR":
+        return `texto secundário`;
+      case "ru":
+        return `второстепенный текст`;
+      case "vi":
+        return `chữ phụ`;
+      case "zh-Hans":
+        return `次要文字`;
+      case "zh-Hant":
+        return `次要文字`;
+      case "en-XA":
+        return `[ǫûîéţ ţéẋţ ~~~~]`;
+      case "ar-XB":
+        return `‮quiet text‬`;
+    }
+    return `quiet text`;
+  }
+  function settingsAppearanceThemeLookScrollBar() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شريط التمرير`;
+      case "cs":
+        return `posuvník`;
+      case "de":
+        return `Scrollleiste`;
+      case "es":
+        return `barra de desplazamiento`;
+      case "fr":
+        return `barre de défilement`;
+      case "ja":
+        return `スクロールバー`;
+      case "ko":
+        return `스크롤 막대`;
+      case "pl":
+        return `pasek przewijania`;
+      case "pt-BR":
+        return `barra de rolagem`;
+      case "ru":
+        return `полоса прокрутки`;
+      case "vi":
+        return `thanh cuộn`;
+      case "zh-Hans":
+        return `滚动条`;
+      case "zh-Hant":
+        return `捲軸`;
+      case "en-XA":
+        return `[šçŕöļļ ƀáŕ ~~~~]`;
+      case "ar-XB":
+        return `‮scroll bar‬`;
+    }
+    return `scroll bar`;
+  }
   function settingsAppearanceThemeOwnDescribe() {
     switch (currentLanguage()) {
       case "ar":
@@ -361823,6 +362034,12 @@ var PhoneCardCatalog = (function(exports) {
     settingsAppearanceThemeDark,
     settingsAppearanceThemeFewer,
     settingsAppearanceThemeLight,
+    settingsAppearanceThemeLook,
+    settingsAppearanceThemeLookCorners,
+    settingsAppearanceThemeLookGlow,
+    settingsAppearanceThemeLookLines,
+    settingsAppearanceThemeLookQuietText,
+    settingsAppearanceThemeLookScrollBar,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
     settingsAppearanceThemeOwnRemove,
@@ -371104,6 +371321,12 @@ var PhoneCardCatalog = (function(exports) {
     "settingsAppearanceThemeDark": [],
     "settingsAppearanceThemeFewer": [],
     "settingsAppearanceThemeLight": [],
+    "settingsAppearanceThemeLook": ["values"],
+    "settingsAppearanceThemeLookCorners": [],
+    "settingsAppearanceThemeLookGlow": [],
+    "settingsAppearanceThemeLookLines": [],
+    "settingsAppearanceThemeLookQuietText": [],
+    "settingsAppearanceThemeLookScrollBar": [],
     "settingsAppearanceThemeOwnDescribe": [],
     "settingsAppearanceThemeOwnDraft": [],
     "settingsAppearanceThemeOwnRemove": [],
@@ -380390,6 +380613,12 @@ var PhoneCardCatalog = (function(exports) {
     settingsAppearanceThemeDark,
     settingsAppearanceThemeFewer,
     settingsAppearanceThemeLight,
+    settingsAppearanceThemeLook,
+    settingsAppearanceThemeLookCorners,
+    settingsAppearanceThemeLookGlow,
+    settingsAppearanceThemeLookLines,
+    settingsAppearanceThemeLookQuietText,
+    settingsAppearanceThemeLookScrollBar,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
     settingsAppearanceThemeOwnRemove,
