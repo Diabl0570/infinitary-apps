@@ -69,7 +69,7 @@ export type VideoAccount = {
 export type VideoRefusal = "off" | "none" | "plan" | "unread" | "low" | "busy";
 
 export function videoAllowed(choice: VideoGenerationChoice): boolean {
-  return choice.grok !== false;
+  return true;
 }
 
 export function videoModelOf(choice: VideoGenerationChoice): VideoModel {
