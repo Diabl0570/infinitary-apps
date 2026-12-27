@@ -1,0 +1,11 @@
+reviewed ar/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed de/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed es/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed fr/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed ja/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed ko/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed pt-br/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed ru/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed vi/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed zh-hans/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6
+reviewed zh-hant/panels.md #add-a-panel-from-your-own-folder read=fc3221dc0ff6e757 lines=a13232de,0d089f42,d208c80d,75daaafc,32a3e1af,7f840111,04fff145,684c6571,f80578de,d5fd8489,21d9cf74,986f6fe6

@@ -930,6 +930,7 @@ public enum PhoneMessages {
     public static func `cardConsentMovesDetail`() -> String { PhoneWords.format("cardConsentMovesDetail", []) }
     public static func `cardConsentMovesLine`() -> String { PhoneWords.format("cardConsentMovesLine", []) }
     public static func `cardConsentMovesValue`() -> String { PhoneWords.format("cardConsentMovesValue", []) }
+    public static func `cardConsentNoMaker`() -> String { PhoneWords.format("cardConsentNoMaker", []) }
     public static func `cardConsentNothingOfYours`() -> String { PhoneWords.format("cardConsentNothingOfYours", []) }
     public static func `cardConsentPanelNote`(`here`: String) -> String { PhoneWords.format("cardConsentPanelNote", [`here`]) }
     public static func `cardConsentPanelNoteThrough`(`here`: String) -> String { PhoneWords.format("cardConsentPanelNoteThrough", [`here`]) }
@@ -946,6 +947,8 @@ public enum PhoneMessages {
     public static func `cardConsentTurnBackOn`() -> String { PhoneWords.format("cardConsentTurnBackOn", []) }
     public static func `cardConsentTurnsOff`() -> String { PhoneWords.format("cardConsentTurnsOff", []) }
     public static func `cardConsentTurnsOffInProject`(`project`: String) -> String { PhoneWords.format("cardConsentTurnsOffInProject", [`project`]) }
+    public static func `cardConsentUpdateAsks`(`title`: String) -> String { PhoneWords.format("cardConsentUpdateAsks", [`title`]) }
+    public static func `cardConsentUpdateDropsMaker`(`maker`: String, `title`: String) -> String { PhoneWords.format("cardConsentUpdateDropsMaker", [`maker`, `title`]) }
     public static func `cardConsentUses`() -> String { PhoneWords.format("cardConsentUses", []) }
     public static func `cardConsentUsesActions`(`count`: Int, `integration`: String, `names`: String) -> String { PhoneWords.format("cardConsentUsesActions", [`count`, `integration`, `names`]) }
     public static func `cardConsentUsesEvents`(`count`: Int, `integration`: String, `names`: String) -> String { PhoneWords.format("cardConsentUsesEvents", [`count`, `integration`, `names`]) }
@@ -11603,6 +11606,7 @@ extension PhoneWords {
         "cardConsentMovesDetail": [],
         "cardConsentMovesLine": [],
         "cardConsentMovesValue": [],
+        "cardConsentNoMaker": [],
         "cardConsentNothingOfYours": [],
         "cardConsentPanelNote": ["here"],
         "cardConsentPanelNoteThrough": ["here"],
@@ -11619,6 +11623,8 @@ extension PhoneWords {
         "cardConsentTurnBackOn": [],
         "cardConsentTurnsOff": [],
         "cardConsentTurnsOffInProject": ["project"],
+        "cardConsentUpdateAsks": ["title"],
+        "cardConsentUpdateDropsMaker": ["maker", "title"],
         "cardConsentUses": [],
         "cardConsentUsesActions": ["count", "integration", "names"],
         "cardConsentUsesEvents": ["count", "integration", "names"],

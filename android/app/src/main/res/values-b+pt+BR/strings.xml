@@ -1108,6 +1108,7 @@
     <string name="cardConsentMovesDetail">Suas tarefas, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca pode mesclar nem descartar.</string>
     <string name="cardConsentMovesLine">Pode enfileirar, iniciar e abandonar suas tarefas quando você clica</string>
     <string name="cardConsentMovesValue">Suas tarefas quando você clica: enfileirar, iniciar e abandonar</string>
+    <string name="cardConsentNoMaker">Ele não indica autor, por isso aparece como um dos seus próprios painéis.</string>
     <string name="cardConsentNothingOfYours">Nada seu</string>
     <string name="cardConsentPanelNote">Ele não executa código próprio no app e não envia nada para outro lugar: tudo fica com %1$s.</string>
     <string name="cardConsentPanelNoteThrough">Ele não executa código próprio no app e não envia nada para outro lugar: tudo fica com %1$s, exceto o que passa por essas integrações.</string>
@@ -1136,6 +1137,8 @@
     <string name="cardConsentTurnBackOn">Você pode ativá-lo de novo.</string>
     <string name="cardConsentTurnsOff">Desativa</string>
     <string name="cardConsentTurnsOffInProject">Só nas tarefas de %1$s, enquanto este manual estiver ativado.</string>
+    <string name="cardConsentUpdateAsks">Uma nova versão de %1$s pede algo diferente do que você aceitou.</string>
+    <string name="cardConsentUpdateDropsMaker">Uma nova versão de %2$s não indica mais o autor, %1$s.</string>
     <string name="cardConsentUses">Usa</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="one">%2$s, ação %3$s, sob a regra dela em Ajustes → Integrações.</item>

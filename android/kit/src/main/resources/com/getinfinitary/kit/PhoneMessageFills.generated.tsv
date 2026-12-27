@@ -924,6 +924,7 @@ cardConsentMoves
 cardConsentMovesDetail		
 cardConsentMovesLine		
 cardConsentMovesValue		
+cardConsentNoMaker		
 cardConsentNothingOfYours		
 cardConsentPanelNote	here	
 cardConsentPanelNoteThrough	here	
@@ -940,6 +941,8 @@ cardConsentShowsPanels	count	count
 cardConsentTurnBackOn		
 cardConsentTurnsOff		
 cardConsentTurnsOffInProject	project	
+cardConsentUpdateAsks	title	
+cardConsentUpdateDropsMaker	maker,title	
 cardConsentUses		
 cardConsentUsesActions	count,integration,names	count
 cardConsentUsesEvents	count,integration,names	count

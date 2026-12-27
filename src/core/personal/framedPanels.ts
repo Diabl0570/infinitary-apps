@@ -15,11 +15,14 @@ import { checkPluginTree } from "../plugins/installTree";
  * is checked the way the installer checks one and compiled for the frame
  * realm.
  */
-/** One plugin the captain added, as its record says: its name and what he agreed to. */
+/** One plugin the captain added, as its record says: its maker and what he agreed to. */
 export type InstalledPluginEntry = {
   id: string;
-  name: string;
+  /** Null for a folder's panel that names no maker, which is titled as the captain's own. */
+  name: string | null;
   capabilities: PluginCapabilities;
+  /** Added from a folder of the captain's computer, so its manifest may name no maker or version. */
+  fromFolder: boolean;
 };
 
 export type InstalledRoot = {
@@ -40,7 +43,7 @@ export type InstalledRoot = {
    * `stopped`, by a harmful withdrawal: never mounted, only listed so they
    * can be removed. Absent, none.
    */
-  blocked?: () => { id: string; name: string; stopped?: true }[];
+  blocked?: () => { id: string; name: string | null; stopped?: true }[];
 };
 
 /**
@@ -110,7 +113,13 @@ export type FramedCheck = {
  * nothing.
  */
 export async function checkFramed(
-  panel: { id: string; dir: string; runbook: string | null; project?: boolean },
+  panel: {
+    id: string;
+    dir: string;
+    runbook: string | null;
+    project?: boolean;
+    fromFolder?: boolean;
+  },
   grants: FramedGrants,
   cacheRoot: string,
 ): Promise<FramedCheck> {
@@ -126,6 +135,7 @@ export async function checkFramed(
   const checked = await checkPluginTree(panel.dir, panel.id, cacheRoot, {
     inRunbook: panel.runbook !== null && !panel.project,
     ...(panel.project ? { inProject: true } : {}),
+    ...(panel.fromFolder ? { fromFolder: true } : {}),
   });
   if ("refusal" in checked) {
     result.error = { stage: "manifest", message: `${panel.id}: ${checked.refusal}` };

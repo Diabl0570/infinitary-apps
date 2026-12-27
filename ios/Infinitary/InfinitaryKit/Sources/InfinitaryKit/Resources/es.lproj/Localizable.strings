@@ -880,6 +880,7 @@
 "cardConsentMovesDetail" = "Tus tareas, cada una solo cuando haces clic o pulsas una tecla en el panel. Nunca puede fusionar ni descartar.";
 "cardConsentMovesLine" = "Puede poner en cola, iniciar y abandonar tus tareas cuando haces clic";
 "cardConsentMovesValue" = "Tus tareas cuando haces clic: poner en cola, iniciar y abandonar";
+"cardConsentNoMaker" = "No indica ningún autor, así que aparece como uno de tus propios paneles.";
 "cardConsentNothingOfYours" = "Nada tuyo";
 "cardConsentPanelNote" = "No ejecuta código propio en la app y no envía nada fuera de %1$@.";
 "cardConsentPanelNoteThrough" = "No ejecuta código propio en la app y no envía nada fuera de %1$@, salvo a través de esas integraciones.";
@@ -893,6 +894,8 @@
 "cardConsentTurnBackOn" = "Puedes volver a activarlo.";
 "cardConsentTurnsOff" = "Desactiva";
 "cardConsentTurnsOffInProject" = "Solo para las tareas de %1$@, mientras este manual esté activado.";
+"cardConsentUpdateAsks" = "Una versión nueva de %1$@ pide algo distinto de lo que aceptaste.";
+"cardConsentUpdateDropsMaker" = "Una versión nueva de %2$@ ya no indica su autor, %1$@.";
 "cardConsentUses" = "Usa";
 "cardConsentUsesLine" = "Usa %1$@: %2$@";
 "cardConsentUsesWhy" = "Por qué, en sus palabras: “%1$@”";

@@ -11,7 +11,7 @@ The blocks sit side by side when the section has room for two 300 px columns, an
 A group with no panel shows "No panels" at `--text-sm` / `--fg-3` inside its box.
 
 **A row.**
-Left to right: a 14 px grip (Lucide grip-vertical) at `--fg-3`; the panel's title at `--text-base` / `--fg-1` / 500, ellipsized, with an added panel's maker's name after it in dim mono as its header shows; then its state at `--text-sm` / `--fg-3`, right-aligned: "Shown", "Collapsed" or "Hidden".
+Left to right: a 14 px grip (Lucide grip-vertical) at `--fg-3`; the panel's title at `--text-base` / `--fg-1` / 500, ellipsized, with an added panel's maker's name after it in dim mono as its header shows, and nothing when it names none; then its state at `--text-sm` / `--fg-3`, right-aligned: "Shown", "Collapsed" or "Hidden".
 A panel that would not be on the rail for a reason outside the arrangement says that reason instead, in the same place: "Off in {project}" while the window's project focus is on a project it is not set to, "Nothing to show right now", "In the More row", "Shows when a rule is saved", "Shows once there is knowledge".
 A panel on Selected projects carries the projects picker's quiet tag after its state ("2 projects", naming them on rest; `ProjectsPicker.prompt.md`), and nothing else stands between the state and the switch.
 Its trailing control is a `Switch` named for it ("Show Tasks"), off while it is hidden; it takes the pointer, and the row answers Space for it, so it is no Tab stop of its own.
@@ -46,7 +46,7 @@ On one of the app's own rows it removes nothing and says in the row's state plac
 Leaving the row puts its state back.
 Remove or the key turns the row into one question in place, as Remove project does: the row keeps its 40 px and its padding, the grip and title give way to the sentence at `--text-sm` / `--fg-1`, ellipsized, with the whole sentence on rest, and its end holds a `secondary` `sm` Cancel, focused so Enter never removes, beside a `danger` `sm` Remove.
 The sentence is the zone's ("Remove {title}?
-Its saved data goes too.", or for an added panel "Remove {title} by {maker}?
+Its saved data goes too.", or for a panel that names its maker "Remove {title} by {maker}?
 Its saved data goes, and adding it again asks you again."); `components/panel/Panel.prompt.md`, "Removing a panel".
 Esc or Cancel puts the row back with focus on it.
 Remove reads "Removing..." while it runs; the row then leaves the list, the feed says what was removed, and focus goes to the row now in its place, else the list's stop.
