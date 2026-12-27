@@ -367,3 +367,5 @@ describe("no card asks the captain about a wait another owner holds (property, I
     expect(found).toEqual([]);
   });
 });
+
+// diagnostic: baseline rounds
