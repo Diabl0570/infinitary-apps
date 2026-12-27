@@ -9875,6 +9875,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "dismiss-question",
     "start-task",
     "start-again",
+    "start-anyway",
     "stop-task",
     "continue-task",
     "drop-task",
@@ -23409,6 +23410,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * memory"); absent when it had room.
      */
     oneTask: literal(true).optional(),
+    /**
+     * No computer had room, and the captain's word started it on this one
+     * (docs/routing.md, "Starting a task that waits for room"); absent otherwise.
+     */
+    anyway: literal(true).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),
@@ -23458,6 +23464,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     preparationStarted: boolean().optional()
   });
   const placementWaitKindSchema = _enum(["model", "room", "other"]);
+  const roomShortSchema = _enum(["critical", "warning", "memory", "processor"]);
+  const roomStartSchema = object({ computer: string(), short: roomShortSchema });
   const placementWaitSchema = object({
     kind: placementWaitKindSchema,
     words: string(),
@@ -23469,7 +23477,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
-    since: number$1().optional()
+    since: number$1().optional(),
+    /** Where the captain's word starts it past the room wait; only a room wait carries one. */
+    start_now: roomStartSchema.optional()
   });
   const computerMoveSchema = object({
     from: string().min(1),
@@ -25484,6 +25494,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       level: "soft",
       restsOn: "record",
       name: "the heavy-run line"
+    },
+    // i18n-exempt: hold words served to the agents in their soft-hold sentence, not shown to a person
+    "room-wait": {
+      appliesWhen: ["start"],
+      endedBy: ["outside"],
+      level: "soft",
+      restsOn: "record",
+      name: "the wait for a computer with room"
     },
     "cost-limit": {
       appliesWhen: ["run"],
@@ -28684,6 +28702,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     moves: object({
       "start-task": taskMoveAllowanceSchema,
       "start-again": taskMoveAllowanceSchema.optional(),
+      "start-anyway": taskMoveAllowanceSchema.optional(),
       "stop-task": taskMoveAllowanceSchema,
       "continue-task": taskMoveAllowanceSchema,
       "drop-task": taskMoveAllowanceSchema,
@@ -28723,7 +28742,13 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** When it starts, while a set start time is all it waits for; `line` says that time. */
       starts: number$1().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
-      said: saidPartSchema.optional()
+      said: saidPartSchema.optional(),
+      /**
+       * It waits for a computer with room, and Start now starts it anyway:
+       * on this computer, by its own name, short of this. Absent on every
+       * other wait, while no computer is refused for room alone, and on an older home.
+       */
+      startNow: roomStartSchema.optional()
     }).optional(),
     /**
      * Started work that went back to the backlog (INF-2062): when it went.
@@ -32142,7 +32167,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     const next = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : (
       // A plan card away for its critique comes forward early from its record
       // (docs/delivery-rigor.md, "Critiquing a plan").
-      task.awayCardId ? "show-card" : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : (
+      task.awayCardId ? "show-card" : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : task.status === "open" && task.startPolicy === "when-ready" && !parent && task.firstmate !== "handed" && task.queueWait?.startNow ? "start-anyway" : (
         // A held turn crashed the app twice: Continue would replay it, and the
         // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
         mark === "interrupted" && !task.workPosture?.crashHeld ? "continue" : null
@@ -32169,6 +32194,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
         "dismiss-question": no("This is not a question."),
         "start-task": captainOwns,
         "start-again": captainOwns,
+        "start-anyway": captainOwns,
         "stop-task": captainOwns,
         "continue-task": captainOwns,
         "drop-task": no("Ask your first mate to cancel this action with a reason."),
@@ -32211,6 +32237,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
       "dismiss-question": no("This is not a question."),
       "start-task": start,
       "start-again": bar?.next === "start-again" ? OK : no("Only dropped work without a replacement or parts starts again."),
+      "start-anyway": bar?.next === "start-anyway" ? OK : no(m.taskMoveNoRoomWait()),
       "stop-task": stop,
       "continue-task": resume,
       "drop-task": drop,
