@@ -303,18 +303,12 @@ export async function generateVideo(
   if ("problem" in target) return failed(`${named(input.path)} ${PATH_WORDS[target.problem]}`);
   try {
     await options.requests.load();
-    if (input.request?.trim())
-      return await collect(
-        options,
-        caller,
-        { ...input, request: input.request },
-        target.path,
-        signal,
-      );
-    return await make(options, caller, input, target.path, signal);
   } catch {
     return failed(UNNOTED_WORDS);
   }
+  return input.request?.trim()
+    ? collect(options, caller, { ...input, request: input.request }, target.path, signal)
+    : make(options, caller, input, target.path, signal);
 }
 
 async function make(
@@ -412,7 +406,11 @@ async function make(
     };
     requests.claimed.add(candidate.id);
     try {
-      await requests.add(note);
+      try {
+        await requests.add(note);
+      } catch {
+        return failed(UNNOTED_WORDS);
+      }
       const outcome = await runGrokVideo(
         grokInput(options, runtime),
         {

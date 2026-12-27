@@ -264,6 +264,18 @@ describe("generateVideo", () => {
     expect(at.posts).toEqual([]);
   });
 
+  it("sends nothing when the request cannot be noted first, since only its note keeps a second video off the account", async () => {
+    const at = computer();
+    // A folder where the record's next file goes: the write fails as on a full disk.
+    mkdirSync(join(at.cwd, "../data/video-requests.json.next"), { recursive: true });
+    const answer = await at.call({});
+    expect(at.posts).toEqual([]);
+    expect(answer).toEqual({
+      text: "generate_video made nothing: this computer's record of video requests could not be read or written, so nothing was sent.",
+      isError: true,
+    });
+  });
+
   it("sends nothing when the home cannot be asked for the switch", async () => {
     const at = computer(
       {},
