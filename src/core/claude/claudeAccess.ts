@@ -325,8 +325,9 @@ export async function accessForClient(
 
 /**
  * Holds the person's token command in the environment of a client on macOS
- * or Linux. A crewmate's own commands run without it
- * (`resources/axi-bin/infinitary-crew-shell`).
+ * or Linux. The app's crew shell (`resources/axi-bin/infinitary-crew-shell`)
+ * runs a crewmate's own commands without it; with a shell prefix of the
+ * person's own in its place, they keep it.
  */
 export const CLAUDE_TOKEN_COMMAND_ENV = "INFINITARY_CLAUDE_TOKEN_COMMAND";
 

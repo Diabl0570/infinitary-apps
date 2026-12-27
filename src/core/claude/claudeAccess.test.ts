@@ -279,7 +279,9 @@ describe("Claude Code's Amazon Bedrock settings", () => {
  * INF-19683 and INF-19705: the token command, address and gateway headers a
  * person set reach every client the app starts in its environment, and the
  * flag settings hold only the line that runs the command from there; on
- * Windows they hold the command.
+ * Windows they hold the command. The exception is a client whose own
+ * configuration file names another address or cannot be read: the address
+ * is a flag setting too, which the check of that file below holds.
  *
  * Bounded check on the client library's own start of a client: every kind of
  * session, every permission mode one can ask for, every mix of the three
