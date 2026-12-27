@@ -704,7 +704,20 @@ on 2.1.234 and 2.1.358, a session whose file was removed or rewritten after its 
 `claudeAccess.test.ts` holds when a client gets the file, over what the configuration file can hold and where the client keeps it,
 `claudeSettingsFile.test.ts` how long the file stands,
 and `claudeAccess.integration.test.ts` what reaches the gateway from a crewmate's session, a question and the read that lists an account's models, on the client the product would run.
-Two other parts of that file are read: a company's usage reporting setup, its `env` reporting keys and its `otelHeadersHelper`, which the app runs itself and passes on through its receiver (`docs/usage.md`, "A company's Claude Code setup"); and, when its `env` turns Amazon Bedrock on, the Bedrock address, region and profile an Amazon Bedrock sign-in starts from, and whether it skips AWS auth, never a key (`readClaudeBedrockSetup`, `docs/subscriptions-tab.md`, "Amazon Bedrock"); everything else in that file stays out.
+Two other parts of the person's own settings file are read:
+a company's usage reporting setup,
+its `env` reporting keys and its `otelHeadersHelper`,
+which the app runs itself and passes on through its receiver (`docs/usage.md`,
+"A company's Claude Code setup");
+and,
+when its `env` turns Amazon Bedrock on,
+the Bedrock address,
+region and profile an Amazon Bedrock sign-in starts from,
+and whether it skips AWS auth,
+never a key (`readClaudeBedrockSetup`,
+`docs/subscriptions-tab.md`,
+"Amazon Bedrock");
+everything else in that file stays out.
 The organization's tier ranks above flag settings and the environment in the client, so where it sets any of these keys, its own wins.
 An address alone, with no token command, also reaches sessions, as it reaches Claude Code.
 So do the custom headers a gateway asks for (`env.ANTHROPIC_CUSTOM_HEADERS`, such as a team id), from the person's settings file or, where it sets none, their login shell, whose one-time ask (`src/core/userBin.ts`) prints that key beside the reporting keys and nothing else; `claudeAccess.integration.test.ts` holds that the header reaches the gateway from each.
