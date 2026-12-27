@@ -54,7 +54,7 @@ const crew =
             'echo "== folder"; pwd',
             `echo "== typed"; infinitary-task-axi report --text typed; echo "exit $?"`,
             'echo "== lookup"; command -v infinitary-task-axi infinitary-card-axi infinitary-browser-axi || echo none',
-            'echo "== variables"; env | grep -iE "infinitary|channel|token|askpass" || echo none',
+            'echo "== variables"; env | grep -iE "^[^=]*(infinitary|channel|token|askpass|secret|_key)[^=]*=" || echo none',
             'echo "== end"',
           ].join("\n"),
         },
