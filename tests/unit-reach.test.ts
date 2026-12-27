@@ -569,7 +569,6 @@ describe("local direct unit reach", () => {
       "src/core/helper/sessionHostPolicy.test.ts",
       "src/core/helper/sessionHostRestarts.test.ts",
       "src/core/helper/sessionHostUpdateSave.test.ts",
-      "src/core/helper/sessionHostVideos.test.ts",
       "src/core/helper/sessionHostWebSearch.test.ts",
       "src/core/helper/signIns.forges.test.ts",
       "src/core/helper/signIns.test.ts",
