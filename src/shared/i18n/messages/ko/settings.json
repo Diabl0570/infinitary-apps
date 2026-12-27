@@ -3235,7 +3235,6 @@
   "settingsVersionShowMore": "더 보기",
   "settingsVersionTitle": "버전",
   "settingsVideoGenerationAllow": "동영상 생성에 {source} 허용",
-  "settingsVideoGenerationGrokWhere": "프롬프트와 동영상은 xAI로 가요",
   "settingsVideoGenerationHeading": "동영상 생성",
   "settingsVideoGenerationIntro": "선원은 출시 클립이나 움직이는 배경처럼 작업에 동영상이 필요할 때 이 목록으로 짧은 동영상을 만들어요.",
   "settingsVideoGenerationModel": "모델",

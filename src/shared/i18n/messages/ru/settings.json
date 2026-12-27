@@ -3451,7 +3451,6 @@
   "settingsVersionShowMore": "Показать больше",
   "settingsVersionTitle": "Версия",
   "settingsVideoGenerationAllow": "Разрешить {source} для создания видео",
-  "settingsVideoGenerationGrokWhere": "Запросы и видео уходят в xAI",
   "settingsVideoGenerationHeading": "Создание видео",
   "settingsVideoGenerationIntro": "Члены экипажа создают с его помощью короткие видео, когда этого требует работа, например ролик к запуску или движущийся фон.",
   "settingsVideoGenerationModel": "Модель",

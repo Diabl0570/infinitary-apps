@@ -9121,7 +9121,6 @@
 "settingsVersionShowMore" = "عرض المزيد";
 "settingsVersionTitle" = "الإصدار";
 "settingsVideoGenerationAllow" = "السماح بـ %1$@ لإنشاء الفيديو";
-"settingsVideoGenerationGrokWhere" = "تذهب الطلبات ومقاطع الفيديو إلى xAI";
 "settingsVideoGenerationHeading" = "إنشاء الفيديو";
 "settingsVideoGenerationIntro" = "يصنع أفراد الطاقم مقاطع فيديو قصيرة بهذا المصدر عندما يحتاج عملهم إلى مقطع، مثل مقطع إطلاق أو خلفية متحركة.";
 "settingsVideoGenerationModel" = "النموذج";

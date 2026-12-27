@@ -3451,7 +3451,6 @@
   "settingsVersionShowMore": "Zobrazit více",
   "settingsVersionTitle": "Verze",
   "settingsVideoGenerationAllow": "Povolit {source} pro generování videí",
-  "settingsVideoGenerationGrokWhere": "Prompty a videa jdou do xAI",
   "settingsVideoGenerationHeading": "Generování videí",
   "settingsVideoGenerationIntro": "Členové posádky s ním vytvářejí krátká videa, když je jejich práce potřebuje, například klip k uvedení nebo pohyblivé pozadí.",
   "settingsVideoGenerationModel": "Model",

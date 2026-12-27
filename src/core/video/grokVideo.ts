@@ -322,10 +322,10 @@ export async function collectGrokVideo(
 export async function runGrokVideo(
   input: GrokVideoInput,
   request: GrokVideoRequest,
-  options: { signal?: AbortSignal; onStarted?: (requestId: string) => void } = {},
+  options: { signal?: AbortSignal; onStarted?: (requestId: string) => void | Promise<void> } = {},
 ): Promise<GrokVideoOutcome> {
   const started = await startGrokVideo(input, request, options.signal);
   if ("failure" in started) return { failure: started.failure };
-  options.onStarted?.(started.requestId);
+  await options.onStarted?.(started.requestId);
   return collectGrokVideo(input, started.requestId, options.signal);
 }

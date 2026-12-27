@@ -11628,7 +11628,6 @@
     <string name="settingsVersionShowMore">عرض المزيد</string>
     <string name="settingsVersionTitle">الإصدار</string>
     <string name="settingsVideoGenerationAllow">السماح بـ %1$s لإنشاء الفيديو</string>
-    <string name="settingsVideoGenerationGrokWhere">تذهب الطلبات ومقاطع الفيديو إلى xAI</string>
     <string name="settingsVideoGenerationHeading">إنشاء الفيديو</string>
     <string name="settingsVideoGenerationIntro">يصنع أفراد الطاقم مقاطع فيديو قصيرة بهذا المصدر عندما يحتاج عملهم إلى مقطع، مثل مقطع إطلاق أو خلفية متحركة.</string>
     <string name="settingsVideoGenerationModel">النموذج</string>

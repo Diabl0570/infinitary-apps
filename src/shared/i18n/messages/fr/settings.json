@@ -3381,7 +3381,6 @@
   "settingsVersionShowMore": "Afficher plus",
   "settingsVersionTitle": "Version",
   "settingsVideoGenerationAllow": "Autoriser {source} pour la génération de vidéos",
-  "settingsVideoGenerationGrokWhere": "Les consignes et les vidéos vont à xAI",
   "settingsVideoGenerationHeading": "Génération de vidéos",
   "settingsVideoGenerationIntro": "Les équipiers créent de courtes vidéos avec cette source quand leur travail en demande une, comme un clip de lancement ou un arrière-plan animé.",
   "settingsVideoGenerationModel": "Modèle",

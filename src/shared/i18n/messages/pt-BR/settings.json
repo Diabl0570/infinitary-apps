@@ -3381,7 +3381,6 @@
   "settingsVersionShowMore": "Mostrar mais",
   "settingsVersionTitle": "Versão",
   "settingsVideoGenerationAllow": "Permitir {source} para geração de vídeos",
-  "settingsVideoGenerationGrokWhere": "Os prompts e os vídeos vão para a xAI",
   "settingsVideoGenerationHeading": "Geração de vídeos",
   "settingsVideoGenerationIntro": "Os tripulantes criam vídeos curtos com esta fonte quando o trabalho precisa de um, como um clipe de lançamento ou um fundo em movimento.",
   "settingsVideoGenerationModel": "Modelo",

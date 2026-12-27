@@ -9121,7 +9121,6 @@
 "settingsVersionShowMore" = "Mehr anzeigen";
 "settingsVersionTitle" = "Version";
 "settingsVideoGenerationAllow" = "%1$@ für die Videoerzeugung erlauben";
-"settingsVideoGenerationGrokWhere" = "Prompts und Videos gehen an xAI";
 "settingsVideoGenerationHeading" = "Videoerzeugung";
 "settingsVideoGenerationIntro" = "Crewmitglieder erstellen hiermit kurze Videos, wenn ihre Arbeit eines braucht, etwa einen Clip zum Start oder einen bewegten Hintergrund.";
 "settingsVideoGenerationModel" = "Modell";

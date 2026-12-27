@@ -8742,7 +8742,6 @@
   {"said":{"m":"settingsVersionShowMore"},"words":"Show more"},
   {"said":{"m":"settingsVersionTitle"},"words":"Version"},
   {"said":{"m":"settingsVideoGenerationAllow","a":{"source":"‹source›"}},"words":"Allow ‹source› for video generation"},
-  {"said":{"m":"settingsVideoGenerationGrokWhere"},"words":"Prompts and videos go to xAI"},
   {"said":{"m":"settingsVideoGenerationHeading"},"words":"Video generation"},
   {"said":{"m":"settingsVideoGenerationIntro"},"words":"Crewmates make short videos with this when their work needs one, such as a launch clip or a moving background."},
   {"said":{"m":"settingsVideoGenerationModel"},"words":"Model"},

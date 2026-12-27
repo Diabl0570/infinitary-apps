@@ -10063,7 +10063,6 @@
     <string name="settingsVersionShowMore">Xem thêm</string>
     <string name="settingsVersionTitle">Phiên bản</string>
     <string name="settingsVideoGenerationAllow">Cho phép %1$s tạo video</string>
-    <string name="settingsVideoGenerationGrokWhere">Câu lệnh và video được gửi tới xAI</string>
     <string name="settingsVideoGenerationHeading">Tạo video</string>
     <string name="settingsVideoGenerationIntro">Thủy thủ tạo video ngắn bằng nguồn này khi công việc cần, chẳng hạn một clip ra mắt hay một hình nền chuyển động.</string>
     <string name="settingsVideoGenerationModel">Mô hình</string>

@@ -108,11 +108,11 @@ import type {
   ForgeSignInFlow,
   ForgesView,
 } from "./forges";
+import type { GenerationSettingsApi } from "./generationSettings";
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
 import type { HookFileText, HooksChange, HooksView } from "./hooks";
-import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration";
 import type {
   IntegrationAddHow,
   IntegrationConfigure,
@@ -268,7 +268,6 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
-import type { VideoGenerationChoice, VideoGenerationView } from "./videoGeneration";
 import type {
   MicAccess,
   RecognizerFailure,
@@ -1141,7 +1140,7 @@ export type FirstmateApi = {
     models: () => Promise<ModelsCatalogView | null>;
     onSnapshot: (listener: (snapshot: QuotaSnapshotView) => void) => () => void;
   };
-  settings: {
+  settings: GenerationSettingsApi & {
     getRouting: () => Promise<RoutingSettings>;
     setRouting: (settings: RoutingSettings) => Promise<RoutingSettings>;
     getFirstmateModel: () => Promise<PiModelRefView | null>;
@@ -1207,12 +1206,6 @@ export type FirstmateApi = {
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
-    /** The Image generation list (docs/image-generation.md). */
-    getImageGeneration: () => Promise<ImageGenerationView>;
-    setImageGeneration: (row: ImageGenerationRow, allowed: boolean) => Promise<ImageGenerationView>;
-    /** The Video generation list (docs/video-generation.md); a change names only what it changes. */
-    getVideoGeneration: () => Promise<VideoGenerationView>;
-    setVideoGeneration: (change: VideoGenerationChoice) => Promise<VideoGenerationView>;
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */

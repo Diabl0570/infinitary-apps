@@ -34,7 +34,7 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 const TOKEN = "grok-subscription-token";
 const GROK = starterFor("xai", "medium");
 /** A real 2-second MP4, 640 x 360. */
-const CLIP = readFileSync(join(__dirname, "../fixtures/demo/moving-box.mp4"));
+const CLIP = readFileSync(join(import.meta.dirname, "../fixtures/demo/moving-box.mp4"));
 
 let launched: LaunchedApp | undefined;
 const stops: (() => Promise<void>)[] = [];

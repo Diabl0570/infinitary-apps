@@ -11002,7 +11002,6 @@
     <string name="settingsVersionShowMore">Pokaż więcej</string>
     <string name="settingsVersionTitle">Wersja</string>
     <string name="settingsVideoGenerationAllow">Zezwól na generowanie filmów przez %1$s</string>
-    <string name="settingsVideoGenerationGrokWhere">Opisy i filmy trafiają do xAI</string>
     <string name="settingsVideoGenerationHeading">Generowanie filmów</string>
     <string name="settingsVideoGenerationIntro">Członkowie załogi tworzą nim krótkie filmy, gdy wymaga tego ich praca – na przykład klip na premierę albo ruchome tło.</string>
     <string name="settingsVideoGenerationModel">Model</string>

@@ -10063,7 +10063,6 @@
     <string name="settingsVersionShowMore">さらに表示</string>
     <string name="settingsVersionTitle">バージョン</string>
     <string name="settingsVideoGenerationAllow">%1$s を動画生成に許可</string>
-    <string name="settingsVideoGenerationGrokWhere">プロンプトと動画は xAI に送られます</string>
     <string name="settingsVideoGenerationHeading">動画生成</string>
     <string name="settingsVideoGenerationIntro">乗組員は、公開用のクリップや動く背景など、作業に動画が必要なときにこれで短い動画を作ります。</string>
     <string name="settingsVideoGenerationModel">モデル</string>

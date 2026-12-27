@@ -11002,7 +11002,6 @@
     <string name="settingsVersionShowMore">Zobrazit více</string>
     <string name="settingsVersionTitle">Verze</string>
     <string name="settingsVideoGenerationAllow">Povolit %1$s pro generování videí</string>
-    <string name="settingsVideoGenerationGrokWhere">Prompty a videa jdou do xAI</string>
     <string name="settingsVideoGenerationHeading">Generování videí</string>
     <string name="settingsVideoGenerationIntro">Členové posádky s ním vytvářejí krátká videa, když je jejich práce potřebuje, například klip k uvedení nebo pohyblivé pozadí.</string>
     <string name="settingsVideoGenerationModel">Model</string>

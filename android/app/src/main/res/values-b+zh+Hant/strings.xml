@@ -10063,7 +10063,6 @@
     <string name="settingsVersionShowMore">顯示更多</string>
     <string name="settingsVersionTitle">版本</string>
     <string name="settingsVideoGenerationAllow">允許 %1$s 用於影片生成</string>
-    <string name="settingsVideoGenerationGrokWhere">提示詞和影片傳送給 xAI</string>
     <string name="settingsVideoGenerationHeading">影片生成</string>
     <string name="settingsVideoGenerationIntro">當工作需要影片時，例如發表短片或動態背景，船員用它生成短影片。</string>
     <string name="settingsVideoGenerationModel">模型</string>

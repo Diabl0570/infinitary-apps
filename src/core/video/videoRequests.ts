@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { videoModelSchema } from "@shared/videoGeneration";
 import { z } from "zod";
@@ -46,6 +46,9 @@ export class VideoRequests {
 
   /** This process is the file's only writer, so what it holds stands even when a later write fails. */
   private notes: VideoRequestNote[] | undefined;
+  private loading: Promise<void> | undefined;
+  /** One write at a time: two at once would share the next file. */
+  private writing: Promise<unknown> = Promise.resolve();
 
   constructor(
     private readonly dataDir: string,
@@ -56,16 +59,30 @@ export class VideoRequests {
     return join(this.dataDir, VIDEO_REQUESTS_FILE);
   }
 
+  /** Reads the file once, before anything else here is asked; throws when it cannot be read, and then no request may leave. */
+  load(): Promise<void> {
+    this.loading ??= this.read().then(
+      (notes) => {
+        this.notes = notes;
+      },
+      (error) => {
+        this.loading = undefined;
+        throw error;
+      },
+    );
+    return this.loading;
+  }
+
   list(): VideoRequestNote[] {
-    this.notes ??= this.read();
+    if (!this.notes) throw new Error("The kept video requests were not loaded.");
     const oldest = this.now() - KEEP_MS;
     return this.notes.filter((each) => each.startedAt >= oldest);
   }
 
-  private read(): VideoRequestNote[] {
+  private async read(): Promise<VideoRequestNote[]> {
     let text: string;
     try {
-      text = readFileSync(this.file, "utf8");
+      text = await readFile(this.file, "utf8");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
       // A note that cannot be read may name a clip being made: the caller sends nothing.
@@ -94,34 +111,41 @@ export class VideoRequests {
   }
 
   /** Notes a request about to leave; throws when it cannot be kept, and then it must not leave. */
-  add(note: VideoRequestNote): void {
-    const next = [...this.list(), note];
-    this.write(next);
-    this.notes = next;
-  }
-
-  /** Never throws: the request has left, and its clip matters more than the file. */
-  change(note: string, facts: Partial<VideoRequestNote>): void {
-    this.keep(this.list().map((each) => (each.note === note ? { ...each, ...facts } : each)));
-  }
-
-  drop(note: string): void {
-    this.keep(this.list().filter((each) => each.note !== note));
-  }
-
-  private keep(notes: VideoRequestNote[]): void {
-    this.notes = notes;
+  async add(note: VideoRequestNote): Promise<void> {
+    this.notes = [...this.list(), note];
     try {
-      this.write(notes);
-    } catch {
-      // The next write carries these notes too.
+      await this.write();
+    } catch (error) {
+      this.notes = this.list().filter((each) => each.note !== note.note);
+      throw error;
     }
   }
 
-  private write(notes: VideoRequestNote[]): void {
-    mkdirSync(this.dataDir, { recursive: true, mode: 0o700 });
-    const next = `${this.file}.next`;
-    writeFileSync(next, `${JSON.stringify(notes)}\n`, { mode: 0o600 });
-    renameSync(next, this.file);
+  /** What it holds changes at once and it never throws: the request has left, and its clip matters more than the file. */
+  change(note: string, facts: Partial<VideoRequestNote>): Promise<void> {
+    return this.keep(
+      this.list().map((each) => (each.note === note ? { ...each, ...facts } : each)),
+    );
+  }
+
+  drop(note: string): Promise<void> {
+    return this.keep(this.list().filter((each) => each.note !== note));
+  }
+
+  private async keep(notes: VideoRequestNote[]): Promise<void> {
+    this.notes = notes;
+    // The next write carries these notes too.
+    await this.write().catch(() => {});
+  }
+
+  private write(): Promise<void> {
+    const written = this.writing.then(async () => {
+      await mkdir(this.dataDir, { recursive: true, mode: 0o700 });
+      const next = `${this.file}.next`;
+      await writeFile(next, `${JSON.stringify(this.notes)}\n`, { mode: 0o600 });
+      await rename(next, this.file);
+    });
+    this.writing = written.catch(() => {});
+    return written;
   }
 }

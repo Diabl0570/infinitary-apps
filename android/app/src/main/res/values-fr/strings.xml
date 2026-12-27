@@ -10689,7 +10689,6 @@
     <string name="settingsVersionShowMore">Afficher plus</string>
     <string name="settingsVersionTitle">Version</string>
     <string name="settingsVideoGenerationAllow">Autoriser %1$s pour la génération de vidéos</string>
-    <string name="settingsVideoGenerationGrokWhere">Les consignes et les vidéos vont à xAI</string>
     <string name="settingsVideoGenerationHeading">Génération de vidéos</string>
     <string name="settingsVideoGenerationIntro">Les équipiers créent de courtes vidéos avec cette source quand leur travail en demande une, comme un clip de lancement ou un arrière-plan animé.</string>
     <string name="settingsVideoGenerationModel">Modèle</string>

@@ -9121,7 +9121,6 @@
 "settingsVersionShowMore" = "さらに表示";
 "settingsVersionTitle" = "バージョン";
 "settingsVideoGenerationAllow" = "%1$@ を動画生成に許可";
-"settingsVideoGenerationGrokWhere" = "プロンプトと動画は xAI に送られます";
 "settingsVideoGenerationHeading" = "動画生成";
 "settingsVideoGenerationIntro" = "乗組員は、公開用のクリップや動く背景など、作業に動画が必要なときにこれで短い動画を作ります。";
 "settingsVideoGenerationModel" = "モデル";

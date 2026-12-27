@@ -3241,7 +3241,6 @@
   "settingsVersionShowMore": "顯示更多",
   "settingsVersionTitle": "版本",
   "settingsVideoGenerationAllow": "允許 {source} 用於影片生成",
-  "settingsVideoGenerationGrokWhere": "提示詞和影片傳送給 xAI",
   "settingsVideoGenerationHeading": "影片生成",
   "settingsVideoGenerationIntro": "當工作需要影片時，例如發表短片或動態背景，船員用它生成短影片。",
   "settingsVideoGenerationModel": "模型",

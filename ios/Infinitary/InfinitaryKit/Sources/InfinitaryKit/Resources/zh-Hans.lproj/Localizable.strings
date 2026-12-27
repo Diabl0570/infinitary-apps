@@ -9121,7 +9121,6 @@
 "settingsVersionShowMore" = "显示更多";
 "settingsVersionTitle" = "版本";
 "settingsVideoGenerationAllow" = "允许 %1$@ 用于视频生成";
-"settingsVideoGenerationGrokWhere" = "提示词和视频发送给 xAI";
 "settingsVideoGenerationHeading" = "视频生成";
 "settingsVideoGenerationIntro" = "当工作需要视频时，例如发布短片或动态背景，船员用它生成短视频。";
 "settingsVideoGenerationModel" = "模型";

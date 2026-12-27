@@ -10689,7 +10689,6 @@
     <string name="settingsVersionShowMore">Mostrar más</string>
     <string name="settingsVersionTitle">Versión</string>
     <string name="settingsVideoGenerationAllow">Permitir %1$s para la generación de vídeos</string>
-    <string name="settingsVideoGenerationGrokWhere">Las indicaciones y los vídeos van a xAI</string>
     <string name="settingsVideoGenerationHeading">Generación de vídeos</string>
     <string name="settingsVideoGenerationIntro">Los tripulantes crean vídeos cortos con esta fuente cuando su trabajo necesita uno, como un clip de lanzamiento o un fondo en movimiento.</string>
     <string name="settingsVideoGenerationModel">Modelo</string>

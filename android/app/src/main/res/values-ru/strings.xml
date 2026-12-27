@@ -11002,7 +11002,6 @@
     <string name="settingsVersionShowMore">Показать больше</string>
     <string name="settingsVersionTitle">Версия</string>
     <string name="settingsVideoGenerationAllow">Разрешить %1$s для создания видео</string>
-    <string name="settingsVideoGenerationGrokWhere">Запросы и видео уходят в xAI</string>
     <string name="settingsVideoGenerationHeading">Создание видео</string>
     <string name="settingsVideoGenerationIntro">Члены экипажа создают с его помощью короткие видео, когда этого требует работа, например ролик к запуску или движущийся фон.</string>
     <string name="settingsVideoGenerationModel">Модель</string>

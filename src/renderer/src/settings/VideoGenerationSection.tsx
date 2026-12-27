@@ -1,12 +1,10 @@
-import { formatUsd } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   VIDEO_MODELS,
-  VIDEO_PRICES,
   type VideoGenerationChoice,
-  type VideoModel,
   videoModelSchema,
 } from "@shared/videoGeneration";
+import { videoModelLabel } from "@shared/videoModelLabel";
 import { useEffect } from "react";
 import { Switch } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
@@ -17,21 +15,6 @@ import { useSettingSave } from "./useSettingSave";
 
 // i18n-exempt: a product's own name
 const GROK = "Grok";
-
-// i18n-exempt: xAI's own names for its models
-const MODEL_NAMES: Record<VideoModel, string> = {
-  full: "Grok Imagine Video 1.5",
-  lite: "Grok Imagine Video 1.5 Lite",
-};
-
-/** A model as the chooser lists it, with what a second costs at the quality a video has unless asked otherwise. */
-function modelLabel(model: VideoModel): string {
-  const name = MODEL_NAMES[model];
-  return m.settingsVideoGenerationModelPrice({
-    name: model === "full" ? m.settingsVideoGenerationModelStandard({ name }) : name,
-    price: formatUsd(VIDEO_PRICES[model]["720p"], 2),
-  });
-}
 
 /**
  * The Video generation list (docs/video-generation.md): Grok's one row with
@@ -90,7 +73,7 @@ export function VideoGenerationSection({ accountsKey }: { accountsKey: string })
         id="video-generation-grok"
         error={save.error}
         title={GROK}
-        description={`${m.settingsImageGenerationGrokUses()} · ${m.settingsVideoGenerationGrokWhere()}`}
+        description={`${m.settingsImageGenerationGrokUses()} · ${m.settingsImageGenerationGrokWhere()}`}
         control={
           <Switch
             aria-label={m.settingsVideoGenerationAllow({ source: GROK })}
@@ -121,11 +104,16 @@ export function VideoGenerationSection({ accountsKey }: { accountsKey: string })
                 data-video-generation-model=""
                 value={model}
                 onChange={(event) => set({ model: videoModelSchema.parse(event.target.value) })}
-                style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+                style={{
+                  ...FIRSTMATE_SELECT_STYLE,
+                  fontFamily: "var(--font-ui)",
+                  // The price ends the label, so a cut one hides what the choice costs.
+                  maxWidth: "100%",
+                }}
               >
                 {VIDEO_MODELS.map((each) => (
                   <option key={each} value={each}>
-                    {modelLabel(each)}
+                    {videoModelLabel(each)}
                   </option>
                 ))}
               </select>

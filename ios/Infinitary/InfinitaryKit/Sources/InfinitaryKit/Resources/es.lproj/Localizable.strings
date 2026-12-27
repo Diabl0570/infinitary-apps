@@ -9121,7 +9121,6 @@
 "settingsVersionShowMore" = "Mostrar más";
 "settingsVersionTitle" = "Versión";
 "settingsVideoGenerationAllow" = "Permitir %1$@ para la generación de vídeos";
-"settingsVideoGenerationGrokWhere" = "Las indicaciones y los vídeos van a xAI";
 "settingsVideoGenerationHeading" = "Generación de vídeos";
 "settingsVideoGenerationIntro" = "Los tripulantes crean vídeos cortos con esta fuente cuando su trabajo necesita uno, como un clip de lanzamiento o un fondo en movimiento.";
 "settingsVideoGenerationModel" = "Modelo";

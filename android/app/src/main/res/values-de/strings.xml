@@ -10376,7 +10376,6 @@
     <string name="settingsVersionShowMore">Mehr anzeigen</string>
     <string name="settingsVersionTitle">Version</string>
     <string name="settingsVideoGenerationAllow">%1$s für die Videoerzeugung erlauben</string>
-    <string name="settingsVideoGenerationGrokWhere">Prompts und Videos gehen an xAI</string>
     <string name="settingsVideoGenerationHeading">Videoerzeugung</string>
     <string name="settingsVideoGenerationIntro">Crewmitglieder erstellen hiermit kurze Videos, wenn ihre Arbeit eines braucht, etwa einen Clip zum Start oder einen bewegten Hintergrund.</string>
     <string name="settingsVideoGenerationModel">Modell</string>

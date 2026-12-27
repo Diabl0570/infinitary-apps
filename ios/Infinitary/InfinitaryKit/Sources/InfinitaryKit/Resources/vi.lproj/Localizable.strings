@@ -9121,7 +9121,6 @@
 "settingsVersionShowMore" = "Xem thêm";
 "settingsVersionTitle" = "Phiên bản";
 "settingsVideoGenerationAllow" = "Cho phép %1$@ tạo video";
-"settingsVideoGenerationGrokWhere" = "Câu lệnh và video được gửi tới xAI";
 "settingsVideoGenerationHeading" = "Tạo video";
 "settingsVideoGenerationIntro" = "Thủy thủ tạo video ngắn bằng nguồn này khi công việc cần, chẳng hạn một clip ra mắt hay một hình nền chuyển động.";
 "settingsVideoGenerationModel" = "Mô hình";

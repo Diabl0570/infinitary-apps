@@ -60,7 +60,6 @@ export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | 
   "added-panel-": null,
   "project-panel-": null,
   "runbook-": null,
-  "video-generation-": null,
   "web-search-": null,
 };
 
@@ -81,6 +80,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "project-accounts",
   "project-integrations",
   "runbooks-community",
+  "video-generation-grok",
 ] as const;
 
 const FONT_TITLES = {

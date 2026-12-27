@@ -3451,7 +3451,6 @@
   "settingsVersionShowMore": "Pokaż więcej",
   "settingsVersionTitle": "Wersja",
   "settingsVideoGenerationAllow": "Zezwól na generowanie filmów przez {source}",
-  "settingsVideoGenerationGrokWhere": "Opisy i filmy trafiają do xAI",
   "settingsVideoGenerationHeading": "Generowanie filmów",
   "settingsVideoGenerationIntro": "Członkowie załogi tworzą nim krótkie filmy, gdy wymaga tego ich praca – na przykład klip na premierę albo ruchome tło.",
   "settingsVideoGenerationModel": "Model",
