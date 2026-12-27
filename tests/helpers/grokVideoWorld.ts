@@ -13,7 +13,7 @@ import { consumerConfigMessage, grpcWebOkBody } from "../support/grpcWebEncoder"
  * request on 2026-12-26 and the meter's own wire format.
  */
 
-/** A real 2-second MP4, 640 x 360. */
+/** A real 3-second MP4, 480 x 270. */
 export const CLIP = readFileSync(join(__dirname, "../fixtures/demo/moving-box.mp4"));
 
 /** xAI's cost for a 6-second 480p clip, $0.48, in its ticks. */
@@ -98,9 +98,9 @@ export function videoClock(at = Date.UTC(2026, 11, 26)) {
 /** What the app's decoder answers for `CLIP`, its stills a real JPEG. */
 export const playsClip: MediaProbe = async ({ stills }) => ({
   ok: true,
-  width: 640,
-  height: 360,
-  durationMs: 2000,
+  width: 480,
+  height: 270,
+  durationMs: 3000,
   ...(stills
     ? {
         stills: Array.from({ length: 3 }, () =>

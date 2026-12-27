@@ -71,7 +71,7 @@ describe("generateVideo", () => {
     const at = computer();
     const answer = await at.call({});
     expect(answer.text).toBe(
-      'generate_video made "waves.mp4" with Grok: 2.0 seconds, 640 x 360 MP4; it cost $0.48. The pictures are its start, middle and end: look at them before you use it.',
+      'generate_video made "waves.mp4" with Grok: 3.0 seconds, 480 x 270 MP4; it cost $0.48. The pictures are its start, middle and end: look at them before you use it.',
     );
     expect(answer.images?.map((image) => image.mimeType)).toEqual(Array(3).fill("image/jpeg"));
     expect(readFileSync(join(at.cwd, "waves.mp4")).equals(CLIP)).toBe(true);

@@ -17,8 +17,13 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { isTaskRequest, sinceLastUser } from "./providerRequest";
-import { VIDEO_CREW_CALLS, VIDEO_CREW_MARKER, videoCrew } from "./scenarios/videoCrew";
+import { isTaskRequest } from "./providerRequest";
+import {
+  VIDEO_CREW_CALLS,
+  VIDEO_CREW_MARKER,
+  videoCrew,
+  videoCrewTurn,
+} from "./scenarios/videoCrew";
 import { starterFor } from "./starters";
 import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
@@ -33,7 +38,7 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
 const TOKEN = "grok-subscription-token";
 const GROK = starterFor("xai", "medium");
-/** A real 2-second MP4, 640 x 360. */
+/** A real 3-second MP4, 480 x 270. */
 const CLIP = readFileSync(join(import.meta.dirname, "../fixtures/demo/moving-box.mp4"));
 
 let launched: LaunchedApp | undefined;
@@ -176,16 +181,16 @@ test("a crewmate makes a video that plays, and none leaves once the switch is of
   await expect(grok).toHaveAttribute("aria-checked", "false");
   xai.finish();
 
-  const answers = () => {
-    const last = (mockProvider?.requestBodies() ?? [])
+  // The fullest of its requests: a later turn of the crewmate's opens with none.
+  const answers = () =>
+    (mockProvider?.requestBodies() ?? [])
       .filter((body) => !body.includes(FIRSTMATE_PERSONA) && isTaskRequest(body, title))
-      .at(-1);
-    return last ? sinceLastUser(last).results : [];
-  };
+      .map((body) => videoCrewTurn(body).results)
+      .reduce((most, each) => (each.length > most.length ? each : most), []);
   await expect.poll(() => answers().length, { timeout: 60_000 }).toBeGreaterThan(1);
   const [made, refused] = answers();
   expect(made).toContain(
-    'generate_video made "launch.mp4" with Grok: 2.0 seconds, 640 x 360 MP4; it cost $0.48.',
+    'generate_video made "launch.mp4" with Grok: 3.0 seconds, 480 x 270 MP4; it cost $0.48.',
   );
   expect(refused).toContain(
     "generate_video made nothing: Grok is off under Video generation in Settings > Intelligence.",
