@@ -203,13 +203,16 @@ describe("a task that runs on a computer that runs work", () => {
         ],
       },
       { text: waiting },
-      // Its turn ended with the job running: the one check-back ask (INF-1244).
+      // The one question about the job its turn left running (INF-1244).
       { text: answered },
       { text: "Running the suite again." },
     ]);
     const requests = api.requests.length;
     await at.start("t-job");
     const home = at.home();
+    await expect.poll(() => home.tasks.get("t-job")?.outcome).toBe(waiting);
+    ahead += JOB_ASK_MS;
+    home.supervisor.watch.reconcileIdle(now());
     await expect.poll(() => home.tasks.get("t-job")?.outcome).toBe(answered);
     const job = /background job ([0-9a-f]{8})/.exec(said(api.requests[requests + 1]))?.[1];
     expect(job).toBeDefined();

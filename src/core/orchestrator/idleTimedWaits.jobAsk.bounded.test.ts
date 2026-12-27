@@ -93,9 +93,10 @@ async function askedAt(events: string[]): Promise<number[]> {
     if (!(event in REPORTS)) return;
     await supervisor.steer.steerCrewmate(taskId, "Rebase onto main.");
     await settle();
+    const words = "The branch is rebased onto main.";
     const declared = REPORTS[event];
-    if (declared) specs.at(-1)?.onReport?.("Rebased.", undefined, declared);
-    await endTurn(crewmate, taskId, "Rebased.");
+    if (declared) specs.at(-1)?.onReport?.(words, undefined, declared);
+    await endTurn(crewmate, taskId, words);
   };
 
   for (let minute = 0; minute <= events.length * STEP + TAIL; minute++) {

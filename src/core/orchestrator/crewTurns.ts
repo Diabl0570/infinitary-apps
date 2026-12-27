@@ -1204,6 +1204,7 @@ export class CrewTurns {
     // One commit for all a turn's end writes: each commit runs every listener
     // to a task change, and none may hear a turn that is half over. What
     // announces the end or acts on it comes after.
+    let leftJob = false;
     const missing = tasks.together(() => {
       const reportEventId = recordEnd();
       let noted: number[] = [];
@@ -1223,15 +1224,14 @@ export class CrewTurns {
       }
       tasks.turns.setActivity(task.id, "idle");
       tasks.turns.markIdle(task.id, { providerFailed: providerError !== undefined });
-      if (
+      leftJob =
         !turnError &&
         !options.interrupted &&
         !paused &&
         !quiet &&
         !ongoing &&
-        this.leavesJobUnsaid(task, declared)
-      )
-        tasks.turns.leaveJobRunning(task.id);
+        this.leavesJobUnsaid(task, declared);
+      if (leftJob) tasks.turns.leaveJobRunning(task.id);
       // A backend that mints its conversation id when the first turn starts
       // only becomes resumable here. Re-reading the token every turn
       // is a no-op for backends whose token was known at creation - and a
@@ -1408,6 +1408,8 @@ export class CrewTurns {
     } else if (report) {
       this.sorting.sortReport(task, report, acts, declared);
     }
+    // After the sort: a put-off still holds the report of the turn that heard it.
+    if (leftJob) this.core.cards.putOffs.noteOwnMove(task.id);
     this.afterTurn(task, recoverContext);
   }
 
