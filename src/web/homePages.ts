@@ -1,6 +1,18 @@
 import { openPageSchema, type PushChannel, signInEndedSchema, signInPageSchema } from "@shared/ipc";
 import { isSafeCardHref } from "@shared/linkify";
 
+/**
+ * Opens an address in a new tab, and hands one the browser refused to
+ * `blocked`. With `noopener` the answer is null even when the page opened,
+ * which would hide a blocked one, so the new tab's way back is cut here
+ * instead. The door's own `Referrer-Policy` keeps this page's address from it.
+ */
+export function openPage(url: string, blocked: (url: string) => void): void {
+  const opened = window.open(url, "_blank");
+  if (opened) opened.opener = null;
+  else blocked(url);
+}
+
 /** What the first mate says of a page it would open; the window itself hears none of them. */
 export const PAGE_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:app:open-page",
@@ -64,9 +76,6 @@ export class HomePages {
     if (!isSafeCardHref(url)) return;
     // Every tab and computer that controls the first mate hears the page: the one just pressed asked for it.
     if (navigator.userActivation?.isActive === false) return;
-    // With `noopener` the answer is null even when the page opened, which would hide a blocked one.
-    const opened = window.open(url, "_blank");
-    if (opened) opened.opener = null;
-    else this.options.blocked(url);
+    openPage(url, this.options.blocked);
   }
 }
