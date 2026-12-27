@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { claimLink } from "@core/devices/dial";
@@ -253,6 +254,63 @@ test("a paired phone gets one sharp still of a page that rests, which the page d
     expect(pictures(phone).filter((frame) => frame.data === still.data)).toHaveLength(1);
     expect(pictures(phone).at(-2)?.sharp).toBeUndefined();
     expect(pictures(other).some((frame) => "field" in frame || "sharp" in frame)).toBe(false);
+  } finally {
+    await close();
+    await closeSite(crew.server);
+  }
+});
+
+const chromeApps = (): { hidden: boolean; pid: number }[] =>
+  JSON.parse(
+    execFileSync("osascript", [
+      "-l",
+      "JavaScript",
+      "-e",
+      "ObjC.import('AppKit'); JSON.stringify($.NSRunningApplication.runningApplicationsWithBundleIdentifier('com.google.Chrome').js.map((a) => ({ hidden: a.hidden, pid: a.processIdentifier })))",
+    ]).toString(),
+  );
+
+test("a sharp still of a page whose Chrome Stage Manager keeps hidden", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.setTimeout(180_000);
+  execFileSync("defaults", ["write", "com.apple.WindowManager", "GloballyEnabled", "-bool", "true"]);
+  try {
+    execFileSync("killall", ["WindowManager"]);
+  } catch (error) {
+    console.log(`STAGE killall ${String(error)}`);
+  }
+  await new Promise((done) => setTimeout(done, 3000));
+  console.log(`STAGE enabled ${execFileSync("defaults", ["read", "com.apple.WindowManager", "GloballyEnabled"])}`);
+  console.log(`STAGE agent ${execFileSync("sh", ["-c", "pgrep -lx WindowManager || echo none"])}`);
+  const crew = await serve((path) => (path === "/rests" ? RESTS : REPAINTS));
+  const { phone, take, input, pageTitle, close } = await watched(`http://127.0.0.1:${crew.port}/`);
+  try {
+    await take();
+    const until = Date.now() + 20_000;
+    while (Date.now() < until && !chromeApps().some((app) => app.hidden))
+      await new Promise((done) => setTimeout(done, 500));
+    const before = chromeApps();
+    console.log(`STAGE chrome before ${JSON.stringify(before)}`);
+    const had = pictures(phone).length;
+    await input({ kind: "open", url: `http://127.0.0.1:${crew.port}/rests` });
+    const asked = Date.now();
+    let still: TaskBrowserFrame | undefined;
+    while (Date.now() - asked < 20_000 && !still) {
+      still = pictures(phone).slice(had).find((frame) => frame.sharp);
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    const after = chromeApps();
+    console.log(`STAGE chrome after ${JSON.stringify(after)}`);
+    const drawn = still && jpegSize(Buffer.from(still.data, "base64"));
+    console.log(
+      `STAGE still ${JSON.stringify({ ms: Date.now() - asked, frames: pictures(phone).length - had, says: still && [still.width, still.height], jpeg: drawn && [drawn.width, drawn.height] })}`,
+    );
+    if (still) console.log(`STAGE jpeg ${still.data}`);
+    await expect.poll(pageTitle, { timeout: 15_000 }).toBe("Rested");
+    expect(before.some((app) => app.hidden)).toBe(true);
+    expect(after.some((app) => app.hidden)).toBe(true);
+    expect([drawn?.width, drawn?.height]).toEqual([2560, 1600]);
   } finally {
     await close();
     await closeSite(crew.server);
