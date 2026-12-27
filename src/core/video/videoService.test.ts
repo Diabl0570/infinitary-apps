@@ -1,0 +1,255 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  CLIP,
+  grokBinding,
+  grokVideoWorld,
+  playsClip,
+  videoClock,
+} from "../../../tests/helpers/grokVideoWorld";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { VideoRequests } from "./videoRequests";
+import {
+  type GenerateVideoInput,
+  generateVideo,
+  type VideoServiceOptions,
+  type VideoSpent,
+} from "./videoService";
+
+/**
+ * The approved video plan's items 2 to 5, 7 and 9: a new file that is never
+ * replaced, checked to play and answered with its length, size, cost and
+ * three stills; past ten minutes a request's name, which collects the same
+ * video and starts none; refusals in plain words; and the cost booked once.
+ */
+
+const STILL = join(__dirname, "../../../tests/fixtures/viewable/moving-box.jpg");
+
+function computer(
+  over: Parameters<typeof grokVideoWorld>[0] = {},
+  options: Partial<VideoServiceOptions> = {},
+) {
+  const root = scratchDir("video-service-");
+  const cwd = join(root, "work");
+  mkdirSync(cwd);
+  const clock = videoClock();
+  const world = grokVideoWorld(over);
+  const booked: VideoSpent[] = [];
+  let requests = new VideoRequests(join(root, "data"), clock.now);
+  const call = (input: Partial<GenerateVideoInput>, taskId = "task-1") =>
+    generateVideo(
+      {
+        choice: () => ({}),
+        accounts: () => [{ id: "acct-a", enabled: true }],
+        bind: async (id) => grokBinding(id),
+        requests,
+        recordUsage: (spent) => booked.push(spent),
+        onPlanRefused: () => {},
+        probe: playsClip,
+        fetch: world.fetch,
+        sleep: clock.sleep,
+        ...options,
+      },
+      { taskId, cwd, roots: [cwd] },
+      { path: "waves.mp4", prompt: "Waves on a dark beach", ...input },
+    );
+  return {
+    ...world,
+    cwd,
+    clock,
+    booked,
+    call,
+    restart: () => {
+      requests = new VideoRequests(join(root, "data"), clock.now);
+    },
+  };
+}
+
+describe("generateVideo", () => {
+  it("writes the video, answers its length, size, cost and three stills, and books the cost under the task", async () => {
+    const at = computer();
+    const answer = await at.call({});
+    expect(answer.text).toBe(
+      'generate_video made "waves.mp4" with Grok: 2.0 seconds, 640 x 360 MP4; it cost $0.48. The pictures are its start, middle and end: look at them before you use it.',
+    );
+    expect(answer.images?.map((image) => image.mimeType)).toEqual(Array(3).fill("image/jpeg"));
+    expect(readFileSync(join(at.cwd, "waves.mp4")).equals(CLIP)).toBe(true);
+    expect(at.booked).toEqual([
+      {
+        taskId: "task-1",
+        accountId: "acct-a",
+        model: { provider: "xai", id: "grok-imagine-video-1.5" },
+        usage: { cost: 0.48, costSource: "reported" },
+      },
+    ]);
+  });
+
+  it("asks for 6 seconds at 720p with no sound unless told otherwise", async () => {
+    const at = computer();
+    await at.call({});
+    await at.call({
+      path: "loud.mp4",
+      seconds: 15,
+      quality: "1080p",
+      shape: "9:16",
+      sound: true,
+    });
+    expect(at.posts.map((post) => post.body)).toEqual([
+      {
+        model: "grok-imagine-video-1.5",
+        prompt: "Waves on a dark beach",
+        duration: 6,
+        resolution: "720p",
+        generate_audio: false,
+      },
+      {
+        model: "grok-imagine-video-1.5",
+        prompt: "Waves on a dark beach",
+        duration: 15,
+        resolution: "1080p",
+        aspect_ratio: "9:16",
+      },
+    ]);
+  });
+
+  it("runs on the model chosen in Settings", async () => {
+    const at = computer({}, { choice: () => ({ model: "lite" }) });
+    await at.call({});
+    expect(at.posts[0]?.body.model).toBe("grok-imagine-video-1.5-lite");
+    expect(at.booked[0]?.model.id).toBe("grok-imagine-video-1.5-lite");
+  });
+
+  it("starts from a picture in the working copy, whose shape it takes", async () => {
+    const at = computer();
+    writeFileSync(join(at.cwd, "start.jpg"), readFileSync(STILL));
+    const refused = await at.call({ still: "start.jpg", shape: "1:1" });
+    expect(refused.text).toContain("takes that picture's shape; leave shape out");
+    await at.call({ still: "start.jpg" });
+    expect(at.posts).toHaveLength(1);
+    expect(at.posts[0]?.body.image).toEqual({
+      url: `data:image/jpeg;base64,${readFileSync(STILL).toString("base64")}`,
+    });
+  });
+
+  it("sends nothing for a file that exists, a path outside the task's folders, another ending or a length out of range", async () => {
+    const at = computer();
+    writeFileSync(join(at.cwd, "kept.mp4"), "the person's own");
+    for (const [input, words] of [
+      [{ path: "kept.mp4" }, "already exists; name a new file"],
+      [{ path: "../out.mp4" }, "is outside your working copy and task folder"],
+      [{ path: "waves.mov" }, "must end in .mp4"],
+      [{ seconds: 16 }, "seconds must be a whole number from 1 to 15"],
+      [{ prompt: " " }, "the prompt is empty"],
+    ] as const)
+      expect((await at.call(input)).text).toContain(words);
+    expect(at.posts).toEqual([]);
+    expect(readFileSync(join(at.cwd, "kept.mp4"), "utf8")).toBe("the person's own");
+  });
+
+  it("names the request after ten minutes, and collects the same video with it after a restart, starting none", async () => {
+    let made = false;
+    const at = computer({ made: () => made });
+    const began = at.clock.now();
+    const waiting = await at.call({});
+    expect(waiting.text).toMatch(/^generate_video has no video yet/);
+    expect(waiting.text).toContain('call again with request "req-1"');
+    expect(at.clock.now() - began).toBeLessThanOrEqual(10 * 60_000);
+    expect(at.clock.now() - began).toBeGreaterThan(9 * 60_000);
+    expect(at.booked).toEqual([]);
+
+    at.restart();
+    expect((await at.call({ path: "second.mp4" })).text).toContain(
+      'this task\'s earlier video is still being made; call again with request "req-1"',
+    );
+    made = true;
+    const collected = await at.call({ request: "req-1", prompt: undefined });
+    expect(collected.text).toMatch(/^generate_video made "waves.mp4"/);
+    expect(at.posts).toHaveLength(1);
+    expect(at.booked).toHaveLength(1);
+
+    await at.call({ request: "req-1", path: "again.mp4" });
+    expect(existsSync(join(at.cwd, "again.mp4"))).toBe(true);
+    expect(at.posts).toHaveLength(1);
+    expect(at.booked).toHaveLength(1);
+  });
+
+  it("collects only the task's own request", async () => {
+    const at = computer({ made: () => false });
+    await at.call({});
+    const other = await at.call({ request: "req-1" }, "task-2");
+    expect(other.text).toContain("this task sent no request by that name");
+  });
+
+  it("writes nothing when the video does not play, and says how to fetch it again", async () => {
+    const at = computer(
+      {},
+      { probe: async () => ({ ok: false, reason: "no picture decoded at 0.0 seconds" }) },
+    );
+    const answer = await at.call({});
+    expect(answer.isError).toBe(true);
+    expect(answer.text).toContain("does not play (no picture decoded at 0.0 seconds)");
+    expect(answer.text).toContain('call again with request "req-1"');
+    expect(existsSync(join(at.cwd, "waves.mp4"))).toBe(false);
+  });
+
+  it("holds the account for ten minutes after a request whose answer never came", async () => {
+    let answers = false;
+    const at = computer({
+      start: () => (answers ? { id: "req-2" } : { status: 500 }),
+    });
+    expect((await at.call({})).text).toContain("wait 10 minutes before trying again");
+    answers = true;
+    at.restart();
+    expect((await at.call({})).text).toContain("makes one at a time");
+    expect(at.posts).toHaveLength(1);
+    at.clock.at += 10 * 60_000;
+    expect((await at.call({})).text).toMatch(/^generate_video made/);
+  });
+
+  it.each([
+    ["the plan", 403, {}, "xAI refused videos for this Grok subscription"],
+    [
+      "a team that keeps no data",
+      400,
+      {
+        error: "Zero Data Retention teams must provide output.upload_url for video generation.",
+      },
+      "this Grok team keeps no data at xAI (zero data retention)",
+    ],
+    ["a limit", 429, {}, "the Grok subscription is limited for now"],
+  ])("says plainly that xAI refused for %s", async (_why, status, body, words) => {
+    const refused: string[] = [];
+    const at = computer(
+      { start: () => ({ status, body }) },
+      { onPlanRefused: (account) => refused.push(account.id) },
+    );
+    const answer = await at.call({});
+    expect(answer.isError).toBe(true);
+    expect(answer.text).toContain(words);
+    expect(refused).toEqual(status === 403 ? ["acct-a"] : []);
+    expect(at.booked).toEqual([]);
+  });
+
+  it.each([
+    ["an unread meter", undefined, "the Grok allowance could not be read"],
+    ["a low meter", 9, "less than 10% of the Grok allowance is left"],
+  ])("says plainly that %s kept it from being sent", async (_why, left, words) => {
+    const at = computer({ left: () => left });
+    expect((await at.call({})).text).toContain(words);
+    expect(at.posts).toEqual([]);
+  });
+
+  it("sends nothing when the home cannot be asked for the switch", async () => {
+    const at = computer(
+      {},
+      {
+        choice: async () => {
+          throw new Error("the home is out of reach");
+        },
+      },
+    );
+    expect((await at.call({})).text).toContain("could not be asked, so nothing was sent");
+    expect(at.posts).toEqual([]);
+  });
+});

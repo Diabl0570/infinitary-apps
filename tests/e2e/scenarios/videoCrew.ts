@@ -1,0 +1,33 @@
+import type { Scenario } from "../mockProvider";
+import { requestToolNames, sinceLastUser } from "../providerRequest";
+
+/**
+ * A crewmate that makes videos (docs/video-generation.md): a commission
+ * whose title carries VIDEO_CREW_MARKER calls `generate_video` twice when
+ * it has the tool, then reports both answers. The journey reads the answers
+ * from its report.
+ */
+export const VIDEO_CREW_MARKER = "make the launch clip";
+export const VIDEO_CREW_CALLS = [
+  { prompt: "A paper boat sails across a dark sea", path: "launch.mp4", quality: "480p" },
+  { prompt: "The boat reaches the shore", path: "arrival.mp4" },
+];
+
+export const videoCrew: Scenario =
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(VIDEO_CREW_MARKER)) return undefined;
+    const { user, results } = sinceLastUser(body);
+    if (!user.includes(VIDEO_CREW_MARKER)) return { text: "Nothing new to do." };
+    if (!requestToolNames(body).includes("generate_video"))
+      return { text: "I had no generate_video tool." };
+    const args = VIDEO_CREW_CALLS[results.length];
+    if (args) return { calls: [{ name: "generate_video", args }] };
+    if (results.length === VIDEO_CREW_CALLS.length)
+      return {
+        calls: [
+          { name: "report", args: { text: results.join("\n---\n"), summary: "Made the clip." } },
+        ],
+      };
+    return { text: "Reported." };
+  };

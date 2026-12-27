@@ -3,6 +3,7 @@ import { GROK_PROVIDER_ID } from "@shared/providers";
 import type { VideoModel, VideoQuality, VideoShape } from "@shared/videoGeneration";
 import { grokUsage, XAI_API_URL } from "../image/grokImage";
 import type { ModelRuntime } from "../pi/types";
+import type { ManagedAuth } from "../quota/auth";
 import { readBoundedBody, requestHeaders } from "../quota/http";
 import type { SessionImage } from "../session/session";
 
@@ -104,27 +105,31 @@ export function grokVideoBody(request: GrokVideoRequest): Record<string, unknown
 }
 
 /** The account's own subscription sign-in, read anew for each request: a clip can outlast a token. */
-async function signedHeaders(input: GrokVideoInput): Promise<Record<string, string> | undefined> {
+export async function grokSignIn(
+  runtime: GrokVideoInput["runtime"],
+): Promise<ManagedAuth | undefined> {
   try {
     // A subscription sign-in only: an API key bills each clip in dollars.
-    if (!input.runtime.isUsingOAuth(GROK_PROVIDER_ID)) return undefined;
-    const auth = (await input.runtime.getAuth(GROK_PROVIDER_ID))?.auth;
+    if (!runtime.isUsingOAuth(GROK_PROVIDER_ID)) return undefined;
+    const auth = (await runtime.getAuth(GROK_PROVIDER_ID))?.auth;
     if (typeof auth?.apiKey !== "string" || !auth.apiKey) return undefined;
-    return requestHeaders(
-      {
-        apiKey: auth.apiKey,
-        headers: Object.fromEntries(
-          Object.entries(auth.headers ?? {}).filter(
-            (entry): entry is [string, string] => typeof entry[1] === "string",
-          ),
+    return {
+      apiKey: auth.apiKey,
+      headers: Object.fromEntries(
+        Object.entries(auth.headers ?? {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
         ),
-        usingOAuth: true,
-      },
-      { "Content-Type": "application/json" },
-    );
+      ),
+      usingOAuth: true,
+    };
   } catch {
     return undefined;
   }
+}
+
+async function signedHeaders(input: GrokVideoInput): Promise<Record<string, string> | undefined> {
+  const auth = await grokSignIn(input.runtime);
+  return auth && requestHeaders(auth, { "Content-Type": "application/json" });
 }
 
 function bounded(ms: number, signal: AbortSignal | undefined): AbortSignal {

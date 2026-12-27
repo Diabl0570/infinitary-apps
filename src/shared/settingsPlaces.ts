@@ -59,6 +59,7 @@ export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | 
   "policy-": null,
   "project-panel-": null,
   "runbook-": null,
+  "video-generation-": null,
   "web-search-": null,
 };
 
