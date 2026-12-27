@@ -69,6 +69,20 @@ export type RunbookPanelEntry = {
   asksMore?: true;
 };
 
+/** One panel served as an added one, whichever of the lists above names it. */
+export type FramedPanel = {
+  id: string;
+  /** Where its saved data is kept, when not under its own id. */
+  slice?: string;
+  dir: string;
+  /** Its owner word: its maker, its runbook's name or its project's; null when it names no maker. */
+  by: string | null;
+  runbook: string | null;
+  project?: { id: string; name: string };
+  asksMore?: true;
+  fromFolder?: boolean;
+};
+
 /** What a served-as-added panel may be served (`checkFramed`). */
 export type FramedGrants = "own" | "unasked" | PluginCapabilities | { within: PluginCapabilities };
 
@@ -113,13 +127,7 @@ export type FramedCheck = {
  * nothing.
  */
 export async function checkFramed(
-  panel: {
-    id: string;
-    dir: string;
-    runbook: string | null;
-    project?: boolean;
-    fromFolder?: boolean;
-  },
+  panel: FramedPanel,
   grants: FramedGrants,
   cacheRoot: string,
 ): Promise<FramedCheck> {

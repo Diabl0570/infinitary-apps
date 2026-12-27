@@ -63,6 +63,7 @@ import { errorText } from "./errorText";
 import {
   checkFramed,
   type FramedGrants,
+  type FramedPanel,
   type InstalledPluginEntry,
   type RunbookPanelEntry,
   runbookRefusal,
@@ -1459,16 +1460,7 @@ export class PersonalExtensions {
    * nothing.
    */
   private async loadFramed(
-    panel: {
-      id: string;
-      slice?: string;
-      dir: string;
-      by: string | null;
-      runbook: string | null;
-      project?: { id: string; name: string };
-      asksMore?: true;
-      fromFolder?: boolean;
-    },
+    panel: FramedPanel,
     grants: FramedGrants,
     generation: number,
   ): Promise<void> {
@@ -1494,20 +1486,7 @@ export class PersonalExtensions {
       slice: panel.slice ?? panel.id,
       builder: null,
     };
-    Object.assign(
-      next,
-      await checkFramed(
-        {
-          id: panel.id,
-          dir: panel.dir,
-          runbook: panel.runbook,
-          project: Boolean(panel.project),
-          fromFolder: panel.fromFolder === true,
-        },
-        grants,
-        installed.cacheRoot,
-      ),
-    );
+    Object.assign(next, await checkFramed(panel, grants, installed.cacheRoot));
     if (!this.enabled || this.disposed || generation !== this.generation) return;
     this.loaded.set(panel.id, next);
   }
