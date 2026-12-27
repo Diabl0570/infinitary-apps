@@ -195,7 +195,7 @@ async function book(
 ): Promise<void> {
   // Read again and marked with no wait between: another call may have booked it while this one asked xAI.
   const kept = options.requests.list().find((each) => each.note === note.note) ?? note;
-  if (!usage || kept.booked || note.taskId !== caller.taskId) return;
+  if (usage || kept.booked || note.taskId !== caller.taskId) return;
   const marked = options.requests.change(note.note, { booked: true });
   options.recordUsage({
     taskId: note.taskId,
