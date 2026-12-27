@@ -22,7 +22,8 @@ which is standard,
 or its Lite version,
 each with xAI's listed price for a second at 720p (`VIDEO_PRICES`,
 `src/shared/videoGeneration.ts`).
-Tab reaches the switch and the model; Space turns the switch, and the arrow keys change the model.
+Tab reaches the switch and the model; Space turns the switch.
+The arrow keys change the model, or on a Mac open its menu, and a typed letter moves to the next model on every system.
 
 `SettingsStore` is the one writer of the choice (`getVideoGeneration`, `setVideoGeneration`) under the key `video-generation`, which keeps only what the person changed.
 The renderer reads and writes it through `inf:settings:video-generation:get` and `inf:settings:video-generation:set` (`src/shared/channels/settings.ts`), and `VideoGenerationSection.tsx` draws it.
