@@ -84,6 +84,19 @@ done
 sweep "$1" KILL
 exit 0
 '
+# Its input ends when this program is killed outright, with its whole group or
+# alone, as an agent's client stops a command: it then sweeps from inside,
+# where no kill here reaches it. A line of input first says the command ended
+# by itself, and what that left running stays. The command may be only
+# starting when its guard is left alone, so the sweep is tried for a while.
+# shellcheck disable=SC2016
+GUARD='
+read -r over && exit 0
+for turn in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  /bin/sh -c "$2" workenv "$1" && exit 0
+  sleep 0.1
+done
+'
 sweep() { "$runtime" exec "$container" /bin/sh -c "$SWEEP" workenv "$tag" </dev/null >/dev/null 2>&1; }
 
 stop() {
@@ -98,6 +111,7 @@ stop() {
   kill -9 "$client" 2>/dev/null
   # The runtime may still have been starting the command.
   [ "$found" = 0 ] || sweep
+  echo over >&4
   exit "$1"
 }
 
@@ -107,17 +121,27 @@ set -- "$container" /bin/sh -c 'cd -- "$WORKENV_WORKSPACE" && exec "$@"' workenv
 for name in $names; do set -- --env "$name" "$@"; done
 [ -z "$user" ] || set -- --user "$user" "$@"
 
+# The guard's input: this program alone holds its writing end, on 4.
+pipe=$(mktemp -d "${TMPDIR:-/tmp}/workenv-guard.XXXXXX") && mkfifo "$pipe/input" ||
+  lost "no temporary folder for the command" true
+exec 4<>"$pipe/input" 5<"$pipe/input"
+rm -r "$pipe"
+"$runtime" exec --interactive "$container" /bin/sh -c "$GUARD" workenv "$tag" "$SWEEP" \
+  <&5 4>&- 5<&- >/dev/null 2>&1 &
+exec 5<&-
 client=
 trap 'stop 143' TERM
 trap 'stop 130' INT
 trap 'stop 129' HUP
 # A background command loses its input unless it is named.
 exec 3<&0
-"$runtime" exec --interactive --env "WORKENV_EXEC=$tag" "$@" <&3 3<&- &
+"$runtime" exec --interactive --env "WORKENV_EXEC=$tag" "$@" <&3 3<&- 4>&- &
 client=$!
 exec 3<&-
 wait "$client"
 code=$?
+echo over >&4
+exec 4>&-
 [ "$code" != 0 ] || exit 0
 
 # Any other code can be the command's own or the runtime's, so ask whether the environment is still there.

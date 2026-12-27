@@ -193,7 +193,8 @@ The process's input, output, error stream and exit code are the command's own.
 - A command the environment does not have ends with 127, as a shell would end it.
 - Closing its input ends the command's input.
 - Ending the exec process with TERM, INT or HUP ends the command and the processes it started.
-  An exec process that is killed outright cannot do that, and may leave the command running until the environment ends.
+  So does killing it outright with its whole process group, which is how an agent's client stops a command.
+- What a command left running when it ended by itself keeps running.
 - `--env NAME` passes one variable, any number of times.
   The driver reads the value from its own environment.
   The value must not appear in any process's arguments or in what the provider stores.
