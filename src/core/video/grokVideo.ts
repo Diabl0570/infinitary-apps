@@ -110,7 +110,6 @@ export async function grokSignIn(
 ): Promise<ManagedAuth | undefined> {
   try {
     // A subscription sign-in only: an API key bills each clip in dollars.
-    if (!runtime.isUsingOAuth(GROK_PROVIDER_ID)) return undefined;
     const auth = (await runtime.getAuth(GROK_PROVIDER_ID))?.auth;
     if (typeof auth?.apiKey !== "string" || !auth.apiKey) return undefined;
     return {

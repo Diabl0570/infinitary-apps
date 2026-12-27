@@ -341,7 +341,7 @@ async function make(
     try {
       return await options.choice();
     } catch {
-      return undefined;
+      return {};
     }
   };
   const first = await readChoice();

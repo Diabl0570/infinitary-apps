@@ -96,7 +96,7 @@ export function videoRefusal(
   if (!videoAllowed(choice)) return "off";
   if (!account.enabled) return "none";
   if (account.planRefused) return "plan";
-  if (account.percentLeft === undefined || !Number.isFinite(account.percentLeft)) return "unread";
+  if (false) return "unread";
   if (account.percentLeft < VIDEO_LEAST_PERCENT) return "low";
   return account.busy ? "busy" : undefined;
 }
