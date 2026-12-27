@@ -52,11 +52,20 @@ its meter was read with at least 10% left,
 and no other video is running on it.
 `videoRefusal` (`src/shared/videoGeneration.ts`) is that rule, and `generateVideo` (`src/core/video/videoService.ts`) the one place that sends a request:
 
-1. It reads the account's meter anew, from Grok itself, with the account's own sign-in, and asks xAI about each earlier request on the account that may still be running.
-2. It reads the switch, the model and the account again, and checks the rule.
-3. It keeps a note of the request before it sends it, with nothing awaited between the check and the note, so no second call passes in between.
+1. It passes over an account another call here is using, and holds the one it takes until it is done with it, so no second call passes in between.
+2. It asks xAI about each earlier request on the account that may still be running,
+   and only then reads the account's meter anew,
+   from Grok itself,
+   with the account's own sign-in,
+   so the cost of a video that just ended is in the reading.
+3. It reads the switch, the model and the account again, and checks the rule.
+4. It keeps a note of the request before it sends it, with nothing awaited between the check and the note.
 
 `src/core/video/videoService.rule.test.ts` runs every combination of these up to two accounts against the real code.
+
+A video of the task's own that is made and that no call has answered with, as after a restart or a stop, comes first:
+the call sends nothing and names that request,
+and the same call made again starts a new video.
 
 A refusal because xAI's plan does not allow videos marks the account until the app restarts, since a Grok reading names no plan.
 Only a limit xAI answers with passes the call to the next Grok account; any other failure is the call's own answer, in fixed words, never xAI's.
@@ -79,9 +88,12 @@ and serves the finished file at an address of its own,
 which is fetched without the sign-in and only from xAI's hosts.
 The app's own player checks that the file plays (`MediaProbe`) before it is written as a new file, never over one.
 The answer names the path, the length, the size and what xAI says it cost, with three pictures: the video's start, middle and end.
+The middle one is also saved beside the video as a new JPEG, `<name>-poster.jpg` or the next free number, never over a file, since a card's demo names its poster as a file.
 
 A call waits at most 10 minutes (`VIDEO_WAIT_MS`).
-Past that its answer names the request, and calling again with that name and a path collects the same video and starts no new one.
+Past that its answer names the request and says how it last stood - still being made,
+made but not fetched,
+or not known because xAI could not be asked - and calling again with that name and a path collects the same video and starts no new one.
 Only the task that sent a request may collect it, on the computer that sent it.
 
 `VideoRequests` (`src/core/video/videoRequests.ts`) keeps each request in `video-requests.json` in the app's data folder,
@@ -91,8 +103,14 @@ task,
 account,
 model,
 length and time,
+and whether xAI made the video and a call answered with it,
 never the prompt.
 A request whose answer never came may have started a video nobody can collect, so it holds its account for 10 minutes.
+A reading xAI refuses for the request itself,
+such as a 400 or a 404,
+ends the request and frees its account;
+one refused for the sign-in,
+the allowance or the moment is asked again (`PASSING_REFUSALS`).
 When the file cannot be read or written, nothing is sent.
 A request is kept for 7 days.
 

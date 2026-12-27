@@ -82,7 +82,7 @@ function homeSide(
   return { videos, callbacks, booked, answer };
 }
 
-async function videoThere(choice: VideoGenerationChoice) {
+async function videoThere(choice: VideoGenerationChoice | "out of reach") {
   const xai = grokVideoWorld();
   const clock = videoClock();
   const at = await placed({
@@ -99,9 +99,13 @@ async function videoThere(choice: VideoGenerationChoice) {
       getAuth: async () => ({ auth: { apiKey: GROK_ACCOUNT.id, headers: {} } }),
     } as unknown as ModelRuntime,
   });
-  const home = homeSide(at.deviceId, { choice });
+  const home = homeSide(at.deviceId, choice === "out of reach" ? {} : { choice });
   for (const channel of ["inf:work:video-choice", "inf:work:video-usage"] as const)
     at.home.route(channel, home.answer(channel));
+  if (choice === "out of reach")
+    at.home.route("inf:work:video-choice", async () => {
+      throw new Error("The home did not answer.");
+    });
   at.spec.tools = [...at.spec.tools, "generate_video"];
   await at.open();
   const tool = at.opened[0]?.tools?.find((served) => served.name === "generate_video");
@@ -140,6 +144,15 @@ describe("a crewmate's generate_video on a computer that runs work", () => {
     expect(xai.posts).toEqual([]);
     expect(written).toEqual([]);
     expect(home.booked).toEqual([]);
+  });
+});
+
+describe("a crewmate's generate_video while its home is out of reach", () => {
+  it("sends nothing", async () => {
+    const { text, xai, written } = await videoThere("out of reach");
+    expect(text).toContain("could not be asked, so nothing was sent");
+    expect(xai.posts).toEqual([]);
+    expect(written).toEqual([]);
   });
 });
 

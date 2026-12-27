@@ -37,7 +37,7 @@ function computer(
   const world = grokVideoWorld(over);
   const booked: VideoSpent[] = [];
   let requests = new VideoRequests(join(root, "data"), clock.now);
-  const call = (input: Partial<GenerateVideoInput>, taskId = "task-1") =>
+  const call = (input: Partial<GenerateVideoInput>, taskId = "task-1", signal?: AbortSignal) =>
     generateVideo(
       {
         choice: () => ({}),
@@ -53,6 +53,7 @@ function computer(
       },
       { taskId, cwd, roots: [cwd] },
       { path: "waves.mp4", prompt: "Waves on a dark beach", ...input },
+      signal,
     );
   return {
     ...world,
@@ -71,10 +72,11 @@ describe("generateVideo", () => {
     const at = computer();
     const answer = await at.call({});
     expect(answer.text).toBe(
-      'generate_video made "waves.mp4" with Grok: 3.0 seconds, 480 x 270 MP4; it cost $0.48. The pictures are its start, middle and end: look at them before you use it.',
+      'generate_video made "waves.mp4" with Grok: 3.0 seconds, 480 x 270 MP4; it cost $0.48. The pictures are its start, middle and end: look at them before you use it. The middle one is saved as "waves-poster.jpg", to be the poster when a card shows the video.',
     );
     expect(answer.images?.map((image) => image.mimeType)).toEqual(Array(3).fill("image/jpeg"));
     expect(readFileSync(join(at.cwd, "waves.mp4")).equals(CLIP)).toBe(true);
+    expect(readFileSync(join(at.cwd, "waves-poster.jpg")).equals(readFileSync(STILL))).toBe(true);
     expect(at.booked).toEqual([
       {
         taskId: "task-1",
@@ -83,6 +85,15 @@ describe("generateVideo", () => {
         usage: { cost: 0.48, costSource: "reported" },
       },
     ]);
+  });
+
+  // The plan's step 4, "One still serves as the card's poster", and its "never over a file".
+  it("saves the poster under the next name when a file has its own", async () => {
+    const at = computer();
+    writeFileSync(join(at.cwd, "waves-poster.jpg"), "the person's own");
+    expect((await at.call({})).text).toContain('The middle one is saved as "waves-poster-2.jpg"');
+    expect(readFileSync(join(at.cwd, "waves-poster.jpg"), "utf8")).toBe("the person's own");
+    expect(readFileSync(join(at.cwd, "waves-poster-2.jpg")).equals(readFileSync(STILL))).toBe(true);
   });
 
   it("asks for 6 seconds at 720p with no sound unless told otherwise", async () => {
@@ -160,7 +171,7 @@ describe("generateVideo", () => {
 
     at.restart();
     expect((await at.call({ path: "second.mp4" })).text).toContain(
-      'this task\'s earlier video is still being made; call again with request "req-1"',
+      'this task\'s earlier video comes first: xAI is still making it; call again with request "req-1"',
     );
     made = true;
     const collected = await at.call({ request: "req-1", prompt: undefined });
@@ -196,6 +207,93 @@ describe("generateVideo", () => {
     ]);
     // The collected video's cost, and the next one's where that call sent it.
     expect(at.booked).toHaveLength(at.posts.length);
+  });
+
+  // The plan's step 5, "a later call collects the same clip and starts no new one", for a call that never answered.
+  it.each(["a restart", "a stop", "a restart, then another task's call that finds it made"])(
+    "names a finished video whose call ended by %s before it sends a new one",
+    async (ended) => {
+      let made = false;
+      const options: Partial<VideoServiceOptions> = {};
+      const at = computer({ made: () => made }, options);
+      const stop = new AbortController();
+      let waits!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        waits = resolve;
+      });
+      options.sleep = async () => {
+        waits();
+        if (ended !== "a stop") await new Promise(() => {});
+        stop.abort();
+      };
+      const first = at.call({}, "task-1", stop.signal);
+      await waiting;
+      if (ended === "a stop") await first;
+      else at.restart();
+      options.sleep = at.clock.sleep;
+      made = true;
+      if (ended.includes("another task"))
+        expect((await at.call({ path: "theirs.mp4" }, "task-2")).text).toContain("made");
+      const sent = at.posts.length;
+
+      const named = await at.call({ path: "next.mp4" });
+      expect(named.isError).toBe(true);
+      expect(named.text).toContain(
+        'earlier video is made and was never fetched; call again with request "req-1"',
+      );
+      expect(at.posts).toHaveLength(sent);
+      expect(at.booked.filter((spent) => spent.taskId === "task-1")).toHaveLength(1);
+
+      expect((await at.call({ path: "next.mp4" })).text).toMatch(/^generate_video made "next.mp4"/);
+      expect(at.posts).toHaveLength(sent + 1);
+      await at.call({ request: "req-1" });
+      expect(readFileSync(join(at.cwd, "waves.mp4")).equals(CLIP)).toBe(true);
+      expect(at.posts).toHaveLength(sent + 1);
+      expect(at.booked.filter((spent) => spent.taskId === "task-1")).toHaveLength(2);
+    },
+  );
+
+  it("names a video that finishes while the next call is still asking about it", async () => {
+    let unfinished = Number.POSITIVE_INFINITY;
+    const at = computer({
+      made: () => {
+        unfinished -= 1;
+        return unfinished < 0;
+      },
+    });
+    await at.call({});
+    unfinished = 1;
+    expect((await at.call({ path: "next.mp4" })).text).toContain(
+      'was never fetched; call again with request "req-1"',
+    );
+    expect(at.posts).toHaveLength(1);
+  });
+
+  it("collects a video while the switch is off and the allowance is low", async () => {
+    let made = false;
+    const options: Partial<VideoServiceOptions> = {};
+    const at = computer({ made: () => made, left: () => (made ? 3 : 71) }, options);
+    await at.call({});
+    made = true;
+    options.choice = () => ({ grok: false });
+    expect((await at.call({ request: "req-1" })).text).toMatch(/^generate_video made "waves.mp4"/);
+    expect(at.posts).toHaveLength(1);
+  });
+
+  it("frees the account once xAI refuses the earlier request for good, and never says it is being made", async () => {
+    let refusal: number | undefined = 503;
+    const at = computer({ made: () => false, refuses: () => refusal });
+    const waited = await at.call({});
+    expect(waited.text).toContain("no video yet: xAI could not be asked about it just now");
+    expect((await at.call({})).text).toContain(
+      'comes first: xAI could not be asked about it just now; call again with request "req-1"',
+    );
+    refusal = 400;
+    const collected = await at.call({ request: "req-1" });
+    expect(collected.text).toContain("xAI no longer gives a video for this request");
+    refusal = undefined;
+    await at.call({ path: "next.mp4" });
+    expect(at.posts).toHaveLength(2);
   });
 
   it("collects only the task's own request", async () => {

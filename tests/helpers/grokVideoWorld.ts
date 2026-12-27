@@ -29,6 +29,8 @@ export function grokVideoWorld(
     start?: (post: Post) => { id: string } | { status: number; body?: unknown };
     /** Whether a request's clip is made, asked at each reading. */
     made?: (id: string) => boolean;
+    /** The refusal xAI answers a reading with; undefined for none. */
+    refuses?: (id: string) => number | undefined;
   } = {},
 ) {
   const posts: Post[] = [];
@@ -58,6 +60,8 @@ export function grokVideoWorld(
     if (url.pathname.startsWith("/v1/videos/")) {
       const id = decodeURIComponent(url.pathname.slice("/v1/videos/".length));
       readings.push(id);
+      const refusal = over.refuses?.(id);
+      if (refusal !== undefined) return answer(refusal, {});
       if (over.made && !over.made(id)) return answer(202, { status: "pending", progress: 10 });
       return answer(200, {
         status: "done",

@@ -16,7 +16,7 @@ export const GENERATE_VIDEO_TOOL = crewmateTool({
   name: GENERATE_VIDEO_TOOL_NAME,
   label: "Make a video",
   description:
-    "Make one short MP4 through the person's Grok subscription (xAI) and save it as a new file. Only the prompt and the starting picture you name leave your conversation, to xAI. It counts on their allowance by the second and by quality, so ask for the shortest and smallest that does the job. It can take 10 minutes; an answer that names a request is collected by calling again with it.",
+    "Make one short MP4 through the person's Grok subscription (xAI) and save it as a new file, with one still beside it as a JPEG for a card's poster. Only the prompt and the starting picture you name leave your conversation, to xAI. It counts on their allowance by the second and by quality, so ask for the shortest and smallest that does the job. It can take 10 minutes; an answer that names a request is collected by calling again with it.",
   parameters: Type.Object({
     path: Type.String({
       description:

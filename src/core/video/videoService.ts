@@ -13,7 +13,13 @@ import {
   videoModelOf,
   videoRefusal,
 } from "@shared/videoGeneration";
-import { PATH_WORDS, readReference, videoTarget, writeNewFile } from "../image/pictureFiles";
+import {
+  PATH_WORDS,
+  posterPath,
+  readReference,
+  videoTarget,
+  writeNewFile,
+} from "../image/pictureFiles";
 import type { MediaProbe } from "../pi/cardImages";
 import type { ModelRuntime } from "../pi/types";
 import { createQuotaHttp } from "../quota/http";
@@ -29,6 +35,7 @@ import {
   readGrokVideo,
   runGrokVideo,
   type VideoFailure,
+  type VideoWait,
 } from "./grokVideo";
 import type { VideoRequestNote, VideoRequests } from "./videoRequests";
 
@@ -102,7 +109,7 @@ const REFUSAL_WORDS: Record<VideoRefusal, string> = {
   unread:
     "the Grok allowance could not be read, and a video is made only while it shows enough credits left",
   low: `less than ${VIDEO_LEAST_PERCENT}% of the Grok allowance is left`,
-  busy: "another video is being made on the Grok subscription here, which makes one at a time; try again once it is done",
+  busy: "another video is, or may still be, being made on the Grok subscription here, which makes one at a time; try again later",
 };
 
 /** The fixed words for a failure a request met. */
@@ -116,12 +123,20 @@ const FAILURE_WORDS: Record<VideoFailure, string> = {
   unsupported:
     "xAI did not accept the request; change the prompt, the starting picture or the settings and try again",
   "sign-in": "the Grok subscription here could not be signed in",
-  unknown: "xAI no longer has this video",
+  unknown: "xAI no longer gives a video for this request",
   unclear:
     "xAI did not say whether it took the request, so it may have made a video nobody can collect; wait 10 minutes before trying again",
   stopped: "the call was stopped before anything was sent",
   undelivered: "xAI made the video but gave no address of its own to fetch it from",
   failed: "the video request failed",
+};
+
+/** The fixed words for how a request stood when its wait ended. */
+// i18n-exempt: served to a crewmate model
+const WAIT_WORDS: Record<VideoWait, string> = {
+  making: "xAI is still making it",
+  made: "xAI made it, but its file could not be fetched just now",
+  unasked: "xAI could not be asked about it just now",
 };
 
 // i18n-exempt: served to a crewmate model
@@ -132,6 +147,9 @@ const NO_PROBE_WORDS = "this computer cannot check that a video plays, so nothin
 // i18n-exempt: served to a crewmate model
 const UNNOTED_WORDS =
   "this computer's record of video requests could not be read or written, so nothing was sent";
+
+/** How many names a poster tries before the clip is answered without one. */
+const POSTER_NAMES = 20;
 
 const named = (path: string) => JSON.stringify(path.replace(/\s+/g, " ").trim());
 
@@ -188,20 +206,95 @@ async function book(
   await marked;
 }
 
+/** Asks xAI how an earlier request stands, keeping and booking what it says. */
+async function settled(
+  options: VideoServiceOptions,
+  caller: VideoCaller,
+  note: VideoRequestNote,
+  runtime: GrokRuntime,
+): Promise<VideoWait | "ended"> {
+  if (note.requestId === undefined) return "unasked";
+  const reading = await readGrokVideo(grokInput(options, runtime), note.requestId);
+  if (!reading) return "unasked";
+  if (reading.state === "making") return "making";
+  await options.requests.change(note.note, {
+    ended: true,
+    made: reading.state === "made" ? true : undefined,
+  });
+  await book(options, caller, note, reading.usage);
+  return reading.state;
+}
+
 /** The request that still holds an account, asking xAI about each earlier one it may be making. */
 async function holding(
   options: VideoServiceOptions,
   caller: VideoCaller,
   accountId: string,
   runtime: GrokRuntime,
-): Promise<VideoRequestNote | undefined> {
+): Promise<{ note: VideoRequestNote; state: VideoWait } | undefined> {
   for (const note of options.requests.open(accountId)) {
-    if (note.requestId === undefined) return note;
-    const reading = await readGrokVideo(grokInput(options, runtime), note.requestId);
-    if (!reading || reading.state === "making") return note;
-    await options.requests.change(note.note, { ended: true });
-    await book(options, caller, note, reading.usage);
+    const state = await settled(options, caller, note, runtime);
+    if (state === "making" || state === "unasked") return { note, state };
   }
+  return undefined;
+}
+
+const collecting = (requestId: string) => `request:${requestId}`;
+
+/** This task's requests that no call has answered for and none is waiting on, as after a restart. */
+function unanswered(options: VideoServiceOptions, caller: VideoCaller): VideoRequestNote[] {
+  const { requests } = options;
+  return requests
+    .list()
+    .filter(
+      (each) =>
+        each.taskId === caller.taskId &&
+        each.requestId !== undefined &&
+        !each.offered &&
+        (each.made || !each.ended) &&
+        !requests.claimed.has(collecting(each.requestId)),
+    );
+}
+
+/** This task's own made clip that no call handed over: it is paid for, so it is named before another is sent. */
+async function leftBehind(
+  options: VideoServiceOptions,
+  caller: VideoCaller,
+  known: readonly VideoAccount[],
+): Promise<VideoRequestNote | undefined> {
+  for (const note of unanswered(options, caller)) {
+    if (!known.some((each) => each.id === note.accountId && each.enabled)) continue;
+    const binding = await options.bind(note.accountId).catch(() => undefined);
+    if (binding?.backend !== "pi") continue;
+    const state = await settled(options, caller, note, binding.runtime);
+    if (state === "made" || (state === "unasked" && note.made)) return note;
+  }
+  return undefined;
+}
+
+async function offered(options: VideoServiceOptions, note: VideoRequestNote): Promise<VideoAnswer> {
+  await options.requests.change(note.note, { offered: true });
+  return failed(
+    // i18n-exempt: served to a crewmate model
+    `this task's earlier video is made and was never fetched; call again with request ${JSON.stringify(note.requestId)} and a path to collect it, which costs nothing, or make this same call again for a new video`,
+  );
+}
+
+/**
+ * Saves the middle still beside the clip, since a card names its poster as
+ * a file; answers its path as the crewmate would name it.
+ */
+async function savedPoster(
+  input: GenerateVideoInput,
+  target: string,
+  stills: readonly string[],
+): Promise<string | undefined> {
+  const middle = stills[Math.floor(stills.length / 2)];
+  if (!middle) return undefined;
+  const bytes = Buffer.from(middle, "base64");
+  for (let turn = 1; turn <= POSTER_NAMES; turn += 1)
+    if (await writeNewFile(posterPath(target, turn), bytes).catch(() => undefined))
+      return posterPath(input.path.trim(), turn);
   return undefined;
 }
 
@@ -226,13 +319,19 @@ async function delivered(
   // i18n-exempt: served to a crewmate model
   if (written === undefined) return failed(`${named(input.path)} could not be written; ${again}`);
   if (!written) return failed(`${named(input.path)} ${PATH_WORDS.exists}; ${again}`);
+  const stills = played.stills ?? [];
+  const poster = await savedPoster(input, target, stills);
+  // i18n-exempt: served to a crewmate model
+  const kept = poster
+    ? `The middle one is saved as ${named(poster)}, to be the poster when a card shows the video.`
+    : "None could be saved as a file.";
   const cost = outcome.usage?.cost;
   // i18n-exempt: served to a crewmate model
   const spent = cost === undefined ? "xAI named no cost" : `it cost $${cost.toFixed(2)}`;
   return {
     // i18n-exempt: served to a crewmate model
-    text: `generate_video made ${named(input.path)} with Grok: ${(played.durationMs / 1000).toFixed(1)} seconds, ${played.width} x ${played.height} MP4; ${spent}. The pictures are its start, middle and end: look at them before you use it.`,
-    images: (played.stills ?? []).map((data) => ({ mimeType: "image/jpeg", data })),
+    text: `generate_video made ${named(input.path)} with Grok: ${(played.durationMs / 1000).toFixed(1)} seconds, ${played.width} x ${played.height} MP4; ${spent}. The pictures are its start, middle and end: look at them before you use it. ${kept}`,
+    images: stills.map((data) => ({ mimeType: "image/jpeg", data })),
   };
 }
 
@@ -243,14 +342,30 @@ async function finished(
   target: string,
   note: VideoRequestNote,
   outcome: GrokVideoOutcome,
+  signal: AbortSignal | undefined,
 ): Promise<VideoAnswer> {
-  if (!outcome.waiting) await options.requests.change(note.note, { ended: true });
+  const made = outcome.clip !== undefined || outcome.waiting === "made";
+  if (made) await options.requests.change(note.note, { ended: true, made: true });
+  else if (!outcome.waiting)
+    await options.requests.change(note.note, { ended: true, made: undefined });
   await book(options, caller, note, outcome.usage);
+  const answer = await told(options, input, target, outcome);
+  // Nobody reads a stopped call's answer, so its clip is still to be named.
+  if (made && !signal?.aborted) await options.requests.change(note.note, { offered: true });
+  return answer;
+}
+
+async function told(
+  options: VideoServiceOptions,
+  input: GenerateVideoInput,
+  target: string,
+  outcome: GrokVideoOutcome,
+): Promise<VideoAnswer> {
   if (outcome.clip) return delivered(options, input, target, { ...outcome, clip: outcome.clip });
   if (outcome.waiting)
     return {
       // i18n-exempt: served to a crewmate model
-      text: `generate_video has no video yet: xAI is still making it. Nothing is lost: call again with request ${JSON.stringify(outcome.requestId)} and a path to collect the same video, which starts no new one.`,
+      text: `generate_video has no video yet: ${WAIT_WORDS[outcome.waiting]}. Nothing is lost: call again with request ${JSON.stringify(outcome.requestId)} and a path to collect the same video, which starts no new one.`,
     };
   return failed(FAILURE_WORDS[outcome.failure ?? "failed"]);
 }
@@ -268,7 +383,7 @@ async function collect(
     .find((each) => each.requestId === input.request.trim() && each.taskId === caller.taskId);
   // i18n-exempt: served to a crewmate model
   if (!note?.requestId) return failed("this task sent no request by that name from this computer");
-  const claim = `request:${note.requestId}`;
+  const claim = collecting(note.requestId);
   // i18n-exempt: served to a crewmate model
   if (requests.claimed.has(claim)) return failed("another call is collecting this video now");
   requests.claimed.add(claim);
@@ -285,7 +400,7 @@ async function collect(
       note.requestId,
       signal,
     );
-    return await finished(options, caller, input, target, note, outcome);
+    return await finished(options, caller, input, target, note, outcome, signal);
   } finally {
     requests.claimed.delete(claim);
   }
@@ -348,6 +463,9 @@ async function make(
   if (!first) return failed(UNREACHABLE_WORDS);
   if (!videoAllowed(first)) return failed(REFUSAL_WORDS.off);
   const known = await options.accounts();
+  const left = await leftBehind(options, caller, known);
+  if (signal?.aborted) return failed(FAILURE_WORDS.stopped);
+  if (left) return offered(options, left);
   const order = [...known].sort(
     (a, b) => Number(b.id === caller.own) - Number(a.id === caller.own),
   );
@@ -355,7 +473,7 @@ async function make(
   const nearest: VideoRefusal[] = ["off", "none", "plan", "unread", "low", "busy"];
   // Kept whole: TypeScript would hold a plain variable to "none", blind to `refuse` below.
   const met: { refusal: VideoRefusal } = { refusal: "none" };
-  let ownWaiting: string | undefined;
+  let ownWaiting: { requestId: string; state: VideoWait } | undefined;
   let last: VideoFailure | undefined;
   const refuse = (reason: VideoRefusal) => {
     if (nearest.indexOf(reason) > nearest.indexOf(met.refusal)) met.refusal = reason;
@@ -366,46 +484,55 @@ async function make(
       refuse(candidate.enabled ? "plan" : "none");
       continue;
     }
-    const binding = await options.bind(candidate.id).catch(() => undefined);
-    if (binding?.backend !== "pi") {
-      last ??= "sign-in";
+    if (requests.claimed.has(candidate.id)) {
+      refuse("busy");
       continue;
     }
-    const runtime = binding.runtime;
-    const percentLeft = await meteredPercent(options, runtime).catch(() => undefined);
-    const held = requests.claimed.has(candidate.id)
-      ? undefined
-      : await holding(options, caller, candidate.id, runtime);
-    if (held?.requestId && held.taskId === caller.taskId) ownWaiting = held.requestId;
-    const choice = await readChoice();
-    if (!choice) return failed(UNREACHABLE_WORDS);
-    const now = (await options.accounts()).find((each) => each.id === candidate.id);
-    // From here to the note nothing awaits, so no other call can pass the
-    // same gate on this account in between.
-    const reason = now
-      ? videoRefusal(choice, {
-          ...now,
-          ...(percentLeft === undefined ? {} : { percentLeft }),
-          // Read from the notes again: a call that passed meanwhile may have left one.
-          busy: requests.claimed.has(candidate.id) || requests.open(candidate.id).length > 0,
-        })
-      : "none";
-    if (reason) {
-      if (reason === "off") return failed(REFUSAL_WORDS.off);
-      refuse(reason);
-      continue;
-    }
-    if (signal?.aborted) return failed(FAILURE_WORDS.stopped);
-    const note: VideoRequestNote = {
-      note: randomUUID(),
-      taskId: caller.taskId,
-      accountId: candidate.id,
-      model: videoModelOf(choice),
-      seconds,
-      startedAt: requests.now(),
-    };
+    // Held from here until this call is done with the account, so no other
+    // call can pass its gate or spend its allowance in between.
     requests.claimed.add(candidate.id);
+    let claim: string | undefined;
     try {
+      const binding = await options.bind(candidate.id).catch(() => undefined);
+      if (binding?.backend !== "pi") {
+        last ??= "sign-in";
+        continue;
+      }
+      const runtime = binding.runtime;
+      const held = await holding(options, caller, candidate.id, runtime);
+      if (held?.note.requestId && held.note.taskId === caller.taskId)
+        ownWaiting = { requestId: held.note.requestId, state: held.state };
+      // Only once no earlier clip runs: one that ends takes its cost from the meter.
+      const percentLeft = await meteredPercent(options, runtime).catch(() => undefined);
+      const choice = await readChoice();
+      if (!choice) return failed(UNREACHABLE_WORDS);
+      const now = (await options.accounts()).find((each) => each.id === candidate.id);
+      const reason = now
+        ? videoRefusal(choice, {
+            ...now,
+            ...(percentLeft === undefined ? {} : { percentLeft }),
+            busy: requests.open(candidate.id).length > 0,
+          })
+        : "none";
+      if (reason) {
+        if (reason === "off") return failed(REFUSAL_WORDS.off);
+        refuse(reason);
+        continue;
+      }
+      if (signal?.aborted) return failed(FAILURE_WORDS.stopped);
+      // One that ended since `leftBehind` asked.
+      const made = unanswered(options, caller).find(
+        (each) => each.made && each.accountId === candidate.id,
+      );
+      if (made) return offered(options, made);
+      const note: VideoRequestNote = {
+        note: randomUUID(),
+        taskId: caller.taskId,
+        accountId: candidate.id,
+        model: videoModelOf(choice),
+        seconds,
+        startedAt: requests.now(),
+      };
       try {
         await requests.add(note);
       } catch {
@@ -424,10 +551,15 @@ async function make(
         },
         {
           ...(signal ? { signal } : {}),
-          onStarted: (requestId) => requests.change(note.note, { requestId }),
+          onStarted: (requestId) => {
+            claim = collecting(requestId);
+            requests.claimed.add(claim);
+            return requests.change(note.note, { requestId });
+          },
         },
       );
-      if (outcome.requestId) return await finished(options, caller, input, target, note, outcome);
+      if (outcome.requestId)
+        return await finished(options, caller, input, target, note, outcome, signal);
       // xAI took nothing, unless its answer never came: then the note holds the account a while.
       if (outcome.failure !== "unclear") await requests.drop(note.note);
       last = outcome.failure ?? "failed";
@@ -435,13 +567,14 @@ async function make(
       if (last !== "limited") return failed(FAILURE_WORDS[last]);
     } finally {
       requests.claimed.delete(candidate.id);
+      if (claim) requests.claimed.delete(claim);
     }
   }
   if (last === "limited") return failed(FAILURE_WORDS.limited);
   if (met.refusal === "busy" && ownWaiting)
     return failed(
       // i18n-exempt: served to a crewmate model
-      `this task's earlier video is still being made; call again with request ${JSON.stringify(ownWaiting)} to collect it`,
+      `this task's earlier video comes first: ${WAIT_WORDS[ownWaiting.state]}; call again with request ${JSON.stringify(ownWaiting.requestId)} to collect it`,
     );
   return failed(met.refusal === "none" && last ? FAILURE_WORDS[last] : REFUSAL_WORDS[met.refusal]);
 }
