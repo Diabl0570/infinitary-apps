@@ -418,6 +418,10 @@ test("a second Mac nobody is using ends the command macOS holds there, and the t
   const { page } = app;
   const task = await commission(app, deviceId);
   await expect.poll(() => provider.heldRequests(), { timeout: 90_000 }).toBe(1);
+  const cards = () =>
+    page.evaluate(async () => (await window.infinitary.cards.list()).map((card) => card.id).sort());
+  // The second Mac's own setup card already stands.
+  const cardsBefore = await cards();
   const asked = Date.now();
   const { computer } = await questionShownAfter(page, task, () =>
     log.hold(join(dataDir, "worktrees", task.id)),
@@ -438,7 +442,7 @@ test("a second Mac nobody is using ends the command macOS holds there, and the t
   expect(count(lines, ended)).toBe(1);
 
   // The app raises no card, and macOS's question still stands on that Mac.
-  expect(await page.evaluate(() => window.infinitary.cards.list())).toEqual([]);
+  expect(await cards()).toEqual(cardsBefore);
   await openDevices(page);
   const standing = page.locator(`[data-devices] [data-mac-prompt="${deviceId}"]`);
   await expect(standing).toContainText(windowWords(computer));
