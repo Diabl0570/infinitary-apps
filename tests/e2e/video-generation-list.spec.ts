@@ -102,8 +102,9 @@ test("a connected Grok subscription shows the Video generation list after Image 
     dir: test.info().outputPath("evidence"),
   });
 
-  await focusOn(menu);
-  await pressKey(menu, "ArrowDown");
+  // On a Mac an arrow key opens the system's menu, which the page cannot
+  // drive; type-ahead moves a closed menu to the next option on every system.
+  await pressKey(menu, "g");
   await expect(menu.locator("option:checked")).toHaveText(videoModelLabel("lite"));
   await expect.poll(() => savedChoice(userDataDir)).toEqual({ model: "lite" });
 
