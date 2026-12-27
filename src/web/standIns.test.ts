@@ -3,6 +3,20 @@ import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { answerHere, answersHere, HOST_NOT_ANSWERED_HERE, type StandInContext } from "./standIns";
 
+const PAGE: StandInContext = {
+  system: "mac",
+  push: () => {},
+  thisMac: () => null,
+  appVersion: "0.0.0",
+  leave: () => {},
+  ask: async (channel) => Promise.reject(new Error(channel)),
+  takeNotified: () => null,
+  notifications: {
+    state: async () => ({ state: "unsupported" }),
+    turnOn: async () => ({ state: "unsupported" }),
+  },
+};
+
 /**
  * From the careful review of the browser door (its keyboard-save-in-browser
  * finding): every request the desktop program answers for its window is
@@ -38,11 +52,7 @@ describe("a private site's link in a paired browser", () => {
     const opened: string[] = [];
     vi.stubGlobal("window", { open: (url: string) => opened.push(url) });
     const context: StandInContext = {
-      system: "mac",
-      push: () => {},
-      thisMac: () => null,
-      appVersion: "0.0.0",
-      leave: () => {},
+      ...PAGE,
       ask: async (channel) =>
         channel === "inf:browser:private-sites"
           ? { available: true, sites: ["macbook", ".corp.example"] }
@@ -67,17 +77,8 @@ describe("the project's page opened from a paired browser", () => {
     vi.stubGlobal("window", { open: (url: string) => opened.push(url) });
     const asked: string[] = [];
     const context: StandInContext = {
-      system: "mac",
-      push: () => {},
-      thisMac: () => null,
-      appVersion: "0.0.0",
-      leave: () => {},
+      ...PAGE,
       ask: async (channel) => asked.push(channel),
-      takeNotified: () => null,
-      notifications: {
-        state: async () => ({ state: "unsupported" }),
-        turnOn: async () => ({ state: "unsupported" }),
-      },
     };
     answerHere("inf:app:open-external", ["https://docs.example.com/tides"], context);
     expect(asked).toEqual([]);
