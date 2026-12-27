@@ -1,3 +1,4 @@
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { requestToolNames, sinceLastUser } from "../providerRequest";
 
@@ -8,7 +9,8 @@ import { requestToolNames, sinceLastUser } from "../providerRequest";
  * from its report.
  */
 export const VIDEO_CREW_MARKER = "make the launch clip";
-export const VIDEO_CREW_CALLS = [
+type VideoArgs = Extract<ScriptedCall, { name: "generate_video" }>["args"];
+export const VIDEO_CREW_CALLS: readonly VideoArgs[] = [
   { prompt: "A paper boat sails across a dark sea", path: "launch.mp4", quality: "480p" },
   { prompt: "The boat reaches the shore", path: "arrival.mp4" },
 ];
