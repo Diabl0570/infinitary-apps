@@ -229,6 +229,7 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
       });
     expect(claim(first.here)).toEqual({ ok: false, refused: "unknown" });
     expect(claim(second.tailscale)).toMatchObject({ ok: true });
+    await home.pairing.saved();
     home.close();
   });
 });
