@@ -117,11 +117,11 @@ Some programs are only shown, never ended:
 - the app itself, and a program it runs for itself in a task's working copy, with every program that one starts:
   its git and the install of a new working copy, marked where the app starts them (`processRoots.addOwnWork`).
   A program whose parents cannot be read counts as one of these while any of them runs (`onlyShown`).
-- a program no task owns.
+- a program no task owns, such as a Pi crewmate's own `find`, or its `grep` outside its working copy.
 - a crewmate's own model client (`processRoots.sessions()`), whose end would cut its session rather than one command.
 
 Everything else a crewmate runs can be ended, also where the app starts it without naming the task:
-its search tools, a command run with a protected secret, and the saved start command of a page.
+a search in its working copy, a command run with a protected secret, and the saved start command of a page.
 While someone uses that Mac, only the task's line stands.
 
 The waits travel in that computer's load reading (`privacyWaits`), with the program's file name and never a path, and stay there for ten minutes after they end.

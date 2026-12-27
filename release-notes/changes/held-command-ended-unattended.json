@@ -9,7 +9,7 @@
       "picture": {
         "dark": "held-command-ended-unattended-dark.webp",
         "light": "held-command-ended-unattended-light.webp",
-        "alt": "A task's Info saying Infinitary ended ls: macOS on Running as Builder asked about Documents, and nobody answered there"
+        "alt": "A task's Info saying Infinitary ended ls: macOS on Mac mini asked about Documents, and nobody answered there"
       },
       "docsSite": [
         "troubleshooting"
