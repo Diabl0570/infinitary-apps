@@ -233,11 +233,11 @@ export type CombineStop = {
 } & Pick<BatchRepairRefusal, "head" | "reason" | "cause">;
 
 /**
- * The refusals that keep a held batch from combining with `taskId`'s declared fix, for the
- * answer to its declaration: a held change's, a joined fix's, that of another fix refused in
- * line, which every combine still carries, and this fix's own at the commit it declared.
+ * The refusals that keep a held batch from combining: a held change's, a joined fix's and that of
+ * a fix refused in line, which every combine still carries. `taskId`, the task declaring its fix,
+ * adds that fix's own at the commit it declared, in line or not.
  */
-export function combineStops(record: BatchRecord, taskId: string): CombineStop[] {
+export function combineStops(record: BatchRecord, taskId?: string): CombineStop[] {
   const rs = record.repairSet;
   const open = record.open;
   if (!open?.hold || !rs) return [];
@@ -258,6 +258,20 @@ export function combineStops(record: BatchRecord, taskId: string): CombineStop[]
       return refusal && stops ? [{ ...refusal, taskId: id, role: "fix" as const, base }] : [];
     }),
   ];
+}
+
+/**
+ * The other fix a held batch waits for before it combines with `taskId`'s, since changes were
+ * sent back beside it (`awaits`). Undefined once that fix joins at the next pass, or when
+ * `taskId`'s declared commit is that fix.
+ */
+export function otherAwaited(record: BatchRecord, taskId: string): string | undefined {
+  const awaits = record.repairSet?.awaits;
+  if (!record.open?.hold || !awaits || awaits === taskId || awaitedJoins(record)) return undefined;
+  const commitOf = (id: string) =>
+    record.repairSet?.fixes.find((fix) => fix.taskId === id)?.boundCommit;
+  const awaited = commitOf(awaits);
+  return awaited !== undefined && awaited === commitOf(taskId) ? undefined : awaits;
 }
 
 /** Whether an approved change in line is refused at its current version in `repairSet`. */
@@ -345,13 +359,11 @@ export function awaitedJoins(record: BatchRecord): boolean {
 
 /**
  * Whether a declared fix joins the held batch at the next pass, as `batches.list` says it
- * (`fixJoins`): never while a held member's approval-ended refusal stops every combine, since
- * the fix cannot join until that version is approved again or sent back.
+ * (`fixJoins`): never while a refusal stops the combine (`combineStops`), since the fix cannot
+ * join until that refusal is answered.
  */
 export function fixJoinsNext(record: BatchRecord): boolean {
-  return (
-    Boolean(record.open?.hold) && !hasMemberRefusal(record, "approval") && awaitedJoins(record)
-  );
+  return Boolean(record.open?.hold) && combineStops(record).length === 0 && awaitedJoins(record);
 }
 
 /**

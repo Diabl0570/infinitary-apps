@@ -89,8 +89,12 @@ export function trialStartTarget(owner: TrialOwner, repoId: string, fix: Confirm
   const repair = declarationOf(record, fix);
   if (!repair || !options.live(fix.taskId)) return undefined;
   if (rs?.awaits && !declarationsOf(record, fix).includes(rs.awaits)) return undefined;
-  // Approved already at this version: it joins the held changes as without a run.
-  if (record.line.some((entry) => entry.taskId === fix.taskId && entry.head === fix.head))
+  // Approved already at this version: it joins the held changes as without a run, or has joined.
+  if (
+    [...record.line, ...open.members].some(
+      (entry) => entry.taskId === fix.taskId && entry.head === fix.head,
+    )
+  )
     return undefined;
   const currentTrial = repairTrialOf(record);
   const earlier = currentTrial?.members.at(-1);
@@ -128,6 +132,13 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
     ...open.members.filter((m) => !sentBack.has(m.taskId)).map(asChange),
     { ...fix, at, ...(heldBase ? { heldBase } : {}) },
   ];
+  // Its branch now holds the next version, so a combine would leave the held one out as moved
+  // and refuse a fix nothing is wrong with.
+  const replaced = changes.slice(0, -1).find((change) => change.taskId === fix.taskId);
+  if (replaced) {
+    tellNotStarted(owner, repo, open, fix, BATCH_WORDS.trialReplaces(hold.head, replaced.head));
+    return;
+  }
   const result = await (options.combine ?? combineChanges)({
     ...(await batchCombineInput(options, repo, record)),
     changes,
@@ -182,27 +193,11 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
         : joined.heldBase
           ? BATCH_WORDS.trialEarlierHeld(joined.heldBase, hold.head)
           : BATCH_WORDS.trialOffHeld(hold.head);
-  const told = `${repoId}\n${fix.taskId}`;
   if (notCarried) {
-    // No refusal records this, so the crewmate that confirmed the fix would otherwise wait for
-    // a run that never comes; each confirmation calls here, so it hears each version and reason once.
-    const said = `${fix.head}\n${notCarried}`;
-    if (owner.notStarted.get(told) === said) return;
-    owner.notStarted.set(told, said);
-    options.taskNote(
-      fix.taskId,
-      BATCH_WORDS.trialNotStartedTask(owner.label(repo, open), notCarried),
-    );
-    options.trialNotStarted?.({
-      repo,
-      open,
-      taskId: fix.taskId,
-      head: fix.head,
-      reason: notCarried,
-    });
+    tellNotStarted(owner, repo, open, fix, notCarried);
     return;
   }
-  owner.notStarted.delete(told);
+  owner.notStarted.delete(notStartedKey(repoId, fix));
   const expected = (await owner.pushedHead(forge, open.branch)) ?? currentTrial?.head ?? open.head;
   if (!(await stackReady(options, repo, result.members)) || !owner.stillAt(repo)) return;
   await (options.push ?? pushBatch)({
@@ -226,6 +221,29 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
   const label = owner.label(repo, open);
   options.note(BATCH_WORDS.trial(repo.name, label));
   options.taskNote(fix.taskId, BATCH_WORDS.trialTask(label));
+}
+
+const notStartedKey = (repoId: string, fix: ConfirmedFix) => `${repoId}\n${fix.taskId}`;
+
+/**
+ * No refusal records a run that cannot start, so the crewmate that confirmed the fix would
+ * otherwise wait for one that never comes. Each confirmation calls here, so it hears each
+ * version and reason once.
+ */
+function tellNotStarted(
+  owner: TrialOwner,
+  repo: RepoView,
+  open: OpenBatch,
+  fix: ConfirmedFix,
+  reason: string,
+) {
+  const { options } = owner;
+  const told = notStartedKey(repo.id, fix);
+  const said = `${fix.head}\n${reason}`;
+  if (owner.notStarted.get(told) === said) return;
+  owner.notStarted.set(told, said);
+  options.taskNote(fix.taskId, BATCH_WORDS.trialNotStartedTask(owner.label(repo, open), reason));
+  options.trialNotStarted?.({ repo, open, taskId: fix.taskId, head: fix.head, reason });
 }
 
 /**

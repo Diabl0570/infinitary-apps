@@ -2723,11 +2723,14 @@ A combine that leaves out both a held change and a fix refuses the held change a
 since the fix builds on what the batch holds and may clash only because that change is missing;
 the fix stays unrefused and is tried again once the held change is answered (`refusedOf`,
 `src/core/batches/repairSet.ts`).
-While a refusal stops the combine,
-the answer to a fix's declaration names each refused change,
-its reason and the answers that end it,
+While a refusal stops the combine, or the batch waits for another task's fix after a send-back,
+the answer to a fix's declaration names each refused change with its reason, or that fix,
+and the answers that end it,
 instead of saying the batch combines now (`combineStops`,
-`BATCH_DECLARATION_WORDS.fixStopped`).
+`otherAwaited`,
+`BATCH_DECLARATION_WORDS.fixStopped`);
+it promises an early run only where one would stand.
+A fix declared again once the batch carries it hears that nothing combines until a rerun passes or a new version of it is approved (`BATCH_DECLARATION_WORDS.fixCarried`).
 `startTrial` records the same refusals instead of returning in silence (`src/core/batches/trial.ts`);
 its combine reads what the batch's own combine reads,
 the merged-base facts of a member built on a task that merged since and whether the host allows a merge commit among them (`batchCombineInput`,
@@ -2826,7 +2829,18 @@ unless the change merged at the version carried there:
 its files are then on the default branch,
 so that version hides none of them.
 It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
-When its combine leaves nothing out yet cannot be the run, because the fix does not build on the newest held version or a held member would wait for the change it was built on, nothing is pushed and no refusal is recorded, so the fix's approval still combines it with the held changes; its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`), and the fix's crewmate and the batch's repair, where another task, each hear it in the `batch-trial-not-started` wake, once for each version and reason (`Batches.trialsNotStarted`, kept in memory, so after the app restarts a confirmation tells it once more).
+When its combine leaves nothing out yet cannot be the run,
+because the fix does not build on the newest held version or a held member would wait for the change it was built on,
+or when the held version already carries an earlier version of the fix,
+nothing is pushed and no refusal is recorded,
+so the fix's approval still combines it with the held changes;
+its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`),
+and the fix's crewmate and the batch's repair,
+where another task,
+each hear it in the `batch-trial-not-started` wake,
+once for each version and reason (`Batches.trialsNotStarted`,
+kept in memory,
+so after the app restarts a confirmation tells it once more).
 A new version, a different request title or a different squash message starts a new early run; changes to the description alone do not.
 When confirming the fix's story would replace a passed early run with the same files, `open_change`'s answer names that passed run and says the earlier request title and squash message keep it (`Batches.revise`, `BATCH_OPEN_WORDS.replacesPassedTrial`).
 The batch route reads a story's live validation only once the story carries an accepted verdict (`confirmBranch`, `src/core/orchestrator/changePresentations.ts`), so a Careful fix confirms its story, and starts the run, before its proof is accepted; the Batched pull requests runbook's Careful section has it do so once its code review passes and count the run as its delivery check, never a proof scenario, and its story prepared again once the proof is accepted, with the same request title and squash message, starts no second run (`docs/runbooks.md`, "Built-ins").
@@ -2885,7 +2899,22 @@ and `src/shared/batches.test.ts` holds the two equal):
 - no one, while no repair is recorded or the recorded one closed;
 - stalled, drawn as no one, while a repair is recorded and open but nothing moves the batch.
 
-Something moves a held batch while its repair's crewmate is working or starting, or its task waits on something that ends by itself (a watched run or checks, background work, another task, a scheduled continuation or an allowance reset; never the captain's decision or Start), while a review or repair assessment of the repair's task is at work (running or starting), waits on something that ends by itself as above, or has a card up (an idle review kept for proof moves nothing), while a check still runs at the version the app reads (its own, or its declared fix's early run's commit), or while a declared fix joins it at the next pass (`awaitedJoins`), which it never does while a held member's approval-ended refusal stops every combine (`fixJoinsNext`, `src/core/batches/repairSet.ts`).
+Something moves a held batch while its repair's crewmate is working or starting,
+or its task waits on something that ends by itself (a watched run or checks,
+background work,
+another task,
+a scheduled continuation or an allowance reset;
+never the captain's decision or Start),
+while a review or repair assessment of the repair's task is at work (running or starting),
+waits on something that ends by itself as above,
+or has a card up (an idle review kept for proof moves nothing),
+while a check still runs at the version the app reads (its own,
+or its declared fix's early run's commit),
+or while a declared fix joins it at the next pass (`awaitedJoins`),
+which it never does while a refusal stops the combine,
+a held member's or a fix's (`fixJoinsNext`,
+`combineStops`,
+`src/core/batches/repairSet.ts`).
 Checks the app has not read yet, as after a restart, are unknown and count as running, so nothing reads stalled before the app knows.
 Each pass reads a held batch's checks even while it waits for a fix after a send-back or holds an early run whose fix's task closed, so that unknown ends at the first pass and a check counts as running only while it does.
 A rerun declaration that misses a check the hold names now is no pass: the batch reads as the rest of its facts say, so a stopped repair reads stalled.

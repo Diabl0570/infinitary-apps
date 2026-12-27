@@ -930,6 +930,62 @@ describe("a held batch's early run reading what the batch's own combine reads", 
     ]);
   });
 
+  // Intent: outside request #978, never refusing a good fix over a moved branch: a joined fix's next
+  // version moves its own branch, so a run beside the version that joined refused that one, and a
+  // rerun that passed no longer ended the hold.
+  it("refuses nothing when a fix that joined confirms its next version, and a rerun that passes still ends the hold", async () => {
+    const { home } = await heldWithFix();
+    await home.approve(FIX);
+    await home.pass();
+    home.host.report([passed("build"), failed("unit-tests")]);
+    await home.pass();
+    const joined = home.open();
+    expect(joined.hold?.head).toBe(joined.head);
+    expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
+    const pushes = home.heard.pushes.length;
+    // The joined version can no longer be carried: its branch now holds the next one.
+    home.conflicting.add(FIX.taskId);
+
+    await confirm(home, FIX_AGAIN);
+    await confirm(home, FIX_AGAIN);
+
+    expect(home.heard.pushes).toHaveLength(pushes);
+    expect(home.heard.repairRefused).toEqual([]);
+    expect(home.record().repairSet?.fixes.filter((fix) => fix.refusal)).toEqual([]);
+    expect(home.heard.trialNotStarted).toEqual([
+      {
+        taskId: FIX.taskId,
+        head: FIX_AGAIN.head,
+        reason: BATCH_WORDS.trialReplaces(joined.head, FIX.head),
+      },
+    ]);
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.host.merges).toEqual([expect.objectContaining({ head: joined.head })]);
+  });
+
+  // Intent: the same bug: what the crewmate hears then, that its approval puts the next version in.
+  it("puts a joined fix's next version in the joined one's place once it is approved", async () => {
+    const { home } = await heldWithFix();
+    await home.approve(FIX);
+    await home.pass();
+    home.host.report([passed("build"), failed("unit-tests")]);
+    await home.pass();
+    await confirm(home, FIX_AGAIN);
+
+    await home.approve(FIX_AGAIN);
+    await home.pass();
+
+    expect(home.open().members.map(({ taskId, head }) => [taskId, head])).toEqual([
+      ["t-parser", PARSER.head],
+      ["t-export", EXPORT.head],
+      ["t-fix", FIX_AGAIN.head],
+    ]);
+    expect(home.open().hold).toBeUndefined();
+  });
+
   it("tells the fix's task once why a fix not built on the held version starts no run, and runs a version built on it", async () => {
     const home = setup();
     const open = await held(home, EXPORT);

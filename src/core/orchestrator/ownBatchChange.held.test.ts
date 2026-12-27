@@ -485,26 +485,117 @@ describe("a repair's answer to its project's held batch", () => {
     },
   );
 
-  // Intent: outside request #978: another fix refused in line also stops the combine this fix joins.
-  it("answers a fix declared behind another refused fix with that fix and why", async () => {
-    const at = await held();
-    const before = at.forge.batchHead;
-    at.conflicting.add("first001");
-    at.other("first001", "test: match the date test to the parser", AXIS_HEAD);
-    await at.batches.declareFix(REPO, "first001");
-    await at.pass();
+  // Intent: outside request #978: another fix refused in line also stops the combine this fix joins,
+  // and every pass drops an early run while it waits there.
+  it.each([
+    ["approved", true],
+    ["not approved yet", false],
+  ])(
+    "answers a fix declared behind another refused fix, %s, with that fix and why, and promises no early run",
+    async (_when, approved) => {
+      const at = await held({ fixOnHeld: true });
+      const before = at.forge.batchHead;
+      at.conflicting.add("first001");
+      at.other("first001", "test: match the date test to the parser", AXIS_HEAD);
+      await at.batches.declareFix(REPO, "first001");
+      await at.pass();
+      if (approved) {
+        await at.confirmed();
+        await at.service.merges.merge(TASK, at.guard());
+      }
+
+      const answer = await at.service.checkTool.checkForCrew(TASK, {
+        batch: { fix: true, evidence },
+      });
+      if (!approved) await at.confirmed();
+      for (let pass = 0; pass < 2; pass++) await at.pass();
+
+      expect(at.open()).toMatchObject({ head: before, hold: { head: before } });
+      expect(repairTrialOf(at.batches.record(REPO))).toBeUndefined();
+      const first = at.tasks.get("first001")?.key;
+      expect(first).toBeTruthy();
+      expect(answer).toContain(`${first}'s fix could not be carried at ${AXIS_HEAD}`);
+      expect(answer).not.toContain("the batch runs its checks at its held version plus the fix");
+      if (!approved) expect(answer).toContain("No early run starts with it before then");
+    },
+  );
+
+  // Intent: outside request #978: after a send-back beside a fix, the batch combines nothing before
+  // that fix is approved, so a second task's fix neither joins nor gets an early run.
+  it.each([
+    ["approved", true],
+    ["not approved yet", false],
+  ])(
+    "answers a fix declared while the batch waits for another task's fix, %s, with that fix, and the batch waits as said",
+    async (_when, approved) => {
+      const at = await held({ fixOnHeld: true });
+      const before = at.forge.batchHead;
+      insertTask(at.tasks, { id: "first001", repoId: REPO, branch: "fm/task-first001" });
+      expect(
+        await at.batches.answer(
+          REPO,
+          {
+            action: "send-back",
+            head: before,
+            changes: [{ taskId: "parser01", reason: "its date test fails on the batch's version" }],
+          },
+          "first001",
+          "first001",
+        ),
+      ).toBeUndefined();
+      if (approved) {
+        await at.confirmed();
+        await at.service.merges.merge(TASK, at.guard());
+      }
+
+      const answer = await at.service.checkTool.checkForCrew(TASK, {
+        batch: { fix: true, evidence },
+      });
+      if (!approved) await at.confirmed();
+      for (let pass = 0; pass < 3; pass++) await at.pass();
+
+      expect(at.forge.batchHead).toBe(before);
+      const first = at.tasks.get("first001")?.key;
+      expect(first).toBeTruthy();
+      expect(answer).toContain(`The batch waits for ${first}'s fix`);
+      expect(answer).toContain("combines nothing");
+      expect(answer).not.toContain("combined again and its checks run again");
+      expect(answer).not.toContain("the batch runs its checks at its held version plus the fix");
+
+      // What the answer says ends the wait does.
+      await at.batches.withdrawFix(REPO, "first001");
+      if (approved) {
+        await at.pass();
+        expect(at.open()?.members.map((member) => member.taskId)).toEqual([
+          "export02",
+          "legend03",
+          TASK,
+        ]);
+      }
+    },
+  );
+
+  // Intent: outside request #978: a declaration says truly whether the batch combines, and one
+  // repeated once the batch carries the fix combines nothing.
+  it("answers a fix declared again once the batch carries it with the version it carries, and combines nothing", async () => {
+    const at = await held({ fixOnHeld: true });
     await at.confirmed();
     await at.service.merges.merge(TASK, at.guard());
+    await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } });
+    await at.pass();
+    const joined = at.forge.batchHead;
+    at.forge.atHead[joined] = [{ name: "unit-tests", state: "failure" }];
+    await at.pass();
+    expect(at.open()).toMatchObject({ head: joined, hold: { head: joined } });
 
     const answer = await at.service.checkTool.checkForCrew(TASK, {
       batch: { fix: true, evidence },
     });
-    await at.pass();
+    for (let pass = 0; pass < 2; pass++) await at.pass();
 
-    expect(at.forge.batchHead).toBe(before);
-    const first = at.tasks.get("first001")?.key;
-    expect(first).toBeTruthy();
-    expect(answer).toContain(`${first}'s fix could not be carried at ${AXIS_HEAD}`);
+    expect(at.forge.batchHead).toBe(joined);
+    expect(answer).toContain(`The batch already carries it at ${HEAD}`);
+    expect(answer).toContain("combining nothing now");
   });
 
   // Intent: a bug being fixed: a passed version held by a rule of the default branch keeps, and
