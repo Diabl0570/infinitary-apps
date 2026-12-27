@@ -156,6 +156,8 @@ test("the mouse chooses Runs in, and the choice survives a restart", async () =>
     const select = await open(page, id);
     await expect(select).toHaveValue("");
     await expect(select.locator(`option[value="${RUNTIME}"]`)).not.toContainText("·", { timeout: 20_000 });
+    // The computer's answer marks the options; a menu opened before it keeps its first width.
+    await expect(select.locator('option[value="container"]')).toContainText("·", { timeout: 20_000 });
     await select.scrollIntoViewIfNeeded();
     const box = await select.boundingBox();
     const at = await page.evaluate(() => [window.screenX, window.screenY]);
@@ -192,6 +194,7 @@ test("the mouse chooses Runs in, and the choice survives a restart", async () =>
   try {
     const select = await open(second.page, id);
     await expect(select).toHaveValue(RUNTIME);
+    await expect(select.locator('option[value="container"]')).toContainText("·", { timeout: 20_000 });
     await select.scrollIntoViewIfNeeded();
     await second.page.waitForTimeout(500);
     shot("after-restart");
