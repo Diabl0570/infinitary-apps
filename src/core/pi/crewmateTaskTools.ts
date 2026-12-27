@@ -40,6 +40,7 @@ import {
   showMergeCardToolFor,
 } from "./forgeTools";
 import { GENERATE_IMAGE_TOOL } from "./generateImageTool";
+import { GENERATE_VIDEO_TOOL } from "./generateVideoTool";
 import { READER_USE_INTEGRATION_TOOL, readerIntegrationsToolFor } from "./integrationTools";
 import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panelTools";
 import { SQL_TOOL } from "./sqlTool";
@@ -760,6 +761,7 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     WEB_READ_TOOL,
     WEB_SEARCH_TOOL,
     GENERATE_IMAGE_TOOL,
+    GENERATE_VIDEO_TOOL,
   ] as const satisfies readonly CrewmateTool[];
 }
 
@@ -793,6 +795,8 @@ export const RUN_THERE_TOOLS = {
     "a search runs beside the crewmate on that computer's own accounts, asking the home only its Web search list",
   generate_image:
     "a picture is made beside the crewmate on that computer's own Codex accounts and written to its working copy there, asking the home only its Image generation switch",
+  generate_video:
+    "a video is made beside the crewmate on that computer's own Grok subscriptions and written to its working copy there, asking the home only its Video generation switch and model",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /** Fails the build when `T` names anything: each name is a tool to declare. */

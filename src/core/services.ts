@@ -117,7 +117,7 @@ import { startHomeSharing } from "./sharing/homeSharing";
 import { newestProvider, OutputReports } from "./sharing/outputReport";
 import { startHomeSql } from "./sql/homeSql";
 import { SettledBeforeAct } from "./standby/settled";
-import { readStandIns } from "./standIns";
+import { grokVideoStandIns, readStandIns } from "./standIns";
 import { StartTimings } from "./startTimings";
 import { ActivityStore } from "./storage/activityStore";
 import { type CardResolution, CardStore } from "./storage/cardStore";
@@ -139,6 +139,8 @@ import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
+import { HomeVideos } from "./video/homeVideos";
+import { VideoRequests } from "./video/videoRequests";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { sshHostName } from "./workspace/sshHostName";
 
@@ -901,15 +903,26 @@ async function buildServices(
   // The crew's pictures from a Codex plan or Grok subscription, from the Image generation
   // list (docs/image-generation.md), reading each computer's accounts through the port once it
   // is built below.
-  let imageSignIns: (machineId: string) => SignInsNow | null = () => null;
+  let crewSignIns: (machineId: string) => SignInsNow | null = () => null;
   const images = new HomeImages({
     choice: () => settings.getImageGeneration(),
-    signIns: (machineId) => imageSignIns(machineId),
+    signIns: (machineId) => crewSignIns(machineId),
     workComputers: () => deviceSignIns.deviceIds(),
     sessions: sessionFactories,
     bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
     availableModels: () => routableModels(),
     catalog: () => quota.latestModels()?.models ?? [],
+    recordUsage,
+  });
+  // Its videos from a Grok subscription, from the Video generation list (docs/video-generation.md).
+  const videos = new HomeVideos({
+    choice: () => settings.getVideoGeneration(),
+    signIns: (machineId) => crewSignIns(machineId),
+    workComputers: () => deviceSignIns.deviceIds(),
+    bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
+    requests: new VideoRequests(paths.userData),
+    probe: host.mediaProbe,
+    ...grokVideoStandIns(standIns),
     recordUsage,
   });
   // The crew's restore draws each open merge card's project-files line, which
@@ -923,6 +936,7 @@ async function buildServices(
     actionGate,
     webSearch,
     images,
+    videos,
     captainPlaces,
     decisions,
     tasks,
@@ -1504,7 +1518,7 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
-  imageSignIns = (machineId) => computerPort.atMachine(machineId).signIns.now();
+  crewSignIns = (machineId) => computerPort.atMachine(machineId).signIns.now();
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({
     homeQuota,
@@ -1722,6 +1736,7 @@ async function buildServices(
     voiceSamples,
     calls,
     images,
+    videos,
     forgeChanges: forges.changes,
     homeForges: forges,
     forgeAccountToAdd: forges.accountToAdd,

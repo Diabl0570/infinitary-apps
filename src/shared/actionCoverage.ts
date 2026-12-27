@@ -575,6 +575,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own yes to the crew making pictures on their Codex plan, sent to an outside company; a model cannot grant it",
   ],
+  "inf:settings:video-generation:set": [
+    "consent",
+    "The captain's own yes to the crew making videos on their Grok subscription, sent to an outside company, and the model that sets what each costs; a model cannot grant it",
+  ],
   "inf:runbooks:folder": [
     "window",
     "The captain's click on a runbook's folder button; it makes the folder ready and answers its path, and nothing is set",

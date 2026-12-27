@@ -268,6 +268,7 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
+import type { VideoGenerationChoice, VideoGenerationView } from "./videoGeneration";
 import type {
   MicAccess,
   RecognizerFailure,
@@ -1209,6 +1210,9 @@ export type FirstmateApi = {
     /** The Image generation list (docs/image-generation.md). */
     getImageGeneration: () => Promise<ImageGenerationView>;
     setImageGeneration: (row: ImageGenerationRow, allowed: boolean) => Promise<ImageGenerationView>;
+    /** The Video generation list (docs/video-generation.md); a change names only what it changes. */
+    getVideoGeneration: () => Promise<VideoGenerationView>;
+    setVideoGeneration: (change: VideoGenerationChoice) => Promise<VideoGenerationView>;
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */
