@@ -177,7 +177,7 @@ describe("runGrokVideo", () => {
     });
     const time = clock();
     const first = await runGrokVideo({ runtime: runtime(), url, ...time }, REQUEST);
-    expect(first).toEqual({ requestId: "req-1", waiting: true });
+    expect(first).toEqual({ requestId: "req-1", waiting: "making" });
     expect(time.now()).toBe(600_000);
     ready = true;
     const later = await collectGrokVideo({ runtime: runtime(), url, ...time }, "req-1");
@@ -205,6 +205,9 @@ describe("runGrokVideo", () => {
         { failure: "failed" },
       ],
       [{ status: 404, body: {} }, { failure: "unknown" }],
+      // A refusal of the request itself lasts, so it is no video still being made.
+      [{ status: 400, body: {} }, { failure: "unknown" }],
+      [{ status: 410, body: {} }, { failure: "unknown" }],
       // A made clip at an address that is not xAI's own is never fetched.
       [
         {
@@ -223,19 +226,45 @@ describe("runGrokVideo", () => {
     }
   });
 
+  // The plan's step 5, "a later call collects the same clip": only xAI's own word makes one still being made.
+  it.each([401, 402, 403, 408, 425, 429, 503])(
+    "keeps a request whose reading met a passing %i, saying only that xAI was not asked",
+    async (status) => {
+      const { url } = await xai(({ method }) =>
+        method === "POST" ? STARTED : { status, body: {} },
+      );
+      expect(await runGrokVideo({ runtime: runtime(), url, ...clock() }, REQUEST)).toEqual({
+        requestId: "req-1",
+        waiting: "unasked",
+      });
+    },
+  );
+
+  it("says a video is made, with its cost, when its file could not be fetched", async () => {
+    const { url } = await xai(({ method, path }, base) => {
+      if (method === "POST") return STARTED;
+      return path === "/clip.mp4" ? { status: 503, body: {} } : made(base);
+    });
+    expect(await runGrokVideo({ runtime: runtime(), url, ...clock() }, REQUEST)).toEqual({
+      requestId: "req-1",
+      waiting: "made",
+      usage: { cost: 0.48, costSource: "reported" },
+    });
+  });
+
   it("names the request to its caller before the wait, so a stopped call can still be collected", async () => {
-    const { posts, url } = await xai(({ method }) => (method === "POST" ? STARTED : PENDING));
+    const { seen, posts, url } = await xai(({ method }) => (method === "POST" ? STARTED : PENDING));
     const stop = new AbortController();
-    const heard: string[] = [];
-    const outcome = await runGrokVideo({ runtime: runtime(), url }, REQUEST, {
+    const heard: { id: string; after: string[] }[] = [];
+    const outcome = await runGrokVideo({ runtime: runtime(), url, ...clock() }, REQUEST, {
       signal: stop.signal,
       onStarted: (id) => {
-        heard.push(id);
+        heard.push({ id, after: seen.map((one) => one.method) });
         stop.abort();
       },
     });
-    expect(heard).toEqual(["req-1"]);
-    expect(outcome).toEqual({ requestId: "req-1", waiting: true });
+    expect(heard).toEqual([{ id: "req-1", after: ["POST"] }]);
+    expect(outcome).toMatchObject({ requestId: "req-1", waiting: expect.any(String) });
     expect(posts()).toHaveLength(1);
   });
 });

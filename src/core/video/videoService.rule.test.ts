@@ -173,6 +173,41 @@ describe("a new video's request", () => {
     expect(answers.filter((answer) => answer.isError)).toHaveLength(1);
   });
 
+  // The plan: "The allowance is read again between clips, so two cannot slip past the 10% floor together."
+  it("stays when the earlier video's own cost takes the allowance below the floor", async () => {
+    const { cwd, data } = folders();
+    const clock = videoClock();
+    const world = grokVideoWorld({ left: () => (world.readings.includes("done") ? 9 : 10) });
+    const requests = new VideoRequests(data, clock.now);
+    await requests.load();
+    await requests.add({
+      note: "earlier",
+      requestId: "done",
+      taskId: "another-task",
+      accountId: "acct-a",
+      model: "full",
+      seconds: 6,
+      startedAt: clock.now() - 5 * MINUTE,
+    });
+    const answer = await generateVideo(
+      {
+        choice: () => ({}),
+        accounts: () => [{ id: "acct-a", enabled: true }],
+        bind: async (id) => grokBinding(id),
+        requests,
+        recordUsage: () => {},
+        onPlanRefused: () => {},
+        probe: playsClip,
+        fetch: world.fetch,
+        sleep: clock.sleep,
+      },
+      { taskId: "task-1", cwd, roots: [cwd] },
+      { prompt: "Waves on a dark beach", path: "waves.mp4" },
+    );
+    expect(world.posts).toEqual([]);
+    expect(answer.text).toContain("less than 10% of the Grok allowance is left");
+  });
+
   it("stays when the switch turns off while the meter is read", async () => {
     const { cwd, data } = folders();
     let on = true;

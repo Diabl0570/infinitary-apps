@@ -23,6 +23,10 @@ const videoRequestSchema = z.object({
   startedAt: z.number(),
   /** xAI said it is no longer making it, or never took it. */
   ended: z.literal(true).optional(),
+  /** xAI said its clip is made. */
+  made: z.literal(true).optional(),
+  /** A call answered with the made clip or its request's name, so a new clip no longer waits for it. */
+  offered: z.literal(true).optional(),
   /** What it cost is in the usage record. */
   booked: z.literal(true).optional(),
 });

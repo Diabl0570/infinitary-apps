@@ -100,6 +100,11 @@ export async function videoTarget(
   return /\.mp4$/i.test(named.trim()) ? newPlace(named, cwd, roots) : { problem: "notVideoName" };
 }
 
+/** Where a clip's still goes: beside it, under the next name for each turn. */
+export function posterPath(clip: string, turn: number): string {
+  return clip.replace(/\.mp4$/i, `-poster${turn > 1 ? `-${turn}` : ""}.jpg`);
+}
+
 /** A path nothing is at yet, inside the crewmate's folders. */
 async function newPlace(
   named: string,

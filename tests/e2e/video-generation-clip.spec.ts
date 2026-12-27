@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
+import { readPicture } from "../../src/core/pictureFormat";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { consumerConfigMessage, grpcWebOkBody } from "../support/grpcWebEncoder";
@@ -18,6 +19,7 @@ import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { isTaskRequest } from "./providerRequest";
+import { readSavedData } from "./savedData";
 import {
   VIDEO_CREW_CALLS,
   VIDEO_CREW_MARKER,
@@ -192,6 +194,12 @@ test("a crewmate makes a video that plays, and none leaves once the switch is of
   expect(made).toContain(
     'generate_video made "launch.mp4" with Grok: 3.0 seconds, 480 x 270 MP4; it cost $0.48.',
   );
+  expect(made).toContain('The middle one is saved as "launch-poster.jpg"');
+  // The crewmate's model is handed the three pictures, not only told of them.
+  const pictures = (mockProvider?.requestBodies() ?? [])
+    .filter((body) => !body.includes(FIRSTMATE_PERSONA) && isTaskRequest(body, title))
+    .map((body) => body.split("data:image/jpeg;base64,").length - 1);
+  expect(Math.max(...pictures)).toBe(3);
   expect(refused).toContain(
     "generate_video made nothing: Grok is off under Video generation in Settings > Intelligence.",
   );
@@ -203,5 +211,21 @@ test("a crewmate makes a video that plays, and none leaves once the switch is of
   expect(written).toHaveLength(1);
   expect(readFileSync(join(userDataDir, written[0] as string)).equals(CLIP)).toBe(true);
   expect(files.some((path) => path.endsWith("arrival.mp4"))).toBe(false);
+  const poster = files.filter((path) => path.endsWith("launch-poster.jpg"));
+  expect(poster).toHaveLength(1);
+  expect(readPicture(readFileSync(join(userDataDir, poster[0] as string)))).toMatchObject({
+    format: { extension: "jpg" },
+    size: { width: 480, height: 270 },
+  });
+  const booked = readSavedData(userDataDir, (db) =>
+    db
+      .prepare(
+        "SELECT t.title AS task, u.account_id, u.cost FROM usage_events u JOIN tasks t ON t.id = u.task_id WHERE u.model = 'grok-imagine-video-1.5'",
+      )
+      .all(),
+  );
+  expect(booked).toEqual([
+    { task: expect.stringContaining(title), account_id: "acct-grok", cost: 0.48 },
+  ]);
   expect(existsSync(join(userDataDir, "video-requests.json"))).toBe(true);
 });

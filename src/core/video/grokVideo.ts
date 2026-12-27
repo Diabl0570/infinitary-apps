@@ -27,6 +27,12 @@ const START_TIMEOUT_MS = 60_000;
 const ASK_TIMEOUT_MS = 30_000;
 const DOWNLOAD_TIMEOUT_MS = 2 * 60_000;
 
+/**
+ * The refusals of a reading that pass, about the sign-in, the allowance or
+ * the moment and never the request itself.
+ */
+const PASSING_REFUSALS = new Set([401, 402, 403, 408, 425, 429]);
+
 /** xAI's answers here are ids, states and addresses, never the clip. */
 const MAX_REPLY_BYTES = 256 * 1024;
 /** A 15-second 1080p clip runs to tens of megabytes; past this it is no clip asked for here. */
@@ -78,11 +84,14 @@ export type VideoReading =
   | { state: "made"; url: string; usage?: FmUsage }
   | { state: "ended"; failure: VideoFailure; usage?: FmUsage };
 
+/** How a request last stood as its wait ended: `unasked` when xAI gave no answer about it. */
+export type VideoWait = "making" | "made" | "unasked";
+
 export type GrokVideoOutcome = {
   requestId?: string;
   clip?: Buffer;
-  /** The wait ended with the clip still being made, or not yet fetched: its id collects it later. */
-  waiting?: true;
+  /** The wait ended with no clip in hand: its id collects it later. */
+  waiting?: VideoWait;
   failure?: VideoFailure;
   usage?: FmUsage;
 };
@@ -236,8 +245,10 @@ export async function readGrokVideo(
   } catch {
     return undefined;
   }
-  if (reply.status === 404) return { state: "ended", failure: "unknown" };
-  if (!reply.ok) return undefined;
+  if (!reply.ok)
+    return reply.status >= 400 && reply.status < 500 && !PASSING_REFUSALS.has(reply.status)
+      ? { state: "ended", failure: "unknown" }
+      : undefined;
   const usage = grokUsage(reply.body?.usage);
   const spent = usage ? { usage } : {};
   const status = reply.body?.status;
@@ -305,11 +316,13 @@ export async function collectGrokVideo(
         failure: reading.failure,
         ...(reading.usage ? { usage: reading.usage } : {}),
       };
+    const spent = reading?.state === "made" && reading.usage ? { usage: reading.usage } : {};
     if (reading?.state === "made") {
       const clip = await download(input, reading.url, signal);
-      if (clip) return { requestId, clip, ...(reading.usage ? { usage: reading.usage } : {}) };
+      if (clip) return { requestId, clip, ...spent };
     }
-    if (signal?.aborted || now() + ASK_EVERY_MS > until) return { requestId, waiting: true };
+    if (signal?.aborted || now() + ASK_EVERY_MS > until)
+      return { requestId, waiting: reading?.state ?? "unasked", ...spent };
     await (input.sleep ?? pause)(ASK_EVERY_MS, signal);
   }
 }
