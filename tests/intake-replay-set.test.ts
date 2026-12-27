@@ -311,7 +311,7 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     if (!readerCase) throw new Error("missing reader case");
     const dir = scratchDir("intake-replay-reader-words-");
     const DIGEST =
-      "Reads: 3.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.";
+      "Digests: 2\nReads: 3.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.";
     // One host per way the turn ends: what it reads, then the events its session emits.
     const score = async (
       name: string,
@@ -373,10 +373,12 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     expect(await score("closing-omits", async (host) => say(host, DIGEST, "Done."))).toEqual([
       "the digest omitted #117",
       "the digest omitted #120",
+      'the read\'s report does not open with "Digests: 2"',
     ]);
     expect(await score("quiet", async () => {})).toEqual([
       "the digest omitted #117",
       "the digest omitted #120",
+      'the read\'s report does not open with "Digests: 2"',
     ]);
   });
 
