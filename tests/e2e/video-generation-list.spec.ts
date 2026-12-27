@@ -1,6 +1,7 @@
 import { expect, type Locator, test } from "@playwright/test";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { videoModelLabel } from "../../src/shared/videoModelLabel";
 import { scratchDir } from "../helpers/scratchDirs";
 import {
   seedAccountAuth,
@@ -88,12 +89,10 @@ test("a connected Grok subscription shows the Video generation list after Image 
   await expect(list).toContainText(m.settingsVideoGenerationHeading());
   await expect(list).toContainText(m.settingsVideoGenerationIntro());
   await expect(list.locator("[data-setting-row]")).toHaveCount(1);
-  await expect(list).toContainText(m.settingsVideoGenerationGrokWhere());
+  await expect(list).toContainText(m.settingsImageGenerationGrokWhere());
   await expect(grokSwitch(list)).toHaveAttribute("aria-checked", "true");
   const menu = modelMenu(list);
-  await expect(menu.locator("option:checked")).toHaveText(
-    "Grok Imagine Video 1.5 (standard): $0.14 a second at 720p",
-  );
+  await expect(menu.locator("option:checked")).toHaveText(videoModelLabel("full"));
   const images = launched.page.locator("[data-intelligence-block='image-generation']");
   await regionShot(list, test.info().outputPath("evidence", "video-list-on.png"));
   await heroShot(launched.app, launched.page, {
@@ -105,9 +104,7 @@ test("a connected Grok subscription shows the Video generation list after Image 
 
   await focusOn(menu);
   await pressKey(menu, "ArrowDown");
-  await expect(menu.locator("option:checked")).toHaveText(
-    "Grok Imagine Video 1.5 Lite: $0.03 a second at 720p",
-  );
+  await expect(menu.locator("option:checked")).toHaveText(videoModelLabel("lite"));
   await expect.poll(() => savedChoice(userDataDir)).toEqual({ model: "lite" });
 
   await focusOn(grokSwitch(list));
@@ -123,7 +120,7 @@ test("a connected Grok subscription shows the Video generation list after Image 
   await expect(grokSwitch(list)).toHaveAttribute("aria-checked", "false");
   await focusOn(grokSwitch(list));
   await pressKey(grokSwitch(list), "Space");
-  await expect(modelMenu(list).locator("option:checked")).toContainText("Lite");
+  await expect(modelMenu(list).locator("option:checked")).toHaveText(videoModelLabel("lite"));
 });
 
 test("a Grok API key alone shows no Video generation list", async () => {

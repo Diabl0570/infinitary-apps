@@ -86,12 +86,13 @@ async function reachedBy(
     made: (id) => id === "done",
   });
   const requests = new VideoRequests(data, clock.now);
-  for (const each of requests.list()) requests.drop(each.note);
+  await requests.load();
+  for (const each of requests.list()) await requests.drop(each.note);
   for (const { id, earlier } of accounts) {
     const kind = EARLIER[earlier];
     if ("claimed" in kind) requests.claimed.add(id);
     if ("ago" in kind)
-      requests.add({
+      await requests.add({
         note: `${id}:${earlier}`,
         ...("id" in kind ? { requestId: kind.id } : {}),
         taskId: "another-task",

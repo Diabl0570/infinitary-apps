@@ -307971,41 +307971,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allow ${source} for video generation`;
   }
-  function settingsVideoGenerationGrokWhere() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تذهب الطلبات ومقاطع الفيديو إلى xAI`;
-      case "cs":
-        return `Prompty a videa jdou do xAI`;
-      case "de":
-        return `Prompts und Videos gehen an xAI`;
-      case "es":
-        return `Las indicaciones y los vídeos van a xAI`;
-      case "fr":
-        return `Les consignes et les vidéos vont à xAI`;
-      case "ja":
-        return `プロンプトと動画は xAI に送られます`;
-      case "ko":
-        return `프롬프트와 동영상은 xAI로 가요`;
-      case "pl":
-        return `Opisy i filmy trafiają do xAI`;
-      case "pt-BR":
-        return `Os prompts e os vídeos vão para a xAI`;
-      case "ru":
-        return `Запросы и видео уходят в xAI`;
-      case "vi":
-        return `Câu lệnh và video được gửi tới xAI`;
-      case "zh-Hans":
-        return `提示词和视频发送给 xAI`;
-      case "zh-Hant":
-        return `提示詞和影片傳送給 xAI`;
-      case "en-XA":
-        return `[Þŕöɱþţš áñð ṽîðéöš ĝö ţö ẋÅÎ ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Prompts and videos go to xAI‬`;
-    }
-    return `Prompts and videos go to xAI`;
-  }
   function settingsVideoGenerationHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -364359,7 +364324,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsVersionShowMore,
     settingsVersionTitle,
     settingsVideoGenerationAllow,
-    settingsVideoGenerationGrokWhere,
     settingsVideoGenerationHeading,
     settingsVideoGenerationIntro,
     settingsVideoGenerationModel,
@@ -373454,7 +373418,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
     "settingsVideoGenerationAllow": ["source"],
-    "settingsVideoGenerationGrokWhere": [],
     "settingsVideoGenerationHeading": [],
     "settingsVideoGenerationIntro": [],
     "settingsVideoGenerationModel": [],

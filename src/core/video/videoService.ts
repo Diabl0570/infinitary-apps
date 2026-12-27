@@ -169,20 +169,23 @@ function grokInput(options: VideoServiceOptions, runtime: GrokRuntime): GrokVide
 }
 
 /** Books what a request cost, once, and only under the task that sent it. */
-function book(
+async function book(
   options: VideoServiceOptions,
   caller: VideoCaller,
   note: VideoRequestNote,
   usage: FmUsage | undefined,
-): void {
-  if (!usage || note.booked || note.taskId !== caller.taskId) return;
-  options.requests.change(note.note, { booked: true });
+): Promise<void> {
+  // Read again and marked with no wait between: another call may have booked it while this one asked xAI.
+  const kept = options.requests.list().find((each) => each.note === note.note) ?? note;
+  if (!usage || kept.booked || note.taskId !== caller.taskId) return;
+  const marked = options.requests.change(note.note, { booked: true });
   options.recordUsage({
     taskId: note.taskId,
     accountId: note.accountId,
     model: { provider: GROK_PROVIDER_ID, id: GROK_VIDEO_MODELS[note.model] },
     usage,
   });
+  await marked;
 }
 
 /** The request that still holds an account, asking xAI about each earlier one it may be making. */
@@ -196,8 +199,8 @@ async function holding(
     if (note.requestId === undefined) return note;
     const reading = await readGrokVideo(grokInput(options, runtime), note.requestId);
     if (!reading || reading.state === "making") return note;
-    options.requests.change(note.note, { ended: true });
-    book(options, caller, note, reading.usage);
+    await options.requests.change(note.note, { ended: true });
+    await book(options, caller, note, reading.usage);
   }
   return undefined;
 }
@@ -241,8 +244,8 @@ async function finished(
   note: VideoRequestNote,
   outcome: GrokVideoOutcome,
 ): Promise<VideoAnswer> {
-  if (!outcome.waiting) options.requests.change(note.note, { ended: true });
-  book(options, caller, note, outcome.usage);
+  if (!outcome.waiting) await options.requests.change(note.note, { ended: true });
+  await book(options, caller, note, outcome.usage);
   if (outcome.clip) return delivered(options, input, target, { ...outcome, clip: outcome.clip });
   if (outcome.waiting)
     return {
@@ -299,6 +302,7 @@ export async function generateVideo(
   const target = await videoTarget(input.path, caller.cwd, caller.roots);
   if ("problem" in target) return failed(`${named(input.path)} ${PATH_WORDS[target.problem]}`);
   try {
+    await options.requests.load();
     if (input.request?.trim())
       return await collect(
         options,
@@ -408,7 +412,7 @@ async function make(
     };
     requests.claimed.add(candidate.id);
     try {
-      requests.add(note);
+      await requests.add(note);
       const outcome = await runGrokVideo(
         grokInput(options, runtime),
         {
@@ -427,7 +431,7 @@ async function make(
       );
       if (outcome.requestId) return await finished(options, caller, input, target, note, outcome);
       // xAI took nothing, unless its answer never came: then the note holds the account a while.
-      if (outcome.failure !== "unclear") requests.drop(note.note);
+      if (outcome.failure !== "unclear") await requests.drop(note.note);
       last = outcome.failure ?? "failed";
       if (last === "plan" && now) options.onPlanRefused(now);
       if (last !== "limited") return failed(FAILURE_WORDS[last]);
