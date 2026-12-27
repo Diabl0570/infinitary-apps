@@ -3259,6 +3259,11 @@
     },
     {
       "from": "browsers",
+      "to": "policy",
+      "why": "reads whether the organization allows other computers' windows, and hears it change"
+    },
+    {
+      "from": "browsers",
       "to": "secrets",
       "why": "writes the certificate and the list privately"
     },

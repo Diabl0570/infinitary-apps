@@ -5,7 +5,6 @@ import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
-import { remoteAllowed } from "@shared/remoteAccess";
 import type { ComputerSignIns } from "@shared/signIns";
 import { BOARD_RECENT_MS } from "@shared/tasks";
 import { closeInterruptedSetups } from "./accounts/clientSetup";
@@ -15,8 +14,7 @@ import { initAttachmentsDir } from "./attachments";
 import { afterDueTimers, recoverAtBoot, sweepAtBoot } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
-import { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
-import { tailscaleAppCommand } from "./browsers/tailscaleApp";
+import { startPairedBrowsers } from "./browsers/startPairedBrowsers";
 import { openHomeCalls } from "./call/homeCalls";
 import { homeCallCardDoors } from "./call/homeCardActs";
 import { startHomeCardLinks } from "./cardLinks/homeCardLinks";
@@ -556,18 +554,13 @@ async function buildServices(
     ...(starter ? { homeBuild: starterBuild(starter) } : {}),
   });
   startTimings.mark("devices");
-  // The browsers the captain pairs (docs/browser-door.md): a window that is a
-  // view as any other, kept apart from the devices, whose list it never joins.
-  const windowsAllowed = () => remoteAllowed(policy.current().effective, "computer-windows");
-  const pairedBrowsers = new HomeBrowserDoor({
-    dir: join(paths.userData, "browsers"),
-    tailscaleCommand: tailscaleAppCommand(host.app.packaged, process.env),
-    ...(standIns.browserDoorPort !== undefined ? { port: standIns.browserDoorPort } : {}),
-    allows: windowsAllowed,
-    emit: (view) => emit("inf:browsers", view),
-    onProblem: (text) => console.warn(`[browsers] ${text}`),
+  const { pairedBrowsers, stopPairedBrowsers } = startPairedBrowsers({
+    userData: paths.userData,
+    packaged: host.app.packaged,
+    standIns,
+    policy,
+    emit,
   });
-  const stopBrowsersPolicy = policy.subscribe(() => void pairedBrowsers.read());
   const {
     work: workDevices,
     loadLine,
@@ -1675,11 +1668,7 @@ async function buildServices(
     stopLivenessSweep: () => {
       awake.stop();
       stopPolicyPush();
-      stopBrowsersPolicy();
-      // A removal changes the list at once and its file after; the quit and a home move wait for it,
-      // so a removed browser never comes back paired.
-      const browsersSaved = pairedBrowsers.pairing.saved();
-      pairedBrowsers.close();
+      const browsersSaved = stopPairedBrowsers();
       yesAtHome.stop();
       stopTailscalePolicy();
       if (!options.policy) policy.stop();

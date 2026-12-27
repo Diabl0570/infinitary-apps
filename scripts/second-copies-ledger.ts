@@ -589,6 +589,9 @@ export const LEDGER: Ledger = {
       },
       reads: {
         "src/core/browser/homeBrowsers.ts": [stands("owns", OWN_POLICY, 3)],
+        "src/core/browsers/startPairedBrowsers.ts": [
+          stands("owns", "the browser door listens only on the home, so the home's own policy says whether a computer window may open through it", 1),
+        ],
         "src/core/cardLinks/homeCardLinks.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/connection/connection.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2), stands("owns", OWN_POLICY, 1)],
@@ -602,7 +605,6 @@ export const LEDGER: Ledger = {
         "src/core/runbooks/homeRunbooks.ts": [stands("owns", OWN_POLICY, 4)],
         "src/core/services.ts": [
           stands("owns", OWN_POLICY, 1),
-          stands("owns", "the browser door listens only on the home, so the home's own policy says whether a computer window may open through it", 1),
           stands("owns", "the home's Secrets decide every crew use of a kept secret on any computer, so the home's own policy says whether a key may be used without asking", 1),
         ],
         "src/core/settingsChannels.ts": [merges("policy-shape", 2)],
