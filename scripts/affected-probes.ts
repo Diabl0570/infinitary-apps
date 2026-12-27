@@ -117,6 +117,7 @@ export const PROBES = [
     paths: [
       ".github/workflows/release.yml",
       "packaging/",
+      "scripts/gh-patience.sh",
       "scripts/publish-release-asset.sh",
       "scripts/publish-tap.sh",
       "scripts/mark-mac-installation.mjs",

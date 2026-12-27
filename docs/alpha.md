@@ -471,7 +471,22 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Otherwise the watch ends once a reading lists the upload by its name, or once two readings in a row find every other listed job ended, as when the upload skipped and GitHub lists it under its unrendered name, so waiting for the watch adds at most two of its half-minute readings.
 - **Published bytes never change** (`scripts/publish-release-asset.sh`).
   The source release is the record: its tag must name the source commit.
-  When GitHub answers a release's create with a server error, the script reads the release again and creates it once more only while it is still missing; a second error, or any other refusal, fails the upload.
+  When GitHub answers a release's create with a server error,
+  the script reads the release again and creates it once more only while it is still missing;
+  a second error,
+  or any refusal but a spent rate limit,
+  fails the upload.
+  A spent limit (HTTP 429, or a 403 that names a rate limit), hourly or for a short burst,
+  is waited out until the time GitHub names,
+  or for a minute and then longer each time when it names none,
+  and the same request goes again (`scripts/gh-patience.sh`);
+  both tap keys share one account's hourly limit with everything else that account does.
+  The upload job has 120 minutes: its waits end within 70 minutes of its checkout, since an hourly limit resets within 60, and its work keeps the other 50.
+  A limit that resets later than that fails at once, as does any other 403.
+  A place counts as holding no release only when GitHub answers that the release is missing (HTTP 404):
+  the signing job's read of the record, which waits for up to 30 minutes,
+  and the upload job's reads of every place fail on an answer that says neither.
+  They ask the API itself, because `gh release` commands print "release not found" for a refused read too.
   A retry adopts an already-published ZIP: its signing job reads the record before the disk image, builds the image from that ZIP's finalized, stapled app rather than the retry's rebuilt app, and hands that ZIP over.
   The upload job's record must then name the same bytes; a record another run of the version changed since that read fails before anything uploads, and a fresh dispatch signs from it.
   A disk image or Linux package any place already holds is adopted too, and the adopted disk image's app must match the ZIP exactly; two places holding different bytes fail before any upload.
@@ -565,7 +580,7 @@ The condition makes that safe: a later try either creates the object or is refus
 The release verifies every asset and sidecar through unsigned HTTPS before the signed ZIP and disk-image gates and before advancing any direct channel.
 A read the network drops part way continues at once from the byte it reached with a range request (`publicDigest` in `scripts/release-storage.mjs`, which the snapshot check below shares).
 A connection lost before it brought another byte, or a server error, timeout or request to slow down (HTTP 5xx, 408 or 429), says nothing about the file, so it is tried again 30 seconds later, each wait named in the log, for up to 30 minutes since the last try that brought bytes, the same patience as the fetch-back's keyless downloads; then the read ends.
-The upload job's own 30-minute limit can end a wait first; since the assets go at once, a wait has most of that limit left rather than what one asset after another would leave.
+The upload job's own 120-minute limit can end a wait first; since the assets go at once, a wait has most of what is left of that limit rather than what one asset after another would leave.
 An answer about the file, such as a refusal or a range the site did not continue, fails at once, and the digest still has to agree.
 Every historical version remains downloadable.
 Release objects and snapshot objects carry `Cache-Control: public, max-age=31536000, immutable`; the download service caches Linux file types as well as ZIPs and disk images.

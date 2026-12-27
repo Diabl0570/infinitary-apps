@@ -698,6 +698,9 @@ describe("the signed channel workflow", () => {
     // connection to Apple, after the alpha run 43170881035 lost its disk
     // image's upload to a connect timeout (tests/installer-notarize.test.ts).
     const notarizer = "scripts/notarize.ts";
+    // Its read of what the record holds waits out a spent GitHub limit
+    // (INF-19644; tests/release-workflows-handoff.test.ts runs the step).
+    const patience = "scripts/gh-patience.sh";
     // The publish job's install restores Electron's and git's downloads
     // through the workflow's own action as well, which an older alpha's
     // commit may predate (docs/testing.md, "Downloads from GitHub's release
@@ -724,7 +727,7 @@ describe("the signed channel workflow", () => {
       "packaging/mac-installation.json",
     ];
     for (const [job, jobSteps, tooling] of [
-      ["release", signingSteps, [...gate, notarizer, zipsReader]],
+      ["release", signingSteps, [...gate, notarizer, patience, zipsReader]],
       ["publish", publishSteps, [...gate, ...packageCheck, ...downloads, ...fetcher, ...feeds]],
     ] as const) {
       const fetched = jobSteps.findIndex(

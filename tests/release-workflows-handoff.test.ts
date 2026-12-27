@@ -35,7 +35,7 @@ import {
   workflowValue,
 } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
-import { standInGh } from "./helpers/standInGh";
+import { type GitHubAnswer, standInGh } from "./helpers/standInGh";
 
 // INF-2267: portable workflow contracts keep the integration cohort and its isolation;
 // native executable and bundle checks remain in the Mac-listed release-contract file.
@@ -435,6 +435,33 @@ describe("the signed channel workflow", () => {
 
     const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
+    /** A job's tooling checkout, laid out from the files it names, for the script that names it. */
+    const withTooling = (jobSteps: Step[], temp: string) => {
+      const tooling = join(temp, "workflow-tooling");
+      const checkout = jobSteps.find((candidate) => candidate.with?.path === ".release-tooling");
+      for (const pattern of String(checkout?.with?.["sparse-checkout"]).trim().split("\n"))
+        cpSync(join(root, pattern), join(tooling, pattern), { recursive: true });
+      return (script: string, env: Record<string, string>) =>
+        run(script.replaceAll(".release-tooling/", '"$TOOLING"/'), { ...env, TOOLING: tooling });
+    };
+    /** The signing job's own read of the stand-in record. */
+    const readRecord = (
+      record: ReturnType<typeof standInGh>,
+      temp = scratchDir("infinitary-handoff-signing-"),
+    ) => {
+      const output = join(temp, "recorded-output");
+      writeFileSync(output, "");
+      const result = withTooling(signingSteps, temp)(step("recorded").run ?? "", {
+        ...jobEnv("release", resolveOutputs()),
+        ...envOf(step("recorded"), { secrets }),
+        PATH: `${record.bin}:${process.env.PATH}`,
+        RUNNER_TEMP: temp,
+        GITHUB_OUTPUT: output,
+        GITHUB_REPOSITORY: recordRepository,
+      });
+      return { ...result, outputs: outputsOf(output) };
+    };
+
     /**
      * The signing job's record read, then its two handoff steps, on a run's files;
      * their outputs and the job's. With a stand-in record the job's own read
@@ -457,18 +484,9 @@ describe("the signed channel workflow", () => {
       writeFileSync(distZip, bytes);
       let read: { outputs: Record<string, string> } = { outputs: {} };
       if (record && !dryRun) {
-        const output = join(temp, "recorded-output");
-        writeFileSync(output, "");
-        const result = run(step("recorded").run ?? "", {
-          ...env,
-          ...envOf(step("recorded"), { secrets }),
-          PATH: `${record.bin}:${process.env.PATH}`,
-          RUNNER_TEMP: temp,
-          GITHUB_OUTPUT: output,
-          GITHUB_REPOSITORY: recordRepository,
-        });
+        const result = readRecord(record, temp);
         expect(result.status, result.stderr).toBe(0);
-        read = { outputs: outputsOf(output) };
+        read = { outputs: result.outputs };
       } else if (adopted) {
         // A retry's record keeps the bytes published first, which differ from its rebuild.
         const published = join(temp, "recorded", env.ZIP_NAME ?? "");
@@ -832,10 +850,7 @@ describe("the signed channel workflow", () => {
       const sharePage = join(temp, "share-page-release");
       mkdirSync(sharePage);
       writeFileSync(join(sharePage, `share-page-${produced.resolve.version}.tar.gz`), bytes);
-      const tooling = join(temp, "workflow-tooling");
-      const checkout = uploadSteps.find((candidate) => candidate.with?.path === ".release-tooling");
-      for (const pattern of String(checkout?.with?.["sparse-checkout"]).trim().split("\n"))
-        cpSync(join(root, pattern), join(tooling, pattern), { recursive: true });
+      const runStep = withTooling(uploadSteps, temp);
       const outputs: Record<string, Record<string, string>> = {
         "handoff-check": accepted(consumed),
       };
@@ -858,11 +873,10 @@ describe("the signed channel workflow", () => {
         if (candidate.if && workflowValue(candidate.if, contexts) !== true) continue;
         const output = join(temp, `${id}-output`);
         writeFileSync(output, "");
-        results[id] = run(candidate.run.replaceAll(".release-tooling/", '"$TOOLING"/'), {
+        results[id] = runStep(candidate.run, {
           ...release.env,
           ...jobEnv("upload", produced.resolve),
           ...envOf(candidate, contexts),
-          TOOLING: tooling,
           PATH: `${places.bin}:${process.env.PATH}`,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,
@@ -1347,18 +1361,72 @@ describe("the signed channel workflow", () => {
     it("refuses to read a record whose tag names another commit", () => {
       const record = standInGh(source);
       record.seed(recordRepository, tag, "f".repeat(40), { [zipName]: "elsewhere" });
-      const temp = scratchDir("infinitary-handoff-signing-");
-      const resolve = resolveOutputs();
-      const result = run(step("recorded").run ?? "", {
-        ...jobEnv("release", resolve),
-        ...envOf(step("recorded"), { secrets }),
-        PATH: `${record.bin}:${process.env.PATH}`,
-        RUNNER_TEMP: temp,
-        GITHUB_OUTPUT: join(temp, "output"),
-        GITHUB_REPOSITORY: recordRepository,
-      });
+      const result = readRecord(record);
       expect(result.status).not.toBe(0);
       expect(result.stderr).toMatch(/names f{40}, not this release's source/);
+    });
+
+    // INF-19644: alpha run 52026433086 failed on the hourly limit both taps'
+    // keys share. A read refused for it once counted as "no release yet",
+    // which would upload this attempt's bytes beside the ones already held.
+    it("waits out a spent limit while it reads what each place holds, then keeps what they hold", () => {
+      const places = standInGh(source);
+      places.seed(tapRepository, tapTag, "f".repeat(40), { [deb]: "deb published first" });
+      const produced = produce({ record: places });
+      const consumed = consume(produced);
+      places.refuse([tapRepository, oldTapRepository], [{ kind: "hourly", seconds: 360 }]);
+      const outputs = succeeded(uploadAfterChecks(produced, consumed, places));
+      expect(places.refusals()).toEqual([{ kind: "hourly", after: 0 }]);
+      expect(places.waited()).toBe(361);
+      const files = JSON.parse(outputs.files?.files ?? "{}") as Record<string, string>;
+      expect(files[deb]).toBe(shaOf("deb published first"));
+      expect(held(releaseFiles(places, oldTapRepository, oldTapTag))[deb]).toBe(files[deb]);
+    });
+
+    const hour: GitHubAnswer = { kind: "hourly", seconds: 3600 };
+    it.each<[why: string, answers: GitHubAnswer[], waited: number]>([
+      ["refuses the key itself", [{ kind: "forbidden" }], 0],
+      ["spends a second hour's limit, past the job's 70 minutes of waiting", [hour, hour], 3601],
+    ])("uploads nothing when GitHub %s before saying what a tap holds", (_why, answers, waited) => {
+      const places = standInGh(source);
+      places.seed(tapRepository, tapTag, "f".repeat(40), { [deb]: "deb published first" });
+      const produced = produce({ record: places });
+      const consumed = consume(produced);
+      places.refuse([tapRepository, oldTapRepository], answers);
+      const uploaded = uploadAfterChecks(produced, consumed, places);
+      expect(uploaded.results.adopt?.status).toBe(1);
+      expect(uploaded.results.adopt?.stderr).toContain(
+        `GitHub did not say whether tap holds ${tapTag}, so nothing was uploaded.`,
+      );
+      expect(places.waited()).toBe(waited);
+      expect(uploaded.results.private).toBeUndefined();
+      expect(places.published(recordRepository, tag)).toBeNull();
+      expect(Object.keys(releaseFiles(places, tapRepository, tapTag) ?? {})).toEqual([deb]);
+      expect(releaseFiles(places, oldTapRepository, oldTapTag)).toBeNull();
+      expect(cloudflare(consumed)).toEqual({});
+    });
+
+    it("hands over the recorded zip once a spent limit resets, and nothing when GitHub does not say what is recorded", () => {
+      const record = () => {
+        const places = standInGh(source);
+        places.seed(recordRepository, tag, source, { [zipName]: "published first" });
+        return places;
+      };
+      const spent = record();
+      spent.refuse([recordRepository], [{ kind: "hourly", seconds: 600 }]);
+      const waited = readRecord(spent);
+      expect(waited.status, waited.stderr).toBe(0);
+      expect(waited.outputs.sha256).toBe(shaOf("published first"));
+      expect(spent.waited()).toBe(601);
+
+      const forbidden = record();
+      forbidden.refuse([recordRepository], [{ kind: "forbidden" }]);
+      const refused = readRecord(forbidden);
+      expect(refused.status).toBe(1);
+      expect(refused.stderr).toContain(
+        `GitHub did not say whether ${recordRepository} holds the release ${tag}.`,
+      );
+      expect(refused.outputs).toEqual({});
     });
   });
 });
