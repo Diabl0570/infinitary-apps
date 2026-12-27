@@ -8,8 +8,8 @@ import {
   setup,
 } from "../../../tests/helpers/crewHarness";
 import { minutes, settle, wakesThroughInbox } from "../../../tests/helpers/idleLadderHarness";
-import type { CrewmateSpec } from "../pi/crewmateSession";
 import type { ReportDeclaration } from "../tasks/taskTurns";
+import type { CrewmateSpec } from "./crewSession";
 
 fakeCrewTimersEachTest();
 
