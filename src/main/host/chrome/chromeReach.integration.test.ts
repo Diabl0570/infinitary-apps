@@ -275,7 +275,13 @@ describe.skipIf(!chrome)("a program on this computer in Google Chrome", () => {
           `/frame-fetch ${framed} false`,
           `/frame-move ${allowedPage}/framed#${listening.port} false`,
           `/nested ${allowedPage}/framed#${listening.port} false`,
-          `/probe ${allowedPage}/framed#${listening.port} true`,
+          // Chrome can pause the page's own call before or after it tells of
+          // it: the core then hears the site Chrome sent with the call, or
+          // the page's whole address (docs/task-browser.md).
+          expect.toBeOneOf([
+            `/probe ${allowedPage} true`,
+            `/probe ${allowedPage}/framed#${listening.port} true`,
+          ]),
           `/shared ${framed} false`,
         ]);
         expect(listening.heard).toEqual([`/probe ${allowedPage}`]);
