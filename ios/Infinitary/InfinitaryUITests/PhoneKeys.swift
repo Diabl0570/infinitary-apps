@@ -121,8 +121,8 @@ let englishPhone = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 /// was busy as Tailscale in this app's switch was tapped: its touch-down and lift reached the app 26 ms apart, both
 /// before SpringBoard decided the touch was no system gesture, and the switch sent no action. The touch stays down for
 /// 0.4 s, past SpringBoard's decision, which phone run 45121433597 read 0.18 s after the touch went down (`pullDownOnPhone`).
-@MainActor func toggleOnPhone(_ toggle: XCUIElement) {
-    tapOnPhone("\(toggle)", steady: toggle) { toggle.press(forDuration: 0.4) }
+@MainActor func toggleOnPhone(_ toggle: XCUIElement, repeatDiscarded: Bool = true) {
+    tapOnPhone("\(toggle)", steady: toggle, repeatDiscarded: repeatDiscarded) { toggle.press(forDuration: 0.4) }
 }
 
 /// The touch outside a popover that closes it, sent as a 20-point drag, down unless `drag` says another way, that rests

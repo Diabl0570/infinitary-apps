@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-switch-held-press",
+      "reason": "Test code only: the phone's settings pages, cards swipe, fold, composer and secrets journeys turn each switch with a press held past the simulator's own decision on the touch. Nothing in the app changes."
+    }
+  ]
+}
