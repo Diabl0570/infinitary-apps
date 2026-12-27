@@ -57,6 +57,7 @@ export function plainSettingsChannels(
     | "deviceSignIns"
     | "webSearchKeys"
     | "images"
+    | "videos"
     | "policy"
     | "hooks"
   > &

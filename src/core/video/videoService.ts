@@ -355,11 +355,12 @@ async function make(
   );
   // The reason nearest to a clip is the one worth reading, so a later account's never hides it.
   const nearest: VideoRefusal[] = ["off", "none", "plan", "unread", "low", "busy"];
-  let refusal: VideoRefusal = "none";
+  // Kept whole: TypeScript would hold a plain variable to "none", blind to `refuse` below.
+  const met: { refusal: VideoRefusal } = { refusal: "none" };
   let ownWaiting: string | undefined;
   let last: VideoFailure | undefined;
   const refuse = (reason: VideoRefusal) => {
-    if (nearest.indexOf(reason) > nearest.indexOf(refusal)) refusal = reason;
+    if (nearest.indexOf(reason) > nearest.indexOf(met.refusal)) met.refusal = reason;
   };
   for (const candidate of order) {
     if (signal?.aborted) return failed(FAILURE_WORDS.stopped);
@@ -435,10 +436,10 @@ async function make(
     }
   }
   if (last === "limited") return failed(FAILURE_WORDS.limited);
-  if (refusal === "busy" && ownWaiting)
+  if (met.refusal === "busy" && ownWaiting)
     return failed(
       // i18n-exempt: served to a crewmate model
       `this task's earlier video is still being made; call again with request ${JSON.stringify(ownWaiting)} to collect it`,
     );
-  return failed(refusal === "none" && last ? FAILURE_WORDS[last] : REFUSAL_WORDS[refusal]);
+  return failed(met.refusal === "none" && last ? FAILURE_WORDS[last] : REFUSAL_WORDS[met.refusal]);
 }
