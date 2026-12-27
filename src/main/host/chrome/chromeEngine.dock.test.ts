@@ -52,6 +52,8 @@ class Mac {
         keep: () => undefined,
         clear: () => undefined,
         empty: () => true,
+        read: () => ({ text: "", html: "", png: "" }),
+        write: () => undefined,
       },
       log: () => undefined,
       ownBrowser: () => {
