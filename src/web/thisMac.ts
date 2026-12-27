@@ -30,6 +30,7 @@ export const BROWSER_NEVER_SAYS = {
   returnsNeedUpdateThere: "The home serves the page, so the page is never newer than its home.",
   devicesNeedUpdateThere: "The home serves the page, so the page is never newer than its home.",
   secretsNeedUpdateThere: "The home serves the page, so the page is never newer than its home.",
+  communityNeedsUpdateThere: "The home serves the page, so the page is never newer than its home.",
 } as const satisfies Partial<Record<keyof ViewMac, string>>;
 
 export type BrowserStanding = {

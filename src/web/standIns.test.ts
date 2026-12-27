@@ -29,6 +29,34 @@ describe("the desktop program's requests in a browser", () => {
   });
 });
 
+// INF-17086: a card opens plain http to a name on the captain's Private sites list, and a paired
+// browser shows the desktop window's cards (docs/browser-door.md).
+describe("a private site's link in a paired browser", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("opens when the first mate's list covers its name, and is refused otherwise", async () => {
+    const opened: string[] = [];
+    vi.stubGlobal("window", { open: (url: string) => opened.push(url) });
+    const context: StandInContext = {
+      system: "mac",
+      push: () => {},
+      thisMac: () => null,
+      appVersion: "0.0.0",
+      leave: () => {},
+      ask: async (channel) =>
+        channel === "inf:browser:private-sites"
+          ? { available: true, sites: ["macbook", ".corp.example"] }
+          : Promise.reject(new Error(channel)),
+    };
+    const press = (url: string) => answerHere("inf:app:open-external", [url], context)?.value;
+    await expect(press("http://macbook:8300/")).resolves.toEqual({ ok: true });
+    await expect(press("http://wiki.corp.example/tides")).resolves.toEqual({ ok: true });
+    await expect(press("http://studio:8300/")).resolves.toEqual({ ok: false, refused: true });
+    await expect(press("http://192.168.1.20:8300/")).resolves.toEqual({ ok: false, refused: true });
+    expect(opened).toEqual(["http://macbook:8300/", "http://wiki.corp.example/tides"]);
+  });
+});
+
 describe("the project's page opened from a paired browser", () => {
   afterEach(() => vi.unstubAllGlobals());
 

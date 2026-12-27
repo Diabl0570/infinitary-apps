@@ -25,7 +25,9 @@ import { DEFAULT_KEY_REMINDERS } from "@shared/keyReminders";
 import { isSafeCardHref } from "@shared/linkify";
 import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
 import type { KeySystem } from "@shared/platform";
+import { privateSitesViewSchema } from "@shared/privateSites";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
+import { opensFromCard } from "../core/openExternal";
 import { pickFiles } from "./filePicks";
 
 /**
@@ -73,6 +75,17 @@ function keepLook(name: string, value: unknown): unknown {
   look[name] = value;
   localStorage.setItem(LOOK_KEY, JSON.stringify(look));
   return value;
+}
+
+/** Plain http opens only to a name the captain's Private sites list covers, as the desktop's program opens it. */
+async function openListedSite(url: string, context: StandInContext): Promise<unknown> {
+  const readSites = async () => {
+    const view = await context.ask("inf:browser:private-sites", []);
+    return privateSitesViewSchema.parse(view).sites;
+  };
+  if (!(await opensFromCard(url, readSites))) return { ok: false, refused: true };
+  window.open(url, "_blank", "noopener,noreferrer");
+  return ok;
 }
 
 /** Saves a picture or file the page made, as the browser's own download. */
@@ -293,7 +306,8 @@ const ANSWERS: Record<string, Answer> = {
   "inf:update:open-release": () => ok,
 
   "inf:app:open-external": ([url], context) => {
-    if (typeof url !== "string" || !isSafeCardHref(url)) return { ok: false, refused: true };
+    if (typeof url !== "string") return { ok: false, refused: true };
+    if (!isSafeCardHref(url)) return openListedSite(url, context);
     window.open(url, "_blank", "noopener,noreferrer");
     // The first mate keeps that the project's page was opened, so later notes leave their star ask
     // out (docs/release-notes.md, "The star ask"); one out of reach records nothing.
@@ -517,7 +531,6 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
     "Dictation's recognizer answers none here, so the microphone never shows.",
   "inf:voice:window-failure":
     "Dictation's recognizer answers none here, so no recognizer of the window's own runs.",
-  "inf:capture:camera": "A browser offers no card its camera or microphone, so no capture asks it.",
   "inf:capture:begin": "A browser offers no card its camera or microphone, so no capture asks it.",
   "inf:capture:end": "A browser offers no card its camera or microphone, so no capture asks it.",
 };
