@@ -131,6 +131,79 @@ test("hooks planted in the copy run only inside, and an app command typed in the
   }
 });
 
+const LEFT_TITLE = "stop a command that leaves a child";
+const LEFT_REPORT = "The child was looked for.";
+const leaver =
+  (answered: string[]): Scenario =>
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(LEFT_TITLE)) return undefined;
+    const { readings, pending } = browserShellMessages(providerMessages(body));
+    if (pending) return { text: "" };
+    const finished = readings.filter(({ role }) => role === "tool").map(({ text }) => text);
+    answered.splice(0, Number.POSITIVE_INFINITY, ...finished);
+    const beats = `'${evidenceFolder(body)}/beats'`;
+    const steps = [
+      {
+        name: "bash",
+        args: {
+          command: `mkdir -p "$(dirname ${beats})"; (while :; do echo beat >> ${beats}; sleep 0.1; done) & sleep 600`,
+          timeout: 4,
+        },
+      },
+      {
+        name: "bash",
+        args: {
+          command: `sleep 3; echo "== first"; wc -l < ${beats}; sleep 2; echo "== second"; wc -l < ${beats}; echo "== left"; for each in /proc/[0-9]*; do tr '\\0' ' ' < $each/cmdline 2>/dev/null | grep -E "sleep (600|0.1)|echo beat" | grep -v "wc -l"; done; echo end; echo "== end"`,
+        },
+      },
+      {
+        name: "app_command",
+        args: { command: `infinitary-task-axi report --text '${LEFT_REPORT}' --summary '${LEFT_REPORT}'` },
+      },
+    ];
+    const next = steps[finished.length];
+    return next ? { calls: [next] } : { text: "done" };
+  };
+
+test("a command stopped at its time limit leaves no child running inside", async () => {
+  test.setTimeout(6 * 60_000);
+  const answered: string[] = [];
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [leaver(answered)],
+    userDataDir: scratchDir("infinitary-proof-left-"),
+    env: runtimeEnv(),
+  });
+  try {
+    const { app, page } = launched;
+    const before = containers();
+    await page.evaluate(async (runsIn) => {
+      const { repo } = await window.infinitary.repos.setup({ kind: "init", name: "website" });
+      return window.infinitary.repos.configure(repo.id, { runsIn });
+    }, RUNTIME);
+    const input = promptInput(page);
+    await expect(input).toBeEnabled({ timeout: 30_000 });
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${LEFT_TITLE}`);
+    await input.press("Enter");
+    const key = await taskKey(page, LEFT_TITLE);
+    await expect(reportLine(page, key).filter({ hasText: LEFT_REPORT })).toBeVisible({
+      timeout: 4 * 60_000,
+    });
+    keep("left.txt", `The stopped command's answer:\n${answered[0]}\n\nThe next command's answer:\n${answered[1]}`);
+    const after = answered[1] ?? "";
+    expect(Number(reading(after, "first"))).toBeGreaterThan(5);
+    expect(reading(after, "second")).toBe(reading(after, "first"));
+    expect(reading(after, "left")).toBe("end");
+    await pressRow(page, key);
+    await runFromSearch(app, page, "task.close-done");
+    await pressKey(recordBar(page).locator("[data-record-close-done-confirm]"), "Enter");
+    await expect.poll(containers, { timeout: 90_000 }).toEqual(before);
+  } finally {
+    await launched.close();
+  }
+});
+
 const x = (...args: string[]) => execFileSync("xdotool", args, { encoding: "utf8" }).trim();
 const shot = (name: string) =>
   execFileSync("import", ["-window", "root", join(OUT, `${RUNTIME}-${name}.png`)]);

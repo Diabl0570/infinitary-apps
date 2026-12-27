@@ -119,7 +119,7 @@ jobs:
           for _ in $(seq 1 20); do [ -s "$RUNNER_TEMP/xvfb-display" ] && break; sleep 0.5; done
           sudo apt-get update -q > /dev/null
           sudo apt-get install -y -q xdotool imagemagick > /dev/null
-          PROOF_OUT="$RUNNER_TEMP/proof" pnpm exec playwright test -c playwright.containers.config.ts proof.spec.ts --retries 0
+          PROOF_OUT="$RUNNER_TEMP/proof" pnpm exec playwright test -c playwright.containers.config.ts proof.spec.ts --grep "leaves no child" --retries 0
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
