@@ -701,8 +701,8 @@ written just before the client starts and removed once it has ended;
 one that an app left when it stopped first is removed at the next such start.
 The client reads the file once, at its start:
 on 2.1.234 and 2.1.358, a session whose file was removed or rewritten after its first turn kept its address and headers, renewed its token and took a live settings change.
-`claudeAccess.test.ts` holds when a client gets the file, over what the configuration file can hold and where the client keeps it,
-`claudeSettingsFile.test.ts` how long the file stands,
+`claudeAccess.test.ts` holds when a client gets the file, over what the configuration file can hold and where the client keeps it, and when the file goes,
+`claudeSettingsFile.test.ts` what the file holds, its mode and the removal of one left behind,
 and `claudeAccess.integration.test.ts` what reaches the gateway from a crewmate's session, a question and the read that lists an account's models, on the client the product would run.
 Two other parts of the person's own settings file are read:
 a company's usage reporting setup,
