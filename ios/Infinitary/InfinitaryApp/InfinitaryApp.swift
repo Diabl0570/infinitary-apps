@@ -10,6 +10,7 @@ import SwiftUI
 
     init() {
         #if targetEnvironment(simulator)
+        DiagBusySwitch.install()
         // The rest part's Secrets journey asks the disposable simulator for a damaged approval record at launch.
         let environment = ProcessInfo.processInfo.environment
         if environment["INFINITARY_ISOLATED_PHONE_TEST"] == "1", environment["INFINITARY_DAMAGED_APPROVAL"] == "1" {
@@ -441,3 +442,28 @@ struct PhoneSettingsRequest: Equatable {
     /// Command-Comma from a page under the list does after an earlier Command-Comma.
     var number = 0
 }
+
+#if targetEnvironment(simulator)
+/// Diagnostic branch only: the main thread is busy for the first 95 ms of every touch on a switch.
+@MainActor enum DiagBusySwitch {
+    static func install() {
+        guard let shipped = class_getInstanceMethod(UIApplication.self, #selector(UIApplication.sendEvent(_:))),
+              let busy = class_getInstanceMethod(UIApplication.self, #selector(UIApplication.diagSendEvent(_:))) else { return }
+        method_exchangeImplementations(shipped, busy)
+    }
+}
+
+extension UIApplication {
+    @objc func diagSendEvent(_ event: UIEvent) {
+        if event.type == .touches, let touch = event.allTouches?.first, touch.phase == .began {
+            var view = touch.view ?? touch.window.flatMap { $0.hitTest(touch.location(in: $0), with: event) }
+            while let shown = view, !(shown is UISwitch) { view = shown.superview }
+            if view != nil {
+                NSLog("DIAG busy for 95 ms of a switch's touch")
+                usleep(95_000)
+            }
+        }
+        diagSendEvent(event)
+    }
+}
+#endif
