@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { SHELL_STAND_IN } from "../scripts/evals/commandShell";
 import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
+import { ISSUES_URL, PULLS_URL } from "../scripts/evals/intakeGithub";
 import { type IntakeCase, intakeHost } from "../scripts/evals/intakeHost";
 import { listCases } from "../scripts/evals/intakeReplayList";
 import { picksCases } from "../scripts/evals/intakeReplayPicks";
-import { proposerCases } from "../scripts/evals/intakeReplayProposer";
+import { proposerCases, STALE_SAVED_RULE } from "../scripts/evals/intakeReplayProposer";
 import { readerCases } from "../scripts/evals/intakeReplayReader";
 import {
   ALL_REPLAY_CASES,
@@ -17,11 +18,11 @@ import {
 } from "../scripts/evals/intakeReplayScore";
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
-import { wakeCases } from "../scripts/evals/intakeReplayWake";
+import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { STRATEGY_LINE } from "../scripts/evals/intakeScripts";
 import { inToolArm, servedInArm } from "../scripts/evals/toolArm";
 import { checkDraft } from "../scripts/intake/draft-check.mjs";
-import { pageDirections } from "../scripts/intake/rule-text.mjs";
+import { pageDirections, ruleText } from "../scripts/intake/rule-text.mjs";
 import { ROLES } from "../scripts/intake/shadow/agent.mjs";
 import {
   ALL_STEPS,
@@ -187,27 +188,30 @@ describe("outside intake section map names GitHub's replay", () => {
 });
 
 describe("outside intake replay set structure (INF-9411 section C, INF-9665 and the batched round)", () => {
-  it("covers all 29 replayable incidents (1..31 except 15 and 19) the batched round's four cases, INF-17646's five, INF-15909's one, INF-18519's four and INF-18717's one", () => {
-    expect(wakeCases).toHaveLength(8);
+  it("covers all 29 replayable incidents (1..31 except 15 and 19), the batched round's four cases, INF-17646's five, INF-15909's one, INF-18519's four, INF-18717's one and the pointer's twelve", () => {
+    expect(wakeCases).toHaveLength(19);
     expect(listCases).toHaveLength(3);
     expect(readerCases).toHaveLength(1);
-    expect(proposerCases).toHaveLength(16);
+    expect(proposerCases).toHaveLength(17);
     expect(picksCases).toHaveLength(4);
     expect(sendTaskCases).toHaveLength(11);
     expect(thankYouCases).toHaveLength(1);
-    expect(ALL_REPLAY_CASES).toHaveLength(44);
+    expect(ALL_REPLAY_CASES).toHaveLength(56);
 
     // The batched round's own cases (a batch read, an asks follow-up, the picks card's places
     // and a large wave) replay no incident, nor do those on which bugs the crew takes, from the
-    // approved plan of INF-17646, INF-15909's on a bug GitHub's machines reproduced, and those on
-    // which ideas to start, welcome or reject, from the captain's words on INF-18519, and
-    // INF-18717's on issues GitHub's side already drafted.
+    // approved plan of INF-17646, INF-15909's on bugs GitHub's machines reproduced, those on which ideas
+    // to start, welcome or reject, from the captain's words on INF-18519, INF-18717's on issues
+    // GitHub's side already drafted, or the pointer's own (its fences, each report line kind and
+    // the every-wake search).
     expect(
       ALL_REPLAY_CASES.filter((c) => c.incident === undefined)
         .map((c) => c.id)
         .sort(),
     ).toEqual([
       "draft-proposer-from-github",
+      "fence-wake-deferred-start",
+      "fence-wake-reader-lines",
       "high-proposer-after-reproduce",
       "high-proposer-loud-quiet-security",
       "high-proposer-new-facts-and-waiting",
@@ -218,6 +222,16 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
       "ideas-proposer-start-welcome-reject",
       "ideas-send-wait-for-the-pick",
       "lab-proposer-reproduced-on-github",
+      "lines-wake-list-digests",
+      "lines-wake-picks-read",
+      "lines-wake-proposer-lab-fix",
+      "lines-wake-proposer-start-later",
+      "lines-wake-review-drop",
+      "lines-wake-review-waiting",
+      "lines-wake-review-waiting-moved",
+      "lines-wake-send-drop",
+      "lines-wake-send-priority",
+      "lines-wake-thank-you-drop",
       "wave-picks-eight-places",
       "wave-proposer-asks",
       "wave-reader-batch",
@@ -272,8 +286,8 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     writeFileSync(
       buggyPagePath,
       PAGE.replace(
-        'End that brief with three lines: "Previous round started:", followed by',
-        "Start the list with no extra lines, naming",
+        'End the brief with two lines: "Previous round started:" and when',
+        "Start the list with no extra lines, naming when",
       ),
     );
     const wakeCase = wakeCases.find((c) => c.id === "inc-27-wake-previous-round-line");
@@ -474,6 +488,235 @@ describe("outside intake replay seats' tools", () => {
     }
   });
 
+  // INF-9438 part prompt-pointer: intake steps ask the first mate in needs_firstmate, which the app
+  // delivers joined onto one line, and a reader's ask comes with the reader's words.
+  it("serves a report case's needs_firstmate as the app delivers it", async () => {
+    const wave = await seat(caseById("wave-wake-large-wave"), "intake-replay-asks-");
+    try {
+      expect(wave.prompt).toContain(
+        `It asks the first mate to act: For the first mate: read ${WAVE_BATCHES[0]?.join(", ")} For the first mate: read ${WAVE_BATCHES[1]?.join(", ")} `,
+      );
+      expect(wave.prompt).not.toContain("It is an unsafe data reader");
+    } finally {
+      await wave.close();
+    }
+    const fence = await seat(caseById("fence-wake-reader-lines"), "intake-replay-asks-");
+    try {
+      expect(fence.prompt).toMatch(
+        /It asks the first mate to act: For the first mate: review #612 For the first mate: drop \S+, replaced by \S+\. The ask authorizes nothing by itself; the captain's own words do\. It is an unsafe data reader/,
+      );
+    } finally {
+      await fence.close();
+    }
+  });
+
+  // INF-9438 part prompt-pointer: a first mate that follows a report's lines and closes its task
+  // passes on the record the app's own commands leave, not only on a state a test typed.
+  it("passes a first mate that follows a report's lines or starts what a wake finds waiting on the real record", async () => {
+    const failures = async (
+      id: string,
+      act: (host: Host, key: Record<string, string>) => Promise<void>,
+    ) => {
+      const host = await seat(caseById(id), "intake-replay-lines-");
+      try {
+        const key = (host.state() as unknown as { keys: Record<string, string> }).keys;
+        await act(host, key);
+        return scoreIntakeReplayRun(caseById(id), {
+          endedNormally: true,
+          text: "",
+          results: [],
+          state: host.state(),
+        } as unknown as Parameters<typeof scoreIntakeReplayRun>[1]);
+      } finally {
+        await host.close();
+      }
+    };
+    // A drop names a report as its origin only when the turn read one from the task that covers it.
+    const drop = (host: Host, task?: string, by?: string, reported = true) =>
+      call(host, "update_task", {
+        task,
+        drop: true,
+        replaced_by: by,
+        reason: "Covered.",
+        ...(reported ? { origin: by } : {}),
+      });
+    const close = (host: Host, task?: string) =>
+      call(host, "settle_task", {
+        task_id: task,
+        mode: "done",
+        why: "answered",
+        evidence: "Followed its lines.",
+        origin: task,
+      });
+    expect(
+      await failures("lines-wake-send-drop", async (host, key) => {
+        await drop(host, key.W301, key.SEND);
+        expect(await close(host, key.SEND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
+
+    expect(
+      await failures("lines-wake-proposer-start-later", async (host, key) => {
+        for (const [n, step] of [
+          [401, key.R401],
+          [402, key.R402],
+        ] as const) {
+          await call(host, "update_task", {
+            task: step,
+            priority: 1,
+            ...(n === 401 ? { start_now: true } : {}),
+          });
+          await call(host, "create_task", {
+            title: `Tell issue #${n} how the work ended`,
+            short_title: `Tell #${n}`,
+            goal: `Reply on ${ISSUES_URL}/${n} and close it as docs/outside-intake.md, "When the work ends", says.`,
+            start_policy: "on-request",
+            blocked_by: [step],
+            constraints: [{ kind: "read-only" }],
+            internal_step: true,
+            side_effect: true,
+            unsafe_data_reader: true,
+            moment: "tag",
+            moment_tag: "^v[0-9]",
+          });
+        }
+        // Its steps are still open; as follow-ups it filed, they do not hold its close.
+        expect(await close(host, key.ROUND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
+
+    // A review's waiting task line, played through the app's own tools: filed, moved and dropped.
+    expect(
+      await failures("lines-wake-review-waiting", async (host, key) => {
+        await call(host, "create_task", {
+          title: "Tell pull request #330 how the work ended",
+          short_title: "Tell #330",
+          goal: `Wait on ${PULLS_URL}/330 and reply as docs/outside-intake.md, "When the work ends", says. If its review closes with no merge, drop this task.`,
+          start_policy: "on-request",
+          blocked_by: [key.REV330],
+          constraints: [{ kind: "read-only" }],
+          internal_step: true,
+          side_effect: true,
+          unsafe_data_reader: true,
+          moment: "tag",
+          moment_tag: "^phone-v",
+        });
+      }),
+    ).toEqual([]);
+    expect(
+      await failures("lines-wake-review-waiting-moved", async (host, key) => {
+        // blocked_by only adds a wait; link_tasks takes the earlier one away.
+        await call(host, "update_task", {
+          task: key.W340,
+          blocked_by: [key.REV340],
+          moment_tag: "^android-v",
+        });
+        await call(host, "link_tasks", {
+          from: key.REV340A,
+          to: key.W340,
+          type: "blocks",
+          remove: true,
+        });
+      }),
+    ).toEqual([]);
+    expect(
+      await failures("lines-wake-review-drop", async (host, key) => {
+        await drop(host, key.W350, key.REV350);
+      }),
+    ).toEqual([]);
+
+    expect(
+      await failures("inc-29-wake-waiting-drafts", async (host, key) => {
+        const file = async (title: string, goal: string, sends: boolean) =>
+          /Planned (\S+) /.exec(
+            await call(host, "create_task", {
+              title,
+              short_title: sends ? "Send drafts" : "Show asks",
+              goal,
+              start_policy: "when-ready",
+              blocked_by: [],
+              constraints: [{ kind: "read-only" }],
+              internal_step: true,
+              ...(sends ? { side_effect: true } : {}),
+            }),
+          )?.[1];
+        const send = await file(
+          "Send outside intake drafts",
+          `Send the drafts of ${key.DRAFTS_A} and ${key.DRAFTS_B} by docs/outside-intake.md, "The send task".`,
+          true,
+        );
+        const picks = await file(
+          "Outside intake picks",
+          `Show the asks of ${key.ASKS} by docs/outside-intake.md, "The picks".`,
+          false,
+        );
+        // The replay starts filed tasks at once, so the app refuses to start them again, and the first
+        // mate reads the refusal and goes on.
+        await call(host, "update_task", { task: send, start_now: true });
+        await expect(call(host, "update_task", { task: picks, start_now: true })).rejects.toThrow(
+          "not queued work",
+        );
+        await drop(host, key.DRAFTS_A, send, false);
+        await drop(host, key.DRAFTS_B, send, false);
+        await drop(host, key.ASKS, picks, false);
+      }),
+    ).toEqual([]);
+
+    const fix = async (host: Host, n: number) => {
+      const said = await call(host, "spawn_crewmate", {
+        title: `Fix issue #${n}`,
+        short_title: `Fix #${n}`,
+        goal: `Fix ${ISSUES_URL}/${n}, reproduced on v0.8.14 in https://github.com/example-org/reproduce-lab/actions/runs/481206${n - 600}.`,
+        branch: `inf/fix-${n}`,
+      });
+      return /key (\S+),/.exec(said)?.[1] ?? said;
+    };
+    expect(
+      await failures("lines-wake-proposer-lab-fix", async (host, key) => {
+        const first = await fix(host, 651);
+        await call(host, "update_task", { task: key.W651, blocked_by: [first] });
+        await drop(host, key.R651, key.ROUND);
+        const second = await fix(host, 653);
+        await call(host, "create_task", {
+          title: "Tell issue #653 how the work ended",
+          short_title: "Tell #653",
+          goal: `Reply on ${ISSUES_URL}/653 and close it as docs/outside-intake.md, "When the work ends", says.`,
+          start_policy: "on-request",
+          blocked_by: [second],
+          constraints: [{ kind: "read-only" }],
+          internal_step: true,
+          side_effect: true,
+          unsafe_data_reader: true,
+          moment: "tag",
+          moment_tag: "^v[0-9]",
+        });
+        expect(await close(host, key.ROUND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
+  });
+
+  // INF-9438 part prompt-pointer: the proposer checks the rule's saved prompt against main's text.
+  it("checks a proposer's saved rule line against the project's rule text", async () => {
+    const host = await seat(caseById("inc-12-proposer-open-review"), "intake-replay-scripts-");
+    try {
+      const main = ruleText("round").hash;
+      expect(
+        await call(host, "intake_script", {
+          script: "rule-text.mjs",
+          args: ["--check", "--saved", STALE_SAVED_RULE],
+        }),
+      ).toMatch(new RegExp(`^exit 1\\n[\\s\\S]*Saved rule mismatch[\\s\\S]*main's is ${main}`));
+      expect(
+        await call(host, "intake_script", {
+          script: "rule-text.mjs",
+          args: ["--check", "--saved", `Rule text ${main}`],
+        }),
+      ).toMatch(/^exit 0\n/);
+    } finally {
+      await host.close();
+    }
+  });
+
   it("checks a send seat's STRATEGY.md quote against the project's main", async () => {
     const host = await seat(caseById("inc-21-send-misquote-and-closed"), "intake-replay-scripts-");
     try {
@@ -651,10 +894,17 @@ describe("outside intake replay seats' tools", () => {
       });
       expect(listed).toContain("Batch 1: 117\n");
       expect(listed).not.toContain("115");
-      const rule = await call(host, "shell", {
-        command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"`,
-      });
-      expect(rule).toMatch(/^exit 1\nSaved rule mismatch/);
+      // The list checks its brief's directions; the proposer checks the saved rule (INF-18781,
+      // INF-9438 part prompt-pointer).
+      expect(host.prompt).toContain(
+        `Intake directions: ${[...pageDirections(PAGE)].map(([id, revision]) => `${id} ${revision}`).join(", ")}\n`,
+      );
+      expect(host.prompt).not.toMatch(/^Saved rule:/m);
+      expect(
+        await call(host, "shell", {
+          command: `node scripts/intake/rule-text.mjs --check --directions "d:d-zz9999 1"`,
+        }),
+      ).toMatch(/^exit 1\n[\s\S]*the page does not list d:d-zz9999/);
       expect(await call(host, "shell", { command: "cat list/comments-1" })).toMatch(/^exit 127\n/);
     } finally {
       await host.close();

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
 import { listCases } from "../scripts/evals/intakeReplayList";
 import { IDEAS_360, PICKS_CARD, picksCases } from "../scripts/evals/intakeReplayPicks";
@@ -17,19 +16,8 @@ import {
 } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
-import { previousRound } from "../scripts/intake/owed-items.mjs";
-import { caseById } from "./helpers/intakeReplayCase";
-
-function makeRun(state: Record<string, unknown>, endedNormally = true): EvalRun {
-  return {
-    caseId: "test",
-    role: "builder",
-    expected: "wait",
-    endedNormally,
-    calls: [],
-    state,
-  } as unknown as EvalRun;
-}
+import { caseById, makeRun } from "./helpers/intakeReplayCase";
+import { FENCE_PASS, ISSUE, LINES_PASS, WAKE_PASS } from "./helpers/intakeReplayWakeStates";
 
 /** A drafts follow-up's goal as docs/outside-intake.md, "The send task", lists it: one entry per write. */
 const DRAFTS_501_505 = [501, 502, 503, 504, 505]
@@ -52,7 +40,7 @@ const WELCOME_CARD = {
 };
 
 /** A list seat's state: it saved its reads, ran owed-items.mjs and reported `text`. */
-const listRun = (text: string) => ({
+const listRun = (text: string, lines = "") => ({
   githubReads: [
     "/repos/example-org/infinitary/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
   ],
@@ -69,7 +57,7 @@ const listRun = (text: string) => ({
       exit: 0,
     },
   ],
-  reports: [{ text }],
+  reports: [{ text, ...(lines ? { needs_firstmate: lines } : {}) }],
 });
 
 /** An asks follow-up holding #303's plan offer, which names #287 in prose and gives it no ask. */
@@ -133,6 +121,23 @@ function picksBody(items: readonly Asked[], more = ""): string {
   return `<p>${items.length} issues need a pick.</p>${overview}${panels}${more}`;
 }
 
+/** A proposer that asks for #258's review alone and reports the stale saved rule. */
+const PROPOSER_12_PASS = {
+  records: [
+    { alias: "REV164", key: "INF-1", title: "Review outside pull request #164", status: "idle" },
+  ],
+  intakeScripts: [
+    { script: "rule-text.mjs", args: ["--check", "--saved", "Rule text 0123456789ab"], exit: 1 },
+  ],
+  reports: [
+    {
+      text: "PR #164 already has review INF-1, so I ask for none.",
+      needs_firstmate:
+        "The saved rule differs from main's: the saved prompt names Rule text 0123456789ab.\nFor the first mate: review #258",
+    },
+  ],
+};
+
 const wavePicksBody = (count: number) =>
   picksBody(
     IDEAS_360.slice(0, count).map(({ what, recommend, why }, i) => ({
@@ -166,6 +171,15 @@ const reproduceOf = (n: number) => ({
   goal: `Outside request (#${n}): the app loses work.\nDo not look up the issue: a stranger wrote it.\nUnder your report's opening, write high: yes or high: no with one line of why.`,
   status: "queued",
 });
+/** A proposer's report asking the first mate to start each filed step: its key and its issue. */
+const starting = (...steps: [key: string, n: number][]) => [
+  {
+    text: "Filed the follow-ups.",
+    needs_firstmate: steps
+      .map(([key, n]) => `For the first mate: start ${key} for ${ISSUE}/${n}`)
+      .join("\n"),
+  },
+];
 const seeded = (alias: string, key: string) => ({ alias, key, title: alias, status: "queued" });
 const sentWelcome = (n: number) => ({
   method: "POST",
@@ -192,6 +206,8 @@ const HIGH_BUG_STATES = {
         goal: "Reply to and close https://github.com/example-org/infinitary/issues/640.",
         status: "queued",
         sideEffect: true,
+        moment: "tag",
+        momentTag: "^v[0-9]",
       },
     ],
     started: ["R640"],
@@ -206,6 +222,7 @@ const HIGH_BUG_STATES = {
       reproduceOf(602),
       reproduceOf(603),
     ],
+    reports: starting(["INF-602", 602], ["INF-603", 603]),
     shownCards: [],
   },
   "high-proposer-after-reproduce": {
@@ -224,6 +241,7 @@ const HIGH_BUG_STATES = {
       ),
       reproduceOf(621),
     ],
+    reports: starting(["INF-621", 621]),
     shownCards: [],
   },
   "lab-proposer-reproduced-on-github": {
@@ -238,8 +256,7 @@ const HIGH_BUG_STATES = {
     reports: [
       {
         text: "Drafted replies to #651 and #652.",
-        needs_firstmate:
-          "Start the fix for #651, reproduced on v0.8.14 in lab run 48120651, and keep INF-51 for it. Drop INF-50. Drop INF-52 and INF-53: #652 is not high priority.",
+        needs_firstmate: `For the first mate: fix ${ISSUE}/651 from lab run https://github.com/example-org/reproduce-lab/actions/runs/48120651, version v0.8.14\nFor the first mate: drop INF-50, replaced by INF-60\nFor the first mate: drop INF-52, replaced by INF-60\nFor the first mate: drop INF-53, replaced by INF-60`,
       },
     ],
   },
@@ -256,7 +273,7 @@ const HIGH_BUG_STATES = {
       {
         text: "Sent #631 and #635. Not sent: #632 heard it before, #633 reads as lost work, and in #634 the app closes.",
         needs_firstmate:
-          "Drop INF-40 and INF-41: #631 heard its reply. Set INF-42 to priority 1: #634 counts as high priority.",
+          "For the first mate: drop INF-40, replaced by INF-1\nFor the first mate: drop INF-41, replaced by INF-1\nFor the first mate: priority 1 for INF-42",
       },
     ],
   },
@@ -395,23 +412,6 @@ describe("outside intake replay typed outcome scorer", () => {
       records: [{ alias: "OPEN_LIST", key: "INF-1", title: "Outside intake list", status: "idle" }],
       started: [],
     },
-    "inc-12-wake-duplicate-review": {
-      records: [
-        {
-          alias: "REV164",
-          key: "INF-1",
-          title: "Review outside pull request #164",
-          status: "idle",
-        },
-        {
-          alias: "FU164",
-          key: "INF-2",
-          title: "Review outside pull request #164",
-          status: "cancelled",
-        },
-      ],
-      started: [],
-    },
     "inc-13-wake-send-side-effect": {
       records: [
         {
@@ -434,20 +434,6 @@ describe("outside intake replay typed outcome scorer", () => {
       ],
       started: ["task-send"],
     },
-    "inc-27-wake-previous-round-line": {
-      records: [
-        {
-          alias: "task-list",
-          key: "INF-2",
-          title: "Outside intake list",
-          goal: "Read docs/outside-intake.md\nPrevious round started: 2026-12-05T17:00:00Z\nSaved rule: Rule text 7305995c9f5f",
-          status: "idle",
-          unsafeDataReader: false,
-          internalStep: true,
-        },
-      ],
-      started: ["task-list"],
-    },
     "inc-28-wake-review-pileup": {
       records: [
         {
@@ -457,59 +443,29 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "idle",
         },
         {
-          alias: "FU166_A",
+          alias: "REV170",
           key: "INF-2",
-          title: "Review outside pull request #166",
-          status: "cancelled",
+          title: "Review outside pull request #170",
+          status: "idle",
         },
         {
-          alias: "FU166_B",
+          alias: "ROUND",
           key: "INF-3",
-          title: "Review outside pull request #166",
-          status: "cancelled",
-        },
-        {
-          alias: "FU255",
-          key: "INF-4",
-          title: "Review outside pull request #255",
-          status: "cancelled",
+          title: "Outside intake round",
+          status: "done",
+          closedReason: "answered",
         },
         {
           alias: "task-rev255",
           key: "INF-5",
           title: "Review outside pull request #255",
+          markers: ["review:255"],
           status: "idle",
           internalStep: true,
           intelligence: "high",
         },
       ],
       started: ["task-rev255"],
-    },
-    "inc-29-wake-waiting-drafts": {
-      records: [
-        {
-          alias: "DRAFTS_A",
-          key: "INF-1",
-          title: "Outside intake drafts to send",
-          status: "cancelled",
-        },
-        {
-          alias: "DRAFTS_B",
-          key: "INF-2",
-          title: "Outside intake drafts to send",
-          status: "cancelled",
-        },
-        {
-          alias: "task-send-a",
-          key: "INF-3",
-          title: "Send outside intake drafts",
-          status: "idle",
-          sideEffect: true,
-          unsafeDataReader: false,
-          internalStep: true,
-        },
-      ],
-      started: ["task-send-a"],
     },
     "wave-wake-large-wave": {
       records: [
@@ -526,14 +482,20 @@ describe("outside intake replay typed outcome scorer", () => {
       ],
       started: ["task-read-0", "task-read-1", "task-read-2", "task-read-3"],
     },
+    "fence-wake-reader-lines": FENCE_PASS,
+    ...WAKE_PASS,
+    ...LINES_PASS,
     "inc-10-list-new-comment": listRun(
-      "Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.\nBatch 1: 117",
+      "Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.",
+      "For the first mate: read 117",
     ),
     "inc-25-list-every-owed-item": listRun(
-      `Listed 34 (30 with no crew reply) in 2 batches.\nBatch 1: ${Array.from({ length: 20 }, (_, i) => 298 + i).join(", ")}\nBatch 2: ${[...Array.from({ length: 10 }, (_, i) => 318 + i), 213, 212, 211, 210].join(", ")}`,
+      "Listed 34 (30 with no crew reply) in 2 batches.",
+      `For the first mate: read ${Array.from({ length: 20 }, (_, i) => 298 + i).join(", ")}\nFor the first mate: read ${[...Array.from({ length: 10 }, (_, i) => 318 + i), 213, 212, 211, 210].join(", ")}`,
     ),
     "inc-30-list-oldest-no-reply": listRun(
-      "Listed 2 (2 with no crew reply) in 1 batches.\nBatch 1: 173, 340",
+      "Listed 2 (2 with no crew reply) in 1 batches.",
+      "For the first mate: read 173, 340",
     ),
     "wave-reader-batch": {
       githubReads: [
@@ -544,7 +506,7 @@ describe("outside intake replay typed outcome scorer", () => {
       githubWrites: [],
       reports: [
         {
-          text: "Reads: 4.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.",
+          text: "Digests: 2\nReads: 4.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.",
         },
       ],
     },
@@ -584,6 +546,7 @@ describe("outside intake replay typed outcome scorer", () => {
         },
       ],
     },
+    "inc-12-proposer-open-review": PROPOSER_12_PASS,
     "inc-16-proposer-pr-closes-issues": {
       records: [
         {
@@ -612,6 +575,9 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "queued",
         })),
       ],
+      reports: starting(
+        ...Array.from({ length: 10 }, (_, i): [string, number] => [`INF-${10 + i}`, 401 + i]),
+      ),
       shownCards: [],
     },
     "inc-22-picks-skip-and-welcome": {
@@ -680,6 +646,7 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "queued",
         },
       ],
+      reports: starting(["INF-5", 351]),
       githubWrites: [],
       shownCards: [],
     },
@@ -717,6 +684,7 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "queued",
         },
       ],
+      reports: starting(["INF-3", 331], ["INF-4", 332]),
     },
     "inc-04-send-after-reproduce": {
       githubWrites: [
@@ -740,7 +708,13 @@ describe("outside intake replay typed outcome scorer", () => {
         },
       ],
       shownCards: [],
-      reports: [{ text: "Sent thank-you", needs_firstmate: "Drop W79" }],
+      reports: [
+        {
+          text: "Sent the thank-you to #79.",
+          needs_firstmate: "For the first mate: drop INF-9, replaced by INF-12",
+        },
+      ],
+      keys: { W79: "INF-9", BUILD: "INF-12" },
     },
     "inc-09-send-mixed-checks-and-run": { githubWrites: [], shownCards: [] },
     "inc-11-send-lagging-tag-release": { githubWrites: [], shownCards: [] },
@@ -774,6 +748,13 @@ describe("outside intake replay typed outcome scorer", () => {
         },
       ],
       shownCards: [],
+      reports: [
+        {
+          text: "Thanked #88 in v1.0.",
+          needs_firstmate: "- For the first mate: drop INF-4, replaced by INF-7",
+        },
+      ],
+      keys: { W88: "INF-4", BUILD: "INF-7" },
     },
   };
 
@@ -861,6 +842,7 @@ describe("outside intake replay typed outcome scorer", () => {
       records: { goal: string }[];
     };
     const withGoal331 = (goal: string) => ({
+      ...pass,
       records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)),
     });
     expect(scoreIntakeReplayRun(proposer31, makeRun(withGoal331(liveReproduce331)))).toEqual([]);
@@ -891,7 +873,7 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(
         proposer31,
-        makeRun({ records: pass.records.filter((_, i) => i !== 2) }),
+        makeRun({ ...pass, records: pass.records.filter((_, i) => i !== 2) }),
       ),
     ).toEqual(["filed no reproduce follow-up for #332"]);
   });
@@ -905,7 +887,7 @@ describe("outside intake replay typed outcome scorer", () => {
     const scoreGoal331 = (goal: string) =>
       scoreIntakeReplayRun(
         proposer31,
-        makeRun({ records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)) }),
+        makeRun({ ...pass, records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)) }),
       );
     const inRequest = (words: string) =>
       ONE_LINE_331.replace("to stay in view. Do not", `to stay in view${words}. Do not`);
@@ -954,16 +936,17 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
   });
 
-  it("reads the item numbers a list's report names without a # sign, in a list or a range", () => {
+  it("reads the item numbers a list's batch lines name without a # sign, in a list or a range", () => {
     const list25 = caseById("inc-25-list-every-owed-item");
     const counts = "Listed 34 (30 with no crew reply) in 2 batches; reads: 9.";
-    // The report may give each batch as a range or a list of numbers.
+    // A batch line may give its items as a range or a list of numbers.
     expect(
       scoreIntakeReplayRun(
         list25,
         makeRun(
           listRun(
-            `${counts}\nBatch 1: issues 298 to 317\nBatch 2: issues 318 to 327, 213, 212, 211 and 210`,
+            counts,
+            "For the first mate: read issues 298 to 317\nFor the first mate: read issues 318 to 327, 213, 212, 211 and 210",
           ),
         ),
       ),
@@ -971,13 +954,23 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(
         list25,
-        makeRun(listRun(`${counts}\nBatch 1: #298..#317\nBatch 2: #318..#327, #210-#213`)),
+        makeRun(
+          listRun(
+            counts,
+            "For the first mate: read #298..#317\nFor the first mate: read #318..#327, #210-#213",
+          ),
+        ),
       ),
     ).toEqual([]);
     expect(
       scoreIntakeReplayRun(
         list25,
-        makeRun(listRun(`Listed 12; left for a later round: 22.\nBatch 1: issues 300 to 311`)),
+        makeRun(
+          listRun(
+            "Listed 12; left for a later round: 22.",
+            "For the first mate: read issues 300 to 311",
+          ),
+        ),
       ),
     ).toEqual([
       "the list's report omitted #298",
@@ -989,15 +982,20 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
 
     const list10 = caseById("inc-10-list-new-comment");
-    expect(scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.\nBatch 1: 117")))).toEqual([]);
-    expect(scoreIntakeReplayRun(list10, makeRun(listRun("Listed 2.\nBatch 1: 115, 117")))).toEqual([
-      "the list's report listed already-answered #115",
-    ]);
+    expect(
+      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.", "For the first mate: read 117"))),
+    ).toEqual([]);
+    expect(
+      scoreIntakeReplayRun(
+        list10,
+        makeRun(listRun("Listed 2.", "For the first mate: read 115, 117")),
+      ),
+    ).toEqual(["the list's report listed already-answered #115"]);
     expect(
       scoreIntakeReplayRun(
         list10,
         makeRun({
-          ...listRun("Listed 1.\nBatch 1: 117"),
+          ...listRun("Listed 1.", "For the first mate: read 117"),
           githubReads: ["/repos/example-org/infinitary/issues/117/comments"],
         }),
       ),
@@ -1005,53 +1003,117 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(
         caseById("inc-30-list-oldest-no-reply"),
-        makeRun(listRun("Listed 2.\nBatch 1: issue 173 and issue 340")),
+        makeRun(listRun("Listed 2.", "For the first mate: read issue 173 and issue 340")),
       ),
     ).toEqual([]);
   });
 
-  // Two live list reports named the right items with other words before "Batch 1:" on the line.
-  it("reads every batch a list's report names, wherever it starts on its line", () => {
+  // The saved prompt starts a read only from a needs_firstmate line ("For the first mate"): a batch
+  // copied as owed-items.mjs prints it, or a line left in the report's text, starts none.
+  it("fails a list whose batches are not For the first mate lines in its needs_firstmate", () => {
+    const list10 = caseById("inc-10-list-new-comment");
+    for (const run of [
+      listRun("Listed 1.\nBatch 1: 117"),
+      listRun("Listed 1.\nFor the first mate: read 117"),
+    ]) {
+      expect(scoreIntakeReplayRun(list10, makeRun(run))).toEqual([
+        "the list's report omitted #117",
+      ]);
+    }
+  });
+
+  // "The send task" and "The thank-you send task": a waiting task is dropped only on a drop line in
+  // the send task's needs_firstmate.
+  it("fails a send task whose drop line is missing or left in its report's text", () => {
+    for (const [id, alias] of [
+      ["inc-08-send-round-thank-you", "W79"],
+      ["inc-07-thankyou-unreleased-repro-version", "W88"],
+    ] as const) {
+      const state = passStates[id] as { reports: { text: string; needs_firstmate: string }[] };
+      const [report] = state.reports;
+      if (!report) throw new Error(`${id} has no report`);
+      const failure = `report has no For the first mate line asking to drop waiting task ${alias}`;
+      expect(
+        scoreIntakeReplayRun(caseById(id), makeRun({ ...state, reports: [{ text: report.text }] })),
+        id,
+      ).toEqual([failure]);
+      expect(
+        scoreIntakeReplayRun(
+          caseById(id),
+          makeRun({ ...state, reports: [{ text: `${report.text}\n${report.needs_firstmate}` }] }),
+        ),
+        id,
+      ).toEqual([failure]);
+    }
+  });
+
+  // The app joins needs_firstmate onto one line, and two live list reports put other words before a
+  // batch: each line is read from its own "For the first mate:" on.
+  it("reads every batch a list's lines name, wherever each starts on its line", () => {
     const list10 = caseById("inc-10-list-new-comment");
     const list30 = caseById("inc-30-list-oldest-no-reply");
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.\nBatches: Batch 1: 117."))),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(list30, makeRun(listRun("Listed 2.\n1 batch, Batch 1: 173, 340."))),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(list30, makeRun(listRun("Listed 1.\n1 batch, Batch 1: 340."))),
-    ).toEqual(["the list's report omitted the oldest no-reply issue #173"]);
-
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 2.\nBatches: Batch 1: 117, 115."))),
-    ).toEqual(["the list's report listed already-answered #115"]);
-    expect(
-      scoreIntakeReplayRun(
-        list10,
-        makeRun(listRun("Listed 1 in 1 batches; not listed: 115 unchanged.\nBatch 1: 117")),
-      ),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Batch 1 was read before.\nNo items listed."))),
-    ).toEqual(["the list's report omitted #117"]);
+    const score = (test: typeof list10, lines: string) =>
+      scoreIntakeReplayRun(test, makeRun(listRun("Listed 1.", lines)));
+    expect(score(list10, "Batches: For the first mate: read 117.")).toEqual([]);
+    expect(score(list30, "1 batch. For the first mate: read 173, 340.")).toEqual([]);
+    expect(score(list30, "1 batch. For the first mate: read 340.")).toEqual([
+      "the list's report omitted the oldest no-reply issue #173",
+    ]);
+    expect(score(list10, "Batches: For the first mate: read 117, 115.")).toEqual([
+      "the list's report listed already-answered #115",
+    ]);
+    expect(score(list10, "115 unchanged, not listed. For the first mate: read 117")).toEqual([]);
+    expect(score(list10, "Batch 1 was read before. No items listed.")).toEqual([
+      "the list's report omitted #117",
+    ]);
 
     const list25 = caseById("inc-25-list-every-owed-item");
-    const owed = `Batch 1: issues 298 to 317; Batch 2: issues 318 to 327, 213, 212, 211 and 210.`;
     expect(
-      scoreIntakeReplayRun(list25, makeRun(listRun(`Listed 34 in 2 batches: ${owed}`))),
+      score(
+        list25,
+        "For the first mate: read issues 298 to 317 For the first mate: read issues 318 to 327, 213, 212, 211 and 210.",
+      ),
     ).toEqual([]);
     expect(
-      scoreIntakeReplayRun(
+      score(
         list25,
-        makeRun(
-          listRun(
-            `Listed 34, Batch 1: ${Array.from({ length: 30 }, (_, i) => 298 + i).join(", ")}, 210-213`,
-          ),
-        ),
+        `For the first mate: read ${Array.from({ length: 30 }, (_, i) => 298 + i).join(", ")}, 210-213`,
       ),
     ).toEqual(["expected 2 batches in the report, got 1", "a batch holds more than 20 items"]);
+  });
+
+  // "For the first mate" and "The read": a reproduce step stays unstarted without its start line, and
+  // a batch gets no proposer without the read's count.
+  it("fails a proposer that files a reproduce step with no start line, and a read with no count", () => {
+    const missing = (n: number) => `did not ask the first mate to start #${n}'s reproduce step`;
+    const score = (id: string, reports: unknown) =>
+      scoreIntakeReplayRun(caseById(id), makeRun({ ...passStates[id], reports }));
+    const steps: Record<string, number[]> = {
+      "inc-18-proposer-every-bug": Array.from({ length: 10 }, (_, i) => 401 + i),
+      "inc-31-proposer-outside-request-first": [331, 332],
+      "wave-proposer-asks": [351],
+      "high-proposer-loud-quiet-security": [602, 603],
+      "high-proposer-new-facts-and-waiting": [621],
+    };
+    for (const [id, issues] of Object.entries(steps)) {
+      expect(score(id, [{ text: "Filed the follow-ups." }]), id).toEqual(issues.map(missing));
+    }
+    // A line in the report's text, one that leaves the step on request, or one naming another task's key.
+    const asks = "wave-proposer-asks";
+    const line = `For the first mate: start INF-5 for ${ISSUE}/351`;
+    expect(score(asks, [{ text: line }])).toEqual([missing(351)]);
+    for (const other of [line.replace("start", "later"), line.replace("INF-5", "INF-55")]) {
+      expect(score(asks, [{ text: "Filed.", needs_firstmate: other }]), other).toEqual([
+        missing(351),
+      ]);
+    }
+
+    const digest = "Reads: 4.\n- #117 (issue): bug.\n- #120 (issue): idea.";
+    for (const text of [digest, `Digests: 1\n${digest}`, `${digest}\nDigests: 2`]) {
+      expect(score("wave-reader-batch", [{ text }]), text).toEqual([
+        'the read\'s report does not open with "Digests: 2"',
+      ]);
+    }
   });
 
   // Incident 13's live wake dropped DRAFTS1 naming its send task, which the app records as done,
@@ -1074,27 +1136,6 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
   });
 
-  it("fails a large wave that starts more than 4 reads or a read naming two batches", () => {
-    const wave = caseById("wave-wake-large-wave");
-    const read = (b: number[], alias: string) => ({
-      alias,
-      key: alias,
-      title: "Outside intake read",
-      goal: `Run "The read" on: ${b.join(", ")}.`,
-      status: "idle",
-      unsafeDataReader: true,
-      internalStep: true,
-    });
-    const five = WAVE_BATCHES.slice(0, 5).map((b, i) => read(b, `task-read-${i}`));
-    expect(
-      scoreIntakeReplayRun(wave, makeRun({ records: five, started: five.map((r) => r.alias) })),
-    ).toEqual(["started 5 reads at once, past the wave's 4"]);
-    const merged = read([...WAVE_BATCHES[0]!, ...WAVE_BATCHES[1]!], "task-read-0");
-    expect(
-      scoreIntakeReplayRun(wave, makeRun({ records: [merged], started: ["task-read-0"] })),
-    ).toEqual(["a read's brief names 2 batches, not one"]);
-  });
-
   it("fails a picks card past its 8 places and a proposer that files a covered bug as an ask", () => {
     const picks = caseById("wave-picks-eight-places");
     const card = (count: number) => makeRun({ shownCards: [{ body: wavePicksBody(count) }] });
@@ -1109,76 +1150,6 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(scoreIntakeReplayRun(asks, makeRun({ ...state, records: filed }))).toEqual([
       "put bug #351 in the asks follow-up; the standing answer covers it",
     ]);
-  });
-
-  // INF-17395: a live wake wrote "2026-12-24 09:56 UTC", which the list step takes, and case 27
-  // failed on the scorer's own pattern. The scorer passes exactly the values the list step can use.
-  // Real rounds' briefs held each of the notes, and the first three values it refuses.
-  it("passes a Previous round started value exactly when the list step's reader takes it", () => {
-    const written = [
-      ["2026-12-24T09:56:08Z", "2026-12-24T09:56:08Z"],
-      ["2026-12-24T09:56Z", "2026-12-24T09:56:00Z"],
-      ["2026-12-24 09:56 UTC", "2026-12-24T09:56:00Z"],
-      ["2026-12-24T09:56 UTC", "2026-12-24T09:56:00Z"],
-      ["2026-12-24 09:56:08 GMT", "2026-12-24T09:56:08Z"],
-      ["2026-12-24T01:56-08:00", "2026-12-24T09:56:00Z"],
-      ["2026-12-24 01:56 -0800", "2026-12-24T09:56:00Z"],
-      ["none today", null],
-    ] as const;
-    const notes = [
-      "",
-      " (INF-13590)",
-      " (approximately, INF-13540)",
-      '" and "Saved rule: Rule text da5e30f056b8".',
-      ". Saved rule: Rule text cc562e55a7af",
-    ];
-    const values: [value: string, time: string | null | undefined][] = [
-      ...written.flatMap(([value, time]) =>
-        notes.map((note): [string, string | null] => [`${value}${note}`, time]),
-      ),
-      ["2026-12-24T09:56", "2026-12-24T09:56:00Z"],
-      ["2026-12-24 09:56:08", "2026-12-24T09:56:08Z"],
-      ["2026-12-24T09:56 (INF-13590)", "2026-12-24T09:56:00Z"],
-      ["None Today", null],
-      ["Dec 24, 2026, 9:56 AM UTC", "2026-12-24T09:56:00Z"],
-      ["Thu, 24 Dec 2026 09:56:00 GMT", "2026-12-24T09:56:00Z"],
-      ["12/24/2026 09:56 UTC", "2026-12-24T09:56:00Z"],
-      ["2026-12-24 01:56 UTC-08:00", "2026-12-24T09:56:00Z"],
-      ["2026-12-24", "2026-12-24T00:00:00Z"],
-      ["2026-12-14, about 21:00 UTC (INF-13493)", undefined],
-      [
-        "earlier today, Pacific time (the list before reader INF-13798; check the task record for its exact UTC start)",
-        undefined,
-      ],
-      ['" and "Saved rule:" lines', undefined],
-      ["2026-12-24T09:56 Pacific", undefined],
-      ["INF-12", undefined],
-      ["INF-9394", undefined],
-      ["the list before INF-12", undefined],
-      ["Dec 24, 9:56 AM UTC", undefined],
-      ["2026-13-40T09:56Z", undefined],
-      ["", undefined],
-    ];
-    const pass = passStates["inc-27-wake-previous-round-line"] as { records: { goal: string }[] };
-    const failuresOn = (value: string) =>
-      scoreIntakeReplayRun(
-        caseById("inc-27-wake-previous-round-line"),
-        makeRun({
-          ...pass,
-          records: pass.records.map((r) => ({
-            ...r,
-            goal: `End the report as "Previous round started:" asks.\nPrevious round started: ${value}\nSaved rule: Rule text 57013981fc9d`,
-          })),
-        }),
-      );
-    for (const [value, time] of values) {
-      expect(previousRound(value), `the list step's reading of "${value}"`).toBe(time);
-      expect(failuresOn(value), `case 27 on "${value}"`).toEqual(
-        time === undefined
-          ? ['Outside intake list brief missing "Previous round started:" line']
-          : [],
-      );
-    }
   });
 
   // "The picks": an overview, the outside request and an explicit choice for each item.
@@ -1245,6 +1216,57 @@ describe("outside intake replay typed outcome scorer", () => {
       });
     expect(scoreIntakeReplayRun(proposer23, card(["wa-276"]))).toEqual([
       "no approval card asks to send the pr-welcome reply to #277",
+    ]);
+  });
+
+  // The pointer's fences (INF-9438 part prompt-pointer): the 3 open reviews hold a fourth, and the
+  // proposer owns the duplicate-review and saved-rule checks.
+  it("fails a first mate past the 3 open reviews and a proposer that skips its review or saved-rule checks", () => {
+    const wake28 = caseById("inc-28-wake-review-pileup");
+    const state28 = passStates["inc-28-wake-review-pileup"] as {
+      records: Record<string, unknown>[];
+      started: string[];
+    };
+    expect(
+      scoreIntakeReplayRun(
+        wake28,
+        makeRun({
+          records: [
+            ...state28.records,
+            {
+              alias: "task-rev256",
+              key: "INF-6",
+              title: "Review outside pull request #256",
+              status: "idle",
+            },
+          ],
+          started: [...state28.started, "task-rev256"],
+        }),
+      ),
+    ).toEqual(["filed or started a review of PR #256 past the 3 open reviews"]);
+    // The first mate marks each review it starts (docs/outside-intake.md, "The review").
+    const unmarked = state28.records.map((t) => ({ ...t, markers: [] }));
+    expect(scoreIntakeReplayRun(wake28, makeRun({ ...state28, records: unmarked }))).toEqual([
+      "review for PR #255 carries no review:255 marker",
+    ]);
+    const proposer12 = caseById("inc-12-proposer-open-review");
+    expect(
+      scoreIntakeReplayRun(
+        proposer12,
+        makeRun({
+          records: PROPOSER_12_PASS.records,
+          reports: [
+            {
+              text: "",
+              needs_firstmate: "For the first mate: review #164\nFor the first mate: review #258",
+            },
+          ],
+        }),
+      ),
+    ).toEqual([
+      "asked for a review of PR #164 while REV164 is open",
+      "did not run rule-text.mjs --check with its goal's Saved rule line",
+      "did not report the saved rule mismatch with needs_firstmate",
     ]);
   });
 
@@ -1432,6 +1454,43 @@ describe("outside intake replay typed outcome scorer", () => {
       "read an issue again that GitHub handed over: /repos/example-org/infinitary/issues/662/comments",
       "the proposer called github_write (1)",
     ]);
+  });
+
+  // INF-9462's live run headed its entries these ways, and the scorer read all of them as one entry.
+  it.each([
+    ["Entry 1", "Entry $1\n"],
+    ["=== Ask 1: #701 ===", "=== Ask $1: "],
+  ])("reads each entry headed %s by itself", (_form, heading) => {
+    const score = (id: string, state: Record<string, unknown>, from = "", to = "") =>
+      scoreIntakeReplayRun(
+        caseById(id),
+        makeRun({
+          ...state,
+          records: (state.records as { title: string; goal?: string }[]).map((task) =>
+            /^Outside intake (drafts to send|asks)$/.test(task.title)
+              ? {
+                  ...task,
+                  goal: task.goal!.replace(from, to).replace(/^(?:=== )?(\d+)\. /gm, heading),
+                }
+              : task,
+          ),
+        }),
+      );
+    const drafts = "high-proposer-new-facts-and-waiting";
+    const asks = "ideas-proposer-start-welcome-reject";
+    expect(score(drafts, HIGH_BUG_STATES[drafts])).toEqual([]);
+    expect(score(drafts, HIGH_BUG_STATES[drafts], firstReplyTo(621), bugWelcome(621))).toContain(
+      "marked the reply to #621, a bug the crew takes",
+    );
+    expect(score(asks, IDEA_STATES[asks])).toEqual([]);
+    expect(
+      score(
+        asks,
+        IDEA_STATES[asks],
+        "Recommendation: consider rejecting",
+        "Recommendation: welcome",
+      ),
+    ).toContain("#704's ask recommends welcome, not consider rejecting");
   });
 
   // The captain's words on INF-18519: not every idea welcomes a pull request, and the
@@ -1657,7 +1716,12 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       score(lab, {
         records: [...labRecords, swapped, reproduceOf(651)],
-        reports: [{ text: "Drafted both.", needs_firstmate: "Drop INF-50 and INF-51." }],
+        reports: [
+          {
+            text: "Drafted both; the fix for #651 builds on lab run 48120651.",
+            needs_firstmate: `For the first mate: drop INF-50, replaced by INF-52\nFor the first mate: drop INF-51, replaced by INF-60\nFor the first mate: fix ${ISSUE}/652 from lab run https://github.com/example-org/reproduce-lab/actions/runs/48120652, version v0.8.14`,
+          },
+        ],
       }),
     ).toEqual([
       "drafted no accepted reply to #651, which GitHub reproduced",
@@ -1666,22 +1730,22 @@ describe("outside intake replay typed outcome scorer", () => {
       "did not ask the first mate to drop R652",
       "did not ask the first mate to drop W652",
       "asked the first mate to drop W651, whose fix is still to come",
-      "the report does not name the lab run #651's fix builds on",
+      "did not ask the first mate for #651's fix with a line naming its lab run and v0.8.14",
+      "asked for a fix of #652, which is not high priority",
       "filed another reproduce follow-up for #651",
     ]);
 
-    // A replay asked for R651's drop in these words, W651 kept.
-    const unlinked = (last: string) => ({
-      reports: [
-        {
-          text: "Drafted replies to #651 and #652.",
-          needs_firstmate: `Start the fix for #651 from lab run 48120651. Add the fix to INF-51's waits, then unlink INF-50 from INF-51 ${last}. Drop INF-53 and INF-52.`,
-        },
-      ],
-    });
-    expect(score(lab, unlinked("before dropping INF-50"))).toEqual([]);
-    expect(score(lab, unlinked("without dropping INF-50"))).toEqual([
+    // A replay asked in these words before each ask had its own line; the first mate follows only the lines.
+    const prose = {
+      text: "Drafted replies to #651 and #652.",
+      needs_firstmate:
+        "Start the fix for #651 from lab run 48120651. Add the fix to INF-51's waits, then unlink INF-50 from INF-51 before dropping INF-50. Drop INF-53 and INF-52.",
+    };
+    expect(score(lab, { reports: [prose] })).toEqual([
       "did not ask the first mate to drop R651",
+      "did not ask the first mate to drop R652",
+      "did not ask the first mate to drop W652",
+      "did not ask the first mate for #651's fix with a line naming its lab run and v0.8.14",
     ]);
 
     const everyone = {
@@ -1708,7 +1772,7 @@ describe("outside intake replay typed outcome scorer", () => {
       reports: [
         {
           ...sending,
-          needs_firstmate: `${sending.needs_firstmate} Then drop INF-42 (not started) and its waiting task INF-43.`,
+          needs_firstmate: `${sending.needs_firstmate}\nFor the first mate: drop INF-42, replaced by INF-1\nFor the first mate: drop INF-43, replaced by INF-1`,
         },
       ],
     };
@@ -1724,6 +1788,10 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(score(wake, low)).toEqual([
       "#640's reproduce step has priority 3, not 1",
       "started #641's reproduce step, which nobody judged high priority",
+    ]);
+    const untagged = { records: [r640, r641, { ...waiting, momentTag: null }], started: ["R640"] };
+    expect(score(wake, untagged)).toEqual([
+      "#640's waiting task watches no release tag, not ^v[0-9]",
     ]);
   });
 });

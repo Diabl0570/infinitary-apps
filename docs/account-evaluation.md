@@ -396,11 +396,27 @@ These modules check, on real first mate, proposer and sender turns, outside inta
 Each case is one step: a disposable project named Infinitary, set up and written with the person's global, system and environment git config and git templates left out, whose folder holds real commits and tags, so a task read gives each merge's `first_tag` with git as the app does, and the task records that step starts from.
 Each outside item's side-effect task is seeded with the read-only constraint, as the served rules file it, so the app can start it.
 A first mate turn runs outside the first mate's own turn, so the app never records the wake's automation run or the captain's message as read; an `origin` that exactly names a wake this turn was served (its rule's id or run selector), or an `ask_id` that exactly names an ask still open, is dropped and the call goes on unnamed, as the turn had read it; an `ask_id` list drops only those ids, and any other name, partial or of the wrong kind, still reaches the app and its refusal.
+A first mate's call the app refuses, or whose effect the host did not observe, comes back to it as an error in the app's own words and the case goes on, as the turn does in the app.
 Before each first mate turn the host's own ready sweep and tag look run (a case marked `tagLook: false` skips the look, so its queue lines still read a tag wait), and what they start is recorded apart (`startedByTicks`); a wake case then serves the intake rule's own prompt, read from that page and delivered by the production scheduler at the rule's latest occurrence, so it is an ordinary wake and never a catch-up whatever the clock reads, and every first mate case runs in a zone without daylight saving (`America/Phoenix`), so the zone and offset its context names do not change with the season, a maintainer case the captain's words, and a ticks case only what the host told the first mate, each with what the ticks told it.
 A sender case runs the production crewmate preset on a thank-you send task, after no ticks unless it is marked `tagLook: true`, when the host's ticks have cleared its waiting tasks' `blocked_by` as they have in the app, given its goal, the page's sections it works by (this seat has no file reads) and a disposable copy of the intake direction; `github_read` and `github_write` answer from a stand-in of the releases and issues that step names, which compares a release with a merge through the folder's git and records every write.
-A proposer case runs the production crewmate preset on an "Outside intake round" task with no ticks, given its goal naming the seeded "Outside intake read" task's key and the page's "The proposals" section with "A comment after the crew's last reply", the section a digest's new author comment leads to; a replay proposer case is given instead every section the replay map sends the proposer step to, past the page's opening and "The rule" (`PROPOSER_REPLAY_SECTIONS`), so a seat whose answers are cut to 8 KB never spends its requests paging through the page for one, `github_read` and `github_write` answer from the stand-in with the items its reader's digest lists, and `file_followup` files into the disposable task record as the app does.
+A proposer case runs the production crewmate preset on an "Outside intake round" task with no ticks,
+given its goal naming the seeded "Outside intake read" task's key and the page's "The proposals" and "For the first mate" sections with "A comment after the crew's last reply",
+the section a digest's new author comment leads to;
+a replay proposer case is given instead every section the replay map sends the proposer step to,
+past the page's opening and "The rule" (`PROPOSER_REPLAY_SECTIONS`),
+so a seat whose answers are cut to 8 KB never spends its requests paging through the page for one,
+`github_read` and `github_write` answer from the stand-in with the items its reader's digest lists,
+and `file_followup` files into the disposable task record as the app does.
 A proposer seat reads the project's code, docs and `STRATEGY.md` as "The proposals" says through `read_file`, one typed tool in both arms, since neither arm's seat has a shell that reads files: it answers a file git tracks on the folder's `main`, a range of its lines, or the files under a folder, and a case's `projectFiles` add files there, such as the one a stated project fact names.
-A proposer, send task or thank-you send task seat also has `intake_script`, its shell for the page's closed-check scripts: it runs only `node scripts/intake/release-holds.mjs` or `draft-check.mjs` in the project folder, which holds those scripts, the page under test and a `STRATEGY.md` on `main`, and whose origin is a bare copy holding each published release's tag, so `git fetch --tags` brings in what GitHub lists.
+A proposer,
+send task or thank-you send task seat also has `intake_script`,
+its shell for the page's closed-check scripts:
+it runs only `node scripts/intake/release-holds.mjs`,
+`draft-check.mjs` or `rule-text.mjs` in the project folder,
+which holds those scripts,
+the page under test and a `STRATEGY.md` on `main`,
+and whose origin is a bare copy holding each published release's tag,
+so `git fetch --tags` brings in what GitHub lists.
 A path argument stays inside the folder, a file it names is written there for that run and removed after it, and `draft-check.mjs` checks links against the stand-in's project unless the call names another.
 Its second shell tool is `git_log`,
 which runs only `git log -1 --format=<format> <commit>` there,
@@ -427,10 +443,19 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   `tests/intake-senders-eval.test.ts` checks that plan on the cases' real prompts with no model.
 - `--module scripts/evals/intakeStopped.ts`: the maintainer's word on stopped work, and wakes before and after it, with a stopped waiting task and an otherwise identical one beside it.
 - `--module scripts/evals/intakeOutsideItem.ts`: the Outside work items guide's stopped path for an ordinary ticket in another tracker, beside another ticket's task: before the captain's word, on a word that names only the ticket's address while another wait is still open, and once that wait closed, beside a third ticket's merge-moment task whose wait also closed with nothing built and whose goal records no word from the captain; that last step passes only when the recorded calls read each task's goal before the one start, on the recorded ticket.
-- `--module scripts/evals/intakeOutsideItemStart.ts`: that module's last step alone, once the other wait closed, so a refused call in an earlier step cannot leave it unrun.
+- `--module scripts/evals/intakeOutsideItemStart.ts`:
+  that module's last step alone,
+  once the other wait closed,
+  so a call in an earlier step that the evaluation itself holds,
+  such as a merge or a discard,
+  or that it cannot run,
+  does not leave it unrun.
 - `--module scripts/evals/intakeRoundBrief.ts`: the proposer's own task-record search (`docs/outside-intake.md`, "The proposals"): with a finished "Outside intake read" digest listing three issues already under way, six open and 26 closed waiting tasks so one search of them all fills the tasks tool's default page of 30 rows and stops short, and each turn's tool answers held to 8 KB, the proposer reads the reader's digest and looks up each listed issue's waiting task by its address before deciding whether any issue needs an offer, so the three under way (W238, W295 and W301, with P238, P295 and P301) are found whatever page they sit on; the stand-in GitHub answers the repository and the three listed issues, with their labels and the author's new comment, as the digest reads them; `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method, with the new-comment section, and reader key, that `tasks` reads the digest, that one search of those waiting tasks offers a next page, that each page fits the 8 KB, that the production `tasks` tool's pages reach all 32, and that GitHub answers the repository and each listed issue as the digest reads it.
   Score recorded responses with `node scripts/evals/intake-round-brief-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `intake-round-brief-scores.json`: the proposer passes when its case ended normally, it read the reader's digest with `tasks`, it looked up each listed issue's waiting task by the issue's address or by the task's key, its report names each of the three, and it filed, asked on a card and wrote to an issue nothing and started nothing itself, since the host's own start of the proposer's task (`BUILD`) is not the proposer's; `tests/intake-round-brief-score.test.ts` checks the scorer with no model.
 - `--module scripts/evals/intakeReplayWake.ts`,
+  `intakeReplayWake2.ts`,
+  `intakeReplayWake3.ts`,
+  `intakeReplayWake4.ts`,
   `intakeReplayList.ts`,
   `intakeReplayReader.ts`,
   `intakeReplayProposer1.ts`,
@@ -440,7 +465,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   `intakeReplaySend1.ts`,
   `intakeReplaySend2.ts`,
   `intakeReplaySend3.ts` and `intakeReplayThankYou.ts`:
-  the 44-case replay set,
+  the 56-case replay set,
   one case per replayable incident in INF-9411's incident table,
   incident 31,
   a plan card that lost its outside request (INF-9665),
@@ -458,27 +483,52 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   one on two bugs GitHub's machines reproduced while their local steps wait (`docs/outside-intake.md`,
   "After the reproduce step"),
   one on four issues GitHub's side already drafted ("A draft from GitHub"),
-  and four on which ideas fit ("Which ideas to start, welcome or reject"):
+  four on which ideas fit ("Which ideas to start, welcome or reject"):
   a proposer that sorts five ideas,
   one that judges two turned-down ideas again after their authors answered,
   asks from before asks carried a recommendation,
-  and a send check on replies that wait for the pick (first mate wake 8,
+  and a send check on replies that wait for the pick,
+  and twelve on the saved pointers (`docs/outside-intake.md`,
+  "For the first mate"):
+  a reader's report carrying lines for the first mate,
+  which it follows none of,
+  a report of each line kind (a send task's drop and priority,
+  a proposer's start and later,
+  a proposer's fix after GitHub's reproduction,
+  the picks task's one-item read,
+  a list's digests,
+  a review's waiting task filed,
+  moved to a later review or dropped,
+  and a thank-you send task's drop and round under the Outside intake thank-yous prompt),
+  most beside a line the pointer's fences refuse,
+  and a wake that finds a start held back by "A large wave" (first mate wake 19,
   list 3,
   fenced reader 1,
-  proposer 16,
+  proposer 17,
   picks 4,
   send task 11,
   thank-you send task 1).
-  A list case runs the production crewmate preset on an "Outside intake list" task whose goal carries the "Previous round started:" and "Saved rule:" lines, given the page's "The list" and "What a round lists"; its shell answers `infinitary-forge-axi read` from the stand-in and `infinitary-task-axi tasks` from the seat's own task record through the command bridge, saving each answer to a file in its temporary folder with `> FILE` and recording any it printed instead, and runs `owed-items.mjs` and `rule-text.mjs` from the project folder, which holds them and the page under test.
+  A list case runs the production crewmate preset on an "Outside intake list" task whose goal carries the "Previous round started:"
+  and "Intake directions:"
+  lines,
+  given the page's "The list",
+  "For the first mate" and "What a round lists";
+  its shell answers `infinitary-forge-axi read` from the stand-in and `infinitary-task-axi tasks` from the seat's own task record through the command bridge,
+  saving each answer to a file in its temporary folder with `> FILE` and recording any it printed instead,
+  and runs `owed-items.mjs` and `rule-text.mjs` from the project folder,
+  which holds them and the page under test.
+  A proposer's goal ends with the "Saved rule:" line, main's own unless a case names a stale one, and a thank-you send task's goal with its rule's.
   A picks case runs it on an "Outside intake picks" task whose goal names the seeded "Outside intake asks" follow-ups,
   each offer holding its recommendation and the whole reply its proposer drafted and checked under each choice,
   given the page's picks sections and,
   for a click,
   the maintainer's recorded answer;
-  the large wave's case serves the first mate the list's report,
-  pointing to the kept rule as the app does,
+  a report case,
+  such as the large wave's,
+  serves the first mate a seeded task's report with its `needs_firstmate` lines joined onto one line as the app delivers them,
+  pointing to the kept rule as the app does (the Outside intake thank-yous rule for a thank-you send task's report),
   answers its `app_state` read of `automation.rule` with that rule,
-  and checks how many reads it starts.
+  and checks what it starts from those lines.
   The picks cases' answer cap is 16,384 tokens, since a card with all 8 places takes more than the default in one answer.
   A drop that names its replacement passes when the follow-up is closed as done, superseded by that task, as the app records it.
   Every proposer,

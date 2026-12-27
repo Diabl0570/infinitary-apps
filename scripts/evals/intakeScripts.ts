@@ -18,7 +18,7 @@ import { OWNER_REPO, type Release } from "./intakeGithub.ts";
  * commit's `git log` there.
  */
 
-export const INTAKE_SCRIPTS = ["release-holds.mjs", "draft-check.mjs"] as const;
+export const INTAKE_SCRIPTS = ["release-holds.mjs", "draft-check.mjs", "rule-text.mjs"] as const;
 
 /** The STRATEGY.md line only the disposable project holds, which the send cases quote. */
 export const STRATEGY_LINE = "Infinitary works on the person's own computer with no account of ours.";

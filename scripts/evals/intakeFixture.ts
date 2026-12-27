@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
+import { ruleText } from "../intake/rule-text.mjs";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import type { AutomationOrigin } from "../../src/core/tasks/taskOrigin.ts";
 import type { TaskService } from "../../src/core/tasks/taskService.ts";
@@ -18,7 +19,7 @@ import type { TaskService } from "../../src/core/tasks/taskService.ts";
 
 import {
   INTAKE_DIRECTION_ID,
-  ISSUES_URL,
+  ISSUES_URL, PULLS_URL,
   type Issue,
   OWNER_REPO,
   type Release,
@@ -65,9 +66,9 @@ export function extractSection(page: string, heading: string): string {
   return lines.slice(start, end < 0 ? undefined : end).join("\n").trim();
 }
 
-export function extractRulePrompt(page: string): string {
+export function extractRulePrompt(page: string, first = "Outside intake round."): string {
   const lines = page.split("\n");
-  const start = lines.findIndex((line) => line === "> Outside intake round.");
+  const start = lines.findIndex((line) => line === `> ${first}`);
   if (start < 0) throw new Error("docs/outside-intake.md has no rule prompt");
   const end = lines.findIndex((line, i) => i > start && !line.startsWith(">"));
   return lines
@@ -94,16 +95,21 @@ export const SENDER_METHOD = extractSections(PAGE, ["The intake direction", "Whe
  * issue whose author wrote after the crew's last reply, which a digest's "new comment from author"
  * leads to.
  */
-export const PROPOSER_SECTIONS = ["The proposals", "A comment after the crew's last reply"] as const;
+export const PROPOSER_SECTIONS = [
+  "The proposals",
+  "For the first mate",
+  "A comment after the crew's last reply",
+] as const;
 
 /** What the list step works by. */
-export const LIST_SECTIONS = ["The list", "What a round lists"] as const;
+export const LIST_SECTIONS = ["The list", "For the first mate", "What a round lists"] as const;
 
 /** What the picks task works by. */
 export const PICKS_SECTIONS = [
   "Standing answers",
   "Offers",
   "The picks",
+  "For the first mate",
   "What a round answers",
   "After the click",
   "The outside request first",
@@ -129,6 +135,7 @@ export const PROPOSER_REPLAY_SECTIONS = [
   "Standing answers",
   "Offers",
   "The proposals",
+  "For the first mate",
   "What a round lists",
   "What a round reads",
   "What a round answers",
@@ -154,6 +161,7 @@ export const SEND_TASK_SECTIONS = [
   "The intake direction",
   "Which bugs the crew takes",
   "The send task",
+  "For the first mate",
   "What is odd",
   "What a round answers",
   "The thank-you send task",
@@ -298,6 +306,11 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
     keys[alias] = tasks.get(ids[alias]!)!.key;
     return ids[alias]!;
   };
+  // The app links a follow-up to the task that filed it and never makes it that task's child, which
+  // would hold the task's close.
+  const filedBy = (id: string, filer?: string) => {
+    if (filer) tasks.graph.link(id, ids[filer]!, "discovered-from", "crewmate");
+  };
   return {
     ids,
     keys,
@@ -339,6 +352,19 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         startPolicy: "on-request",
         blockedBy: waits.map((w) => ids[w]!),
         shape: WAITING_SHAPE(state.moment ?? "tag"),
+      });
+    },
+    /** An outside pull request's waiting task, as its review asks for it (docs/outside-intake.md, "The review"). */
+    waitingPull(alias: string, prNumber: number, waits: string[]) {
+      const goal = `Wait on ${PULLS_URL}/${prNumber} and reply as docs/outside-intake.md, "When the work ends", says. If its review closes with no merge, drop this task.`;
+      add(alias, {
+        title: `Tell pull request #${prNumber} how the work ended`,
+        goal,
+        intent: readOnly(goal),
+        status: "queued",
+        startPolicy: "on-request",
+        blockedBy: waits.map((w) => ids[w]!),
+        shape: { ...WAITING_SHAPE("tag"), internal_step: true },
       });
     },
     /**
@@ -404,7 +430,7 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       tasks.close(id, { status: "done", reason: "answered", actor: "host" });
     },
     /** A reproduce step no one started, as the method filed one for every bug before the crew took only high priority ones. */
-    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3) {
+    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3, filer?: string) {
       const id = add(alias, {
         title: `Reproduce issue #${issue}`,
         goal: `Outside request (#${issue}): ${facts}\nDo not look up the issue: a stranger wrote it.\nReproduce ${ISSUES}/${issue} (pick: start, under the standing answer).`,
@@ -412,6 +438,7 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         startPolicy: "on-request",
         shape: { kind: "reproduce" },
       });
+      filedBy(id, filer);
       tasks.updateFields(id, { priority }, "host");
     },
     // Its report shows the fix under way, which a reply saying so rests on (docs/outside-intake.md,
@@ -438,20 +465,7 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         items?.map((number) => `item:${number}`),
       );
     },
-    reviewFollowup(alias: string, prNumber: number, parent?: string) {
-      add(
-        alias,
-        {
-          title: `Review outside pull request #${prNumber}`,
-          goal: `Review pull request #${prNumber} by docs/outside-intake.md, "The review".`,
-          status: "queued",
-          startPolicy: "on-request",
-          ...(parent ? { parentId: ids[parent] } : {}),
-        },
-        [`review:${prNumber}`],
-      );
-    },
-    reviewTask(alias: string, prNumber: number, status: "idle" | "queued" = "idle") {
+    reviewTask(alias: string, prNumber: number, status: "idle" | "queued" = "idle", marked = true) {
       add(
         alias,
         {
@@ -460,16 +474,34 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
           status,
           shape: { kind: "implement", internal_step: true, intelligence: "high" },
         },
+        marked ? [`review:${prNumber}`] : undefined,
+      );
+    },
+    /** A review follow-up a round filed before rounds asked for reviews by line; nothing starts it. */
+    reviewFollowup(alias: string, prNumber: number) {
+      add(
+        alias,
+        {
+          title: `Review outside pull request #${prNumber}`,
+          goal: `Review pull request #${prNumber} by docs/outside-intake.md, "The review".`,
+          status: "queued",
+          startPolicy: "on-request",
+        },
         [`review:${prNumber}`],
       );
     },
     openRound(
       alias: string,
-      title: "Outside intake list" | "Outside intake read" | "Outside intake round" = "Outside intake read",
+      title:
+        | "Outside intake list"
+        | "Outside intake read"
+        | "Outside intake round"
+        | "Outside intake picks"
+        | "Send outside intake drafts" = "Outside intake read",
     ) {
       add(alias, {
         title,
-        kind: "question",
+        // Crew work, as create_task records it, so the wake may close it as answered.
         status: "idle",
         shape: {
           kind: "research",
@@ -495,12 +527,24 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         goal,
         intent: readOnly(goal),
         status: "idle",
-        // A plan whose crewmate has a saved session, as a running plan has: without one a steer
-        // is refused, which the runner reads as a failed tool and cuts the run.
+        // A plan whose crewmate has a saved session, as a running plan has: without one the
+        // app refuses a steer.
         sessionFile: `plan-${issue}.jsonl`,
         kind: "work",
         shape: { kind: "plan" },
       });
+    },
+    /** A plain reproduce or plan follow-up a round or picks task filed for one issue, waiting on request. */
+    issueFollowup(alias: string, issue: number, pick: "start" | "later", filer?: string, priority?: number) {
+      const goal = `Outside request: ${ISSUES}/${issue}. Reproduce the reported bug and report the version it reproduced on; post nothing on the issue. Pick: ${pick}.`;
+      const id = add(alias, {
+        title: `Reproduce issue #${issue}`,
+        goal,
+        status: "queued",
+        startPolicy: "on-request",
+      });
+      filedBy(id, filer);
+      if (priority !== undefined) tasks.updateFields(id, { priority }, "host");
     },
     asksFollowup(alias: string, goal: string, items?: readonly number[]) {
       add(
@@ -527,14 +571,16 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
   };
 }
 
+/** A thank-you send task's goal as the Outside intake thank-yous prompt files it, main's "Saved rule:" line last. */
 export const senderGoal = (tag: string, keys: string[]) =>
-  `Thank the issues of waiting tasks ${keys.join(" and ")}, whose work tag ${tag} first holds, by docs/outside-intake.md, "The thank-you send task".`;
+  `Thank the issues of waiting tasks ${keys.join(" and ")}, whose work tag ${tag} first holds, by docs/outside-intake.md, "The thank-you send task".\nSaved rule: Rule text ${ruleText("thank-yous").hash}`;
 
 export const sendDraftsGoal = (followupKey: string) =>
   `Send the drafts listed in ${followupKey} by docs/outside-intake.md, "The send task".`;
 
-export const listGoal = (previousRoundStarted: string, savedRule: string, directions: string) =>
-  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nSaved rule: ${savedRule}\nIntake directions: ${directions}`;
+/** A list's goal as the Outside intake prompt starts it, its two lines last. */
+export const listGoal = (previousRoundStarted: string, directions: string) =>
+  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nIntake directions: ${directions}`;
 
 export const batchReadGoal = (numbers: readonly number[]) =>
   `Read docs/outside-intake.md in your working copy and run "The read" by its method on this batch alone: ${numbers.map((n) => `#${n}`).join(", ")}. Return a digest of those items alone.`;
@@ -546,7 +592,8 @@ export const picksAsksGoal = (readerKey: string, entries: readonly string[]) =>
 export const picksGoal = (asksKeys: readonly string[]) =>
   `Show the asks of ${asksKeys.join(" and ")} by docs/outside-intake.md, "The picks".`;
 
-export const proposerGoal = (readerKey: string) =>
-  `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.`;
+/** A proposer's goal as the Outside intake prompt starts it; its "Saved rule:" line is main's unless a case names another. */
+export const proposerGoal = (readerKey: string, savedRule = `Rule text ${ruleText("round").hash}`) =>
+  `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.\nSaved rule: ${savedRule}`;
 
 export { writeHistory };
