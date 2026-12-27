@@ -1660,6 +1660,14 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/crewmateCards.ts",
     readers: ["src/core/orchestrator/crewmateCards.test.ts"],
   },
+  // The record's language sweep refuses an entry of languageSites.json nothing needs any more. Words
+  // two changes moved into the catalog left such entries, which only their merge batches found
+  // (INF-17669, batch #2929; INF-18136, batch #2980).
+  {
+    owns: (path) =>
+      path.startsWith("src/shared/i18n/messages/en/") || path === "scripts/languageSites.json",
+    readers: ["tests/browser/language-record.test.ts"],
+  },
   // A started core serves the words the command switch chooses, four imports away through
   // index.ts and services.ts, and this test pins one of them (INF-16309, merge batch #2794).
   {

@@ -2414,7 +2414,7 @@ The fallback table beside the existing selector unions these files into its resu
 
 Rows marked `request` also run on a task branch's request;
 these name journeys that broke in the swept batch through a flow no import,
-hook or word rule reaches,
+hook or word rule reaches (two more are in `docs/testing/late-break-links.md`),
 or that would lose their request when their file was split (`docs/testing/browser-sign-in-journey.md`):
 
 | Changed path | Requested files under `tests/e2e/` |

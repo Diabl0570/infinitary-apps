@@ -1204,6 +1204,19 @@ describe("local direct unit reach", () => {
     ).toEqual([]);
   });
 
+  // INF-19647's review of one day's late faults, the captain's pick "Start now": INF-17669 and
+  // INF-18136 each moved English words into the catalog and left a stale language list entry.
+  it("selects the record's language sweep for a change to the English words or the language list", () => {
+    const sweep = ["tests/browser/language-record.test.ts"];
+    for (const file of [
+      "src/shared/i18n/messages/en/task.json",
+      "src/shared/i18n/messages/en/record.json",
+      "scripts/languageSites.json",
+    ])
+      expect(directUnitReach([file], sweep, root)).toEqual(sweep);
+    expect(directUnitReach(["src/shared/i18n/messages/de/task.json"], sweep, root)).toEqual([]);
+  });
+
   // INF-9787's replay: a Tailscale change's branch check failed these two tests, which it reached
   // only through capped two-hop reach (coreServices.ts through a middle module with 7 test
   // importers, dispatcher.ts through one with 1), so the tuned cap must keep them.

@@ -1425,6 +1425,20 @@ describe("complete journey selection", () => {
     );
   });
 
+  // INF-19647's review of one day's late faults, the captain's pick "Start now" for the links
+  // that choose the tests four changes broke.
+  it.each([
+    ["INF-17767", "src/renderer/src/app/FirstRunGate.tsx", "source-start.spec.ts"],
+    ["INF-17245", "src/core/connection/heldAnswers.ts", "crash-file.spec.ts"],
+  ])("requests the Dec 26 review's late journey for %s when %s changes", (_fault, file, spec) => {
+    const chosen = requested(
+      select({ changed: [file], sourceDiff: "", specs: actualSpecs, read: readRepository }),
+    );
+    expect(chosen.get(`tests/e2e/${spec}`)).toContain(
+      `targeted fallback a request runs for ${file}`,
+    );
+  });
+
   // The Batches panel's journeys were one file, which an edit to the batch record requested
   // whole; its split into three keeps every one of them requested.
   it("requests every Batches panel journey file when the batch record's shape changes", () => {
