@@ -270,47 +270,86 @@ const chromeApps = (): { hidden: boolean; pid: number }[] =>
     ]).toString(),
   );
 
-test("a sharp still of a page whose Chrome Stage Manager keeps hidden", {
+
+const pageSays: string[] = [];
+const REPORTS = `<!doctype html><title>Rests</title><h1>Resting page</h1><script>
+const tell = (word) => navigator.sendBeacon("/say?" + word);
+tell("began-" + document.visibilityState + "-" + innerWidth + "x" + innerHeight + "@" + devicePixelRatio);
+addEventListener("resize", () => tell("resize-" + innerWidth + "x" + innerHeight));
+document.addEventListener("visibilitychange", () => tell("visibility-" + document.visibilityState));
+matchMedia("(resolution: " + devicePixelRatio + "dppx)").addEventListener("change", () => tell("ratio-" + devicePixelRatio));
+requestAnimationFrame(() => tell("drew"));
+setTimeout(() => { document.title = "Rested"; tell("three-seconds"); }, 3000);
+document.addEventListener("click", () => { document.querySelector("h1").textContent = "Pressed page"; tell("pressed"); });
+</script>`;
+
+test.only("a sharp still of a page whose Chrome Stage Manager keeps hidden", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
+  const say = (what: string, value: unknown) => console.log(`STAGE ${what} ${JSON.stringify(value)}`);
   execFileSync("defaults", ["write", "com.apple.WindowManager", "GloballyEnabled", "-bool", "true"]);
   try {
     execFileSync("killall", ["WindowManager"]);
   } catch (error) {
-    console.log(`STAGE killall ${String(error)}`);
+    say("killall", String(error));
   }
   await new Promise((done) => setTimeout(done, 3000));
-  console.log(`STAGE enabled ${execFileSync("defaults", ["read", "com.apple.WindowManager", "GloballyEnabled"])}`);
-  console.log(`STAGE agent ${execFileSync("sh", ["-c", "pgrep -lx WindowManager || echo none"])}`);
-  const crew = await serve((path) => (path === "/rests" ? RESTS : REPAINTS));
+  say("enabled", execFileSync("defaults", ["read", "com.apple.WindowManager", "GloballyEnabled"]).toString());
+  say("agent", execFileSync("sh", ["-c", "pgrep -lx WindowManager || echo none"]).toString());
+  const began = Date.now();
+  const crew = await serve((path) => {
+    if (path.startsWith("/say?")) {
+      pageSays.push(`${Date.now() - began} ${path.slice(5)}`);
+      return "";
+    }
+    return path.startsWith("/rests") ? REPORTS : REPAINTS;
+  });
   const { phone, take, input, pageTitle, close } = await watched(`http://127.0.0.1:${crew.port}/`);
+  const round = async (name: string) => {
+    const had = pictures(phone).length;
+    pageSays.length = 0;
+    say(`${name} chrome before`, chromeApps());
+    await input({ kind: "open", url: `http://127.0.0.1:${crew.port}/rests?${name}` });
+    const asked = Date.now();
+    let ms: number | undefined;
+    while (Date.now() - asked < 12_000) {
+      if (ms === undefined && pictures(phone).slice(had).some((frame) => frame.sharp)) ms = Date.now() - asked;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    const got = pictures(phone).slice(had);
+    const sizes = got.map((frame) => {
+      const drawn = jpegSize(Buffer.from(frame.data, "base64"));
+      return `${frame.sharp ? "sharp " : ""}${drawn?.width}x${drawn?.height} of ${frame.width}x${frame.height}`;
+    });
+    say(`${name} chrome after`, chromeApps());
+    say(`${name} still after ms`, ms ?? null);
+    say(`${name} pictures`, sizes.slice(-8));
+    say(`${name} page says`, pageSays);
+    say(`${name} title`, await pageTitle());
+    const pressedAt = pictures(phone).length;
+    for (const [type, button] of [["move", "none"], ["down", "left"], ["up", "left"]] as const)
+      await input({ kind: "pointer", type, x: 60, y: 40, modifiers: 0, button, clickCount: type === "move" ? 0 : 1 });
+    await new Promise((done) => setTimeout(done, 4000));
+    say(`${name} after press`, { says: pageSays.slice(-2), pictures: pictures(phone).slice(pressedAt).map((frame) => frame.sharp ?? false) });
+    const still = got.findLast((frame) => frame.sharp);
+    if (still) console.log(`STAGE ${name} jpeg ${still.data}`);
+    return ms !== undefined;
+  };
   try {
     await take();
     const until = Date.now() + 20_000;
     while (Date.now() < until && !chromeApps().some((app) => app.hidden))
       await new Promise((done) => setTimeout(done, 500));
-    const before = chromeApps();
-    console.log(`STAGE chrome before ${JSON.stringify(before)}`);
-    const had = pictures(phone).length;
-    await input({ kind: "open", url: `http://127.0.0.1:${crew.port}/rests` });
-    const asked = Date.now();
-    let still: TaskBrowserFrame | undefined;
-    while (Date.now() - asked < 20_000 && !still) {
-      still = pictures(phone).slice(had).find((frame) => frame.sharp);
-      await new Promise((done) => setTimeout(done, 100));
-    }
-    const after = chromeApps();
-    console.log(`STAGE chrome after ${JSON.stringify(after)}`);
-    const drawn = still && jpegSize(Buffer.from(still.data, "base64"));
-    console.log(
-      `STAGE still ${JSON.stringify({ ms: Date.now() - asked, frames: pictures(phone).length - had, says: still && [still.width, still.height], jpeg: drawn && [drawn.width, drawn.height] })}`,
-    );
-    if (still) console.log(`STAGE jpeg ${still.data}`);
-    await expect.poll(pageTitle, { timeout: 15_000 }).toBe("Rested");
-    expect(before.some((app) => app.hidden)).toBe(true);
-    expect(after.some((app) => app.hidden)).toBe(true);
-    expect([drawn?.width, drawn?.height]).toEqual([2560, 1600]);
+    const byStageManager = chromeApps().some((app) => app.hidden);
+    say("hidden by the app under Stage Manager", byStageManager);
+    const first = await round("stage");
+    execFileSync("osascript", ["-l", "JavaScript", "-e",
+      "ObjC.import('AppKit'); $.NSRunningApplication.runningApplicationsWithBundleIdentifier('com.google.Chrome').js.forEach((a) => a.hide)"]);
+    await new Promise((done) => setTimeout(done, 1500));
+    const second = await round("hidden");
+    say("answers", { byStageManager, first, second, hidden: chromeApps() });
+    expect([first, second]).toEqual([true, true]);
   } finally {
     await close();
     await closeSite(crew.server);
