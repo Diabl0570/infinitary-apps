@@ -22,6 +22,12 @@ export const PROJECT_INSTRUCTION_FILES = ["AGENTS.md", "CLAUDE.md"] as const;
 /** The folders a working copy keeps its skills in, the first one holding a name winning. */
 export const PROJECT_SKILL_DIRS = [join(".claude", "skills"), join(".agents", "skills")] as const;
 
+/**
+ * `path` is the file's name in the working copy, never where the working copy
+ * is: every runtime serves it ahead of a task's first message, and a task's
+ * own folder there would keep the next task from reading the text from the
+ * provider's cache.
+ */
 export type ProjectInstructions = { path: string; content: string };
 
 export function projectInstructions(cwd: string): ProjectInstructions | undefined {
@@ -29,7 +35,7 @@ export function projectInstructions(cwd: string): ProjectInstructions | undefine
     const path = join(cwd, name);
     try {
       if (!statSync(path).isFile()) continue;
-      return { path, content: readFileSync(path, "utf8").replace(/^﻿/, "") };
+      return { path: name, content: readFileSync(path, "utf8").replace(/^﻿/, "") };
     } catch {
       // Absent or unreadable: the next name, or none.
     }

@@ -43,6 +43,13 @@ export type AppToolVerbDef = {
    */
   readonly describedWhole?: true;
   /**
+   * The prompt's own sentences name its whole command line, each beside the moment it is for, so
+   * it has no call template there; its help is served as every verb's is.
+   */
+  readonly namedInPrompt?: true;
+  /** Its answer is prose with quoted markup, printed as written: an encoded string would escape it. */
+  readonly answersProse?: true;
+  /**
    * Sentences of its tool's own text that sit under its call template, each found by its opening
    * words in the tool's description, or in a field's description when `field` names it. The rule
    * keeps its one home in the tool; this names it, and a sentence the tool's version lacks is left
@@ -98,6 +105,13 @@ export const APP_TOOL_COMMANDS = [
         verb: "sql",
         tool: "sql",
         does: "count with SQL",
+      },
+      {
+        verb: "guide",
+        tool: "guide",
+        does: "open a guide",
+        namedInPrompt: true,
+        answersProse: true,
       },
     ],
   },
@@ -290,8 +304,10 @@ const BY_COMMAND_VERB = new Map<string, string>(
  * command refuses as unknown.
  */
 export function appCommandDescription(def: AppToolCommandDef, verbs: readonly string[]): string {
-  const held = def.verbs.filter((entry) => verbs.includes(entry.verb));
-  if (held.length === def.verbs.length) return def.description;
+  const entries: readonly AppToolVerbDef[] = def.verbs;
+  const described = entries.filter((entry) => !entry.namedInPrompt);
+  const held = described.filter((entry) => verbs.includes(entry.verb));
+  if (held.length === described.length) return def.description;
   const clauses = held.map((entry) => entry.does);
   // i18n-exempt: served to the crew in English
   const list =
