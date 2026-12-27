@@ -39,9 +39,9 @@ import {
   allowsHttp,
   type Browser,
   type BrowsersCore,
-  bareAddress,
   browserCountWord,
   heldRefusal,
+  keptAddress,
   loadWithinBound,
   type PageEntry,
   pageAddress,
@@ -1039,7 +1039,7 @@ export class TaskBrowsers {
           fact: {
             state: "stopped",
             site: fact.site,
-            url: signedIn(browser) ? bareAddress(pageAddress(browser)) : pageAddress(browser),
+            url: keptAddress(browser, pageAddress(browser)),
             stopped: "gone",
             at: Date.now(),
             quit: true,
@@ -1472,8 +1472,7 @@ export class TaskBrowsers {
       const ended: Extract<TaskBrowserFact, { state: "stopped" }> = {
         state: "stopped",
         site: fact.site,
-        // Open again starts fresh, so it carries nothing of a sign-in's address.
-        url: signedIn(browser) ? bareAddress(fact.url) : fact.url,
+        url: keptAddress(browser, fact.url),
         stopped: why,
         at: Date.now(),
         session: this.session,

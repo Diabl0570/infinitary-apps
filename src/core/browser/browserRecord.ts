@@ -607,6 +607,21 @@ export function titleOf(browser: Browser, entry: PageEntry, held = false): strin
   return pageWords(browser, title, held);
 }
 
+/**
+ * An address as a stopped browser's record and file keep it, and as Open
+ * again gives it to the crewmate. While the captain holds the page a sign-in
+ * may be under way that no return has counted yet, so it is kept bare then
+ * too. The captain's own page from the project keeps its place: Open again
+ * gives that one back to the captain, and no site's sign-in ends on the
+ * address it is served at.
+ */
+export function keptAddress(browser: Browser, url: string): string {
+  if (signedIn(browser)) return bareAddress(url);
+  if (browser.control !== "captain") return url;
+  const own = browser.captains && browser.server && url.startsWith(`${browser.server.origin}/`);
+  return own ? url : bareAddress(url);
+}
+
 /** A page's address, or where the browser opened while its first page shows none. */
 export function addressOf(browser: Browser, entry: PageEntry): string {
   const shown = entry.page.url();

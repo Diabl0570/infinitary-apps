@@ -819,7 +819,13 @@ The host reads that from typed facts - the captain returned control, the browser
   nor one a style sheet writes (`content`) where screen readers cannot see it,
   and its picture is still taken.
 - What the page logged is counted, never quoted.
-- Every address the crewmate reads - the page's, where it moved, a link's, a refused popup's - is read without its query and fragment, where sites keep tokens and codes, and Open again starts from that bare address.
+- Every address the crewmate reads - the page's,
+  where it moved,
+  a link's,
+  a refused popup's - is read without its query and fragment,
+  where sites keep tokens and codes,
+  and Open again starts from that bare address,
+  as it does after a stop while the captain still held the page ("After a restart").
 - Every answer's help from such a browser says to keep only the results the task needs, such as a booking reference, a status or a total, and never passwords, codes, card numbers or whole account pages, in a card, a report or a picture.
 
 No raw trace of the page is ever recorded, signed in or not, and the view's pictures go to the watching viewer alone and are never kept.
@@ -891,7 +897,15 @@ The card's line says `this card's browser has stopped` in both cases.
 ### After a restart
 
 A stopped browser's page is kept with its task (`KeptPages`, `src/core/browser/keptPages.ts`): one owner-only file, `browser.json`, in the task's own folder on the computer that runs its browser, beside its registered stops (`docs/leftover-programs.md`).
-It holds the stopped fact, with the address bare when the captain signed in, the project folder its page served, if any, and the kept sign-ins the task may still use (`saved`, "What a task keeps").
+It holds the stopped fact, the project folder its page served, if any, and the kept sign-ins the task may still use (`saved`, "What a task keeps").
+The kept address has no query or fragment when the browser may hold the captain's sign-in ("A signed-in page"),
+or stopped while the captain held it,
+since a sign-in may be under way then:
+a search,
+a tab or an item named there is lost to Open again (`keptAddress`,
+`src/core/browser/browserRecord.ts`,
+the one rule the quit and every other stop call).
+The captain's own page from the project keeps its whole address while it is still at the address it is served at, so Open again gives the captain that page at its place ("A page from the project").
 Each stop with a reason writes it; the app's quit writes each open browser's page as stopped by the quit (`quit: true`, with `stopped` read as `gone` by a reader without the field); a browser that opens removes it; the task's close removes it, so a closed task's build is never brought back.
 After a restart the first read of the task's browser reads the file as its stopped browser (`TaskBrowsers.endedOf`), with the session and generation it had, so a card from before the restart still names it and Open again, or a card's press, starts it there.
 The task channel's watch of the board reads a task's browser only at its close (`openTaskChannel`), so the first pass over every live task after a start opens no file.
@@ -1148,8 +1162,15 @@ Until its first command after the return, and through its first read, the view's
 
 A browser in the captain's hands - paused for the captain's help, being taken, or the captain's - is the captain's turn: the idle ladder reads it as a witness (`browserWithCaptain`, `docs/report-sort.md`), so the crewmate is never nudged while the captain signs in, and its work posture reads as waiting for the captain.
 
+However it stops while the captain holds it,
+its page's address is kept without its query and fragment,
+so a sign-in's code there is neither saved with the task nor given to the crewmate by Open again ("After a restart").
 A page that crashes while the captain holds it stops as any crashed page does (`its page stopped working`), and its crewmate hears it on its next command; nothing is returned and its own crewmate is not woken, though a crewmate waiting for room under the limit is ("What a crewmate has").
-When the app quits or crashes while the captain holds it, the browser is not kept: the next run has no browser, and a request card's strip says its browser stopped when Infinitary quit.
+When the app quits while the captain holds it,
+that address is all of the captain's time that is kept,
+and a crash of the app keeps nothing:
+either way the next run has no open browser,
+and a request card's strip says its browser stopped when Infinitary quit.
 What the captain signed in to in the kept profile stays there, listed or not, until Remove all; nothing else is kept, and the stopped view and the strip say so.
 Open again starts a fresh browser that is the crewmate's.
 
@@ -1900,7 +1921,16 @@ and a page naming no codes,
 reading as they are.
 `docs/axi-commands.md` ("Tests") holds the command, its channel and its process; `crewmateTaskTools.test.ts` that no crewmate is served a browser tool, and `cardActions.browser.test.ts` that a task on this Mac gets its own browser's command and prompt line and an app without one gives none.
 `taskBrowsers.view.test.ts` also holds the captain's side: the fact and its action line, pictures to a watcher, the idle stop held while watched, Stop browser and Open again.
-It also holds a page kept with its task: a page open at the quit read as stopped by it after the restart and opened again there, a stopped page's reason kept and forgotten at the task's close; and a page nothing answers at: one wake name for each outage, ended once the address answers, and only an address the crewmate opened on this computer checked.
+It also holds a page kept with its task:
+a page open at the quit read as stopped by it after the restart and opened again there,
+a stopped page's reason kept and forgotten at the task's close;
+a bounded check of the address kept by the quit,
+Stop browser and a page crash while the captain holds it,
+for each way it came to the captain and each kind of place its page can be;
+and a page nothing answers at:
+one wake name for each outage,
+ended once the address answers,
+and only an address the crewmate opened on this computer checked.
 `taskBrowsers.starts.test.ts` holds a page's saved start against a stand-in: the open with `--start` keeping it and running it when nothing answers, only keeping it when something does, its wait for the build outside the task's queue so the captain's press answers meanwhile, its failure's words, its refusal off this computer; the captain's press running it instead of waking the crewmate and loading the page once it answers, once and only while the page is still on that address, a failure waking the crewmate once with how it failed, and the build stopped with the browser, forgotten at the close and stopped at the quit; each turn's begin and end told to the start owner with whether the browser is open again; and `emit_card`'s line said for a page this computer serves until a start is saved for it, and never for another site or on a computer that keeps no starts.
 `cardActions.browser.test.ts` holds that the crew's turn owner tells the task's browsers when a turn begins and ends, and that `emit_card` puts the card up with that one line.
 `pageStarts.integration.test.ts` runs a start through a real shell: the owner-only kept file read again by a new run, a loopback server in the saved folder answering and stopped on request, a start that exits first with its code, and a wait that runs out stopping its group, and a start whose folder is gone failing at once with the reason in its log, the corrected start then running; a build left alone when its browser stops during a turn, kept when the browser opened again by the turn's end and stopped at the end of a turn it is still stopped at, and one stopped at once with no turn running or at a close mid-turn.
