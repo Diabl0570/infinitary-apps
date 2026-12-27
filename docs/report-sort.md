@@ -709,7 +709,24 @@ whichever gate stands at its time and even across a restart (`checkBackOnce`,
 "Once per fact"),
 and one that cannot be delivered is tried once per launch.
 A job that ends first, or any other turn, clears it with the rest of the report's declaration.
-A turn that ends with a job running, no `check_back` and no wait on the captain or finished work gets one steer asking for a time, once per job (`check-back-ask`, `CrewTurns.askForCheckBack`).
+A turn that ends with a job running, no `check_back` and no wait on the captain or finished work leaves that moment on the record (`delivery.jobLeftAt`).
+Fifteen minutes after it (`JOB_ASK_MS`),
+the idle reconciler sends one steer asking for a time,
+once per job (`check-back-ask`, `TimedWaits.askAboutJob`),
+if the job still runs.
+It counts from the turn's end rather than the job's start,
+because the job's own end or other news starts a turn within that time most often,
+and any such turn clears the moment.
+A restart keeps it,
+so a job on a computer that kept running is still asked about.
+The question waits while something else will wake the crewmate or holds its lane:
+a hold,
+a put-off,
+guidance a turn will serve,
+a browser in the captain's hands,
+a withheld account,
+a computer out of reach,
+a settle or a stay in the backlog.
 It names a waiting run's wait in the same words, in place of how long the job has run.
 A check-back later than the bound never silences it: the job bound stays the backstop.
 `crew_status` and the first mate's crew line carry the oldest job's age and command (`job`), how long ago the crewmate last reported (`reported`) and the check-back (`check_back`).
