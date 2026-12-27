@@ -70321,37 +70321,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const branch = input2.branch;
     switch (currentLanguage()) {
       case "ar":
-        return `يحتوي فرع المشروع ${branch} على إيداعات لا توجد في نسخة هذه المهمة، لذلك تُحفظ إيداعات المهمة منفصلة عنه. انقل تلك الإيداعات إلى فرع آخر في المشروع، فتنتقل إيداعات المهمة إلى ${branch}.`;
+        return `يحتوي فرع المشروع ${branch} على إيداعات لا توجد في نسخة هذه المهمة، لذلك تُحفظ إيداعات المهمة منفصلة عنه إلى أن يدمج فرد طاقمها تلك الإيداعات.`;
       case "cs":
-        return `Větev projektu ${branch} má commity, které kopie tohoto úkolu neobsahuje, a proto jsou commity úkolu uloženy odděleně. Přesuňte je do jiné větve projektu a commity úkolu se dostanou do ${branch}.`;
+        return `Větev projektu ${branch} má commity, které kopie tohoto úkolu neobsahuje, a proto jsou commity úkolu uloženy odděleně, dokud je jeho člen posádky nesloučí.`;
       case "de":
-        return `Der Branch ${branch} des Projekts hat Commits, die in der Kopie dieser Aufgabe fehlen, deshalb bleiben die Commits der Aufgabe davon getrennt. Verschiebe sie auf einen anderen Branch des Projekts, dann kommen die Commits der Aufgabe auf ${branch}.`;
+        return `Der Branch ${branch} des Projekts hat Commits, die in der Kopie dieser Aufgabe fehlen, deshalb bleiben die Commits der Aufgabe davon getrennt, bis ihr Crewmitglied sie zusammenführt.`;
       case "es":
-        return `La rama ${branch} del proyecto tiene commits que la copia de esta tarea no contiene, así que los commits de la tarea se guardan aparte. Mueve esos commits a otra rama del proyecto y los de la tarea pasarán a ${branch}.`;
+        return `La rama ${branch} del proyecto tiene commits que la copia de esta tarea no contiene, así que los commits de la tarea se guardan aparte hasta que su tripulante los fusione.`;
       case "fr":
-        return `La branche ${branch} du projet contient des commits absents de la copie de cette tâche ; les commits de la tâche sont donc gardés à part. Déplacez-les vers une autre branche du projet, et ceux de la tâche iront sur ${branch}.`;
+        return `La branche ${branch} du projet contient des commits absents de la copie de cette tâche ; les commits de la tâche sont donc gardés à part jusqu’à ce que son équipier les fusionne.`;
       case "ja":
-        return `プロジェクトのブランチ ${branch} に、このタスクのコピーにはないコミットがあるため、タスクのコミットは別に保管されています。それらをプロジェクトの別のブランチに移すと、タスクのコミットが ${branch} に入ります。`;
+        return `プロジェクトのブランチ ${branch} に、このタスクのコピーにはないコミットがあるため、担当の乗組員がそれらをマージするまで、タスクのコミットは別に保管されます。`;
       case "ko":
-        return `프로젝트의 브랜치 ${branch}에 이 작업의 사본에 없는 커밋이 있어, 작업의 커밋은 따로 보관됩니다. 그 커밋을 프로젝트의 다른 브랜치로 옮기면 작업의 커밋이 ${branch}에 들어갑니다.`;
+        return `프로젝트의 브랜치 ${branch}에 이 작업의 사본에 없는 커밋이 있어, 담당 선원이 그 커밋을 병합할 때까지 작업의 커밋은 따로 보관됩니다.`;
       case "pl":
-        return `Gałąź projektu ${branch} ma commity, których nie ma w kopii tego zadania, dlatego commity zadania są przechowywane osobno. Przenieś je do innej gałęzi projektu, a commity zadania trafią do ${branch}.`;
+        return `Gałąź projektu ${branch} ma commity, których nie ma w kopii tego zadania, dlatego commity zadania są przechowywane osobno, dopóki jego członek załogi ich nie scali.`;
       case "pt-BR":
-        return `A branch ${branch} do projeto tem commits que a cópia desta tarefa não contém, por isso os commits da tarefa ficam guardados à parte. Mova esses commits para outra branch do projeto, e os da tarefa irão para ${branch}.`;
+        return `A branch ${branch} do projeto tem commits que a cópia desta tarefa não contém, por isso os commits da tarefa ficam guardados à parte até o tripulante dela mesclar esses commits.`;
       case "ru":
-        return `В ветке проекта ${branch} есть коммиты, которых нет в копии этой задачи, поэтому коммиты задачи хранятся отдельно. Перенесите их в другую ветку проекта, и коммиты задачи попадут в ${branch}.`;
+        return `В ветке проекта ${branch} есть коммиты, которых нет в копии этой задачи, поэтому коммиты задачи хранятся отдельно, пока её член экипажа не сольёт их.`;
       case "vi":
-        return `Nhánh ${branch} của dự án có các commit mà bản sao của tác vụ này không có, nên các commit của tác vụ được giữ riêng. Hãy chuyển các commit đó sang một nhánh khác của dự án, rồi commit của tác vụ sẽ vào ${branch}.`;
+        return `Nhánh ${branch} của dự án có các commit mà bản sao của tác vụ này không có, nên các commit của tác vụ được giữ riêng cho đến khi thủy thủ của nó gộp các commit đó.`;
       case "zh-Hans":
-        return `项目的分支 ${branch} 上有此任务副本中没有的提交，因此任务的提交与它分开保存。把那些提交移到项目的另一个分支，任务的提交就会进入 ${branch}。`;
+        return `项目的分支 ${branch} 上有此任务副本中没有的提交，因此任务的提交与它分开保存，直到船员合并那些提交。`;
       case "zh-Hant":
-        return `專案的分支 ${branch} 上有此任務副本中沒有的提交，因此任務的提交與它分開保存。把那些提交移到專案的另一個分支，任務的提交就會進入 ${branch}。`;
+        return `專案的分支 ${branch} 上有此任務副本中沒有的提交，因此任務的提交與它分開保存，直到船員合併那些提交。`;
       case "en-XA":
-        return `[Ţĥé þŕöĵéçţ’š öŵñ ƀŕáñçĥ ${branch} ĥáš çöɱɱîţš ţĥîš ţášķ’š çöþý ðöéš ñöţ ĥöļð, šö ţĥé ţášķ’š çöɱɱîţš áŕé ķéþţ áþáŕţ ƒŕöɱ îţ. Ṁöṽé ţĥöšé ţö áñöţĥéŕ ƀŕáñçĥ öƒ ţĥé þŕöĵéçţ, áñð ţĥé ţášķ’š öŵñ ĝö öñţö ${branch}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé þŕöĵéçţ’š öŵñ ƀŕáñçĥ ${branch} ĥáš çöɱɱîţš ţĥîš ţášķ’š çöþý ðöéš ñöţ ĥöļð, šö ţĥé ţášķ’š çöɱɱîţš áŕé ķéþţ áþáŕţ ƒŕöɱ îţ ûñţîļ îţš çŕéŵɱáţé ɱéŕĝéš ţĥöšé çöɱɱîţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The project’s own branch ‬${branch}‮ has commits this task’s copy does not hold, so the task’s commits are kept apart from it. Move those to another branch of the project, and the task’s own go onto ‬${branch}‮.‬`;
+        return `‮The project’s own branch ‬${branch}‮ has commits this task’s copy does not hold, so the task’s commits are kept apart from it until its crewmate merges those commits.‬`;
     }
-    return `The project’s own branch ${branch} has commits this task’s copy does not hold, so the task’s commits are kept apart from it. Move those to another branch of the project, and the task’s own go onto ${branch}.`;
+    return `The project’s own branch ${branch} has commits this task’s copy does not hold, so the task’s commits are kept apart from it until its crewmate merges those commits.`;
   }
   function crewmateClosed() {
     switch (currentLanguage()) {
