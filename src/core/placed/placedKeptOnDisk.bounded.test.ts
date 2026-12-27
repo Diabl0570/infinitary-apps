@@ -31,7 +31,7 @@ const held = vi.hoisted(() => ({
   /** Syncs of the place's file, held until a step ends or fails them. */
   place: [] as unknown[],
   synced: undefined as string | undefined,
-  /** File calls under way other than those. */
+  /** File calls under way other than those, and events being taken. */
   running: 0,
 }));
 
@@ -149,7 +149,12 @@ async function run(tasks: TaskService, choose: (could: readonly Step[]) => Step)
       );
       placed.session ??= {
         letGo: false,
+        // A turn of the event loop, as an event's own writes take: a place can then be asked
+        // for while the one before it waits for the record.
         take: async () => {
+          held.running += 1;
+          await new Promise((resolve) => setImmediate(resolve));
+          held.running -= 1;
           record.holds = Math.max(record.holds, placed.through + 1);
         },
       } as unknown as PlacedSession;
