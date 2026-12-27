@@ -292,6 +292,12 @@ test("a panel from your own folder that names no maker is titled like one built 
       await own.button.click();
       await expect(own.item("share")).toBeVisible();
       await page.keyboard.press("Escape");
+      const from = settingRow(page, `added-panel-${id}`).locator("[data-added-from]");
+      await expect(from).toHaveText(folder);
+      await regionShot(
+        page.locator("[data-panels-added]"),
+        test.info().outputPath("own-folder-added.png"),
+      );
       const added = rowMenu(row(id), FOLDER_PANEL);
       await added.button.click();
       await expect(added.item("remove")).toBeVisible();

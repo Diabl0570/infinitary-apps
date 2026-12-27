@@ -6948,6 +6948,8 @@
     <string name="settingsAddRepositoryTitle">加入存放庫</string>
     <string name="settingsAddedAsking">它的卡片正在等你回答。</string>
     <string name="settingsAddedFrom">作者 %1$s · %2$s · 版本 %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · 版本 %2$s</string>
+    <string name="settingsAddedFromUnversioned">作者 %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">移除 %1$s？它的檔案和儲存的資料會一併移除。</string>
     <string name="settingsAddedPanels">已加入</string>
     <string name="settingsAddedStopped">已停止：它因有害已從社群撤下。在你重新開啟之前，它不會做任何事。</string>

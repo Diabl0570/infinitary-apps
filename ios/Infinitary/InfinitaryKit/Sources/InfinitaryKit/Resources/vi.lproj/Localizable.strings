@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Thêm kho lưu trữ";
 "settingsAddedAsking" = "Thẻ của mục này đang chờ câu trả lời của bạn.";
 "settingsAddedFrom" = "Của %1$@ · %2$@ · phiên bản %3$@";
+"settingsAddedFromFolder" = "%1$@ · phiên bản %2$@";
+"settingsAddedFromUnversioned" = "Của %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Gỡ bỏ %1$@? Các tệp và dữ liệu đã lưu sẽ bị gỡ cùng.";
 "settingsAddedPanels" = "Đã thêm";
 "settingsAddedStopped" = "Đã dừng: mục này bị rút khỏi Cộng đồng vì gây hại. Nó không làm gì cho đến khi bạn bật lại.";

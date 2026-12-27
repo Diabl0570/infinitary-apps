@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Ein Repository hinzufügen";
 "settingsAddedAsking" = "Die Karte wartet auf deine Antwort.";
 "settingsAddedFrom" = "Von %1$@ · %2$@ · Version %3$@";
+"settingsAddedFromFolder" = "%1$@ · Version %2$@";
+"settingsAddedFromUnversioned" = "Von %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "%1$@ entfernen? Die Dateien und gespeicherten Daten werden mit entfernt.";
 "settingsAddedPanels" = "Hinzugefügt";
 "settingsAddedStopped" = "Gestoppt: als schädlich aus Community zurückgezogen. Es passiert nichts, bis du es wieder einschaltest.";

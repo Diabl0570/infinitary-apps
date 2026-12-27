@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Přidat repozitář";
 "settingsAddedAsking" = "Jeho karta čeká na vaši odpověď.";
 "settingsAddedFrom" = "Autor %1$@ · %2$@ · verze %3$@";
+"settingsAddedFromFolder" = "%1$@ · verze %2$@";
+"settingsAddedFromUnversioned" = "Autor %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Odebrat %1$@? Odeberou se i soubory a uložená data.";
 "settingsAddedPanels" = "Přidané";
 "settingsAddedStopped" = "Zastaveno: položka byla stažena z Komunity jako škodlivá. Nic nedělá, dokud ji znovu nezapnete.";

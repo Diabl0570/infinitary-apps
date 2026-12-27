@@ -137,6 +137,7 @@ A nova versão entra sem cartão, a não ser que tenha mudado o que ela pede par
 
 Um painel que você adicionou aparece em **Adicionados**, em **Ajustes**, **Painéis**, e um manual que você adicionou tem a própria linha em **Ajustes**, **Manuais**.
 Cada linha diz o autor, de onde veio e a versão, com **Remover**.
+Se um painel da sua própria pasta não nomeia autor ou versão, a linha deixa isso de fora.
 
 O Infinitary verifica uma vez por dia se há versões mais novas do que você adicionou da lista pública.
 Quando há uma, Atividade diz isso uma vez, e a linha mostra **Atualizar**.

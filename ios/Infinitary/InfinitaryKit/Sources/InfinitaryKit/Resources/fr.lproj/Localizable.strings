@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Ajouter un dépôt";
 "settingsAddedAsking" = "Sa carte attend votre réponse.";
 "settingsAddedFrom" = "Par %1$@ · %2$@ · version %3$@";
+"settingsAddedFromFolder" = "%1$@ · version %2$@";
+"settingsAddedFromUnversioned" = "Par %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Retirer %1$@ ? Ses fichiers et ses données enregistrées sont supprimés aussi.";
 "settingsAddedPanels" = "Ajoutés";
 "settingsAddedStopped" = "Arrêt : élément retiré de Communauté car nuisible. Il ne fait rien tant que vous ne le réactivez pas.";

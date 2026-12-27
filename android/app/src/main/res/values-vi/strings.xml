@@ -6948,6 +6948,8 @@
     <string name="settingsAddRepositoryTitle">Thêm kho lưu trữ</string>
     <string name="settingsAddedAsking">Thẻ của mục này đang chờ câu trả lời của bạn.</string>
     <string name="settingsAddedFrom">Của %1$s · %2$s · phiên bản %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · phiên bản %2$s</string>
+    <string name="settingsAddedFromUnversioned">Của %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Gỡ bỏ %1$s? Các tệp và dữ liệu đã lưu sẽ bị gỡ cùng.</string>
     <string name="settingsAddedPanels">Đã thêm</string>
     <string name="settingsAddedStopped">Đã dừng: mục này bị rút khỏi Cộng đồng vì gây hại. Nó không làm gì cho đến khi bạn bật lại.</string>

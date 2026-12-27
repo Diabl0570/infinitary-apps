@@ -71,6 +71,7 @@ async function makersRead(h: Harness, id: string) {
     served: served?.name,
     snapshot: view?.by,
     settingsWhileOff: off?.by,
+    settingsAdded: h.records.view(id)?.author || null,
     surfaces: line?.includes(" (added):")
       ? null
       : (/ \(added, by (.+?)\):/.exec(line ?? "")?.[1] ?? line),
@@ -82,6 +83,7 @@ const allSay = (maker: string | null) => ({
   served: maker,
   snapshot: maker,
   settingsWhileOff: maker,
+  settingsAdded: maker,
   surfaces: maker,
 });
 

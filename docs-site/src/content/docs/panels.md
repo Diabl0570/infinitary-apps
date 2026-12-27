@@ -137,6 +137,7 @@ The new version goes in without a card, unless what it asks to read or do change
 
 A panel you added shows under **Added** in **Settings**, **Panels**, and a runbook you added has its own row in **Settings**, **Runbooks**.
 Each row names the author, where it came from and its version, with **Remove**.
+A row leaves out an author or version that a panel from your own folder does not name.
 
 Infinitary checks once a day for newer versions of what you added from the public list.
 When there is one, Activity says so once, and the row shows **Update**.

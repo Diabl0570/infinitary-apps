@@ -137,6 +137,7 @@ Phiên bản mới được đưa vào mà không cần thẻ, trừ khi những
 
 Một bảng bạn đã thêm nằm dưới **Đã thêm** trong **Cài đặt**, **Bảng**, và một quy trình bạn đã thêm có hàng riêng trong **Cài đặt**, **Quy trình**.
 Mỗi hàng nêu tác giả, nơi nó đến và phiên bản, cùng nút **Gỡ bỏ**.
+Nếu một bảng từ thư mục của bạn không ghi tác giả hoặc phiên bản, hàng sẽ bỏ phần đó.
 
 Mỗi ngày một lần, Infinitary kiểm tra xem những gì bạn đã thêm từ danh sách công khai có phiên bản mới hơn không.
 Khi có, Hoạt động báo một lần, và hàng đó hiện **Cập nhật**.

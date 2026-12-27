@@ -7438,6 +7438,8 @@
     <string name="settingsAddRepositoryTitle">Ajouter un dépôt</string>
     <string name="settingsAddedAsking">Sa carte attend votre réponse.</string>
     <string name="settingsAddedFrom">Par %1$s · %2$s · version %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · version %2$s</string>
+    <string name="settingsAddedFromUnversioned">Par %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Retirer %1$s ? Ses fichiers et ses données enregistrées sont supprimés aussi.</string>
     <string name="settingsAddedPanels">Ajoutés</string>
     <string name="settingsAddedStopped">Arrêt : élément retiré de Communauté car nuisible. Il ne fait rien tant que vous ne le réactivez pas.</string>

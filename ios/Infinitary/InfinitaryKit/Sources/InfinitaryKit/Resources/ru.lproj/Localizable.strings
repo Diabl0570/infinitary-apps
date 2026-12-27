@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Добавить репозиторий";
 "settingsAddedAsking" = "Карточка ждёт вашего ответа.";
 "settingsAddedFrom" = "Автор: %1$@ · %2$@ · версия %3$@";
+"settingsAddedFromFolder" = "%1$@ · версия %2$@";
+"settingsAddedFromUnversioned" = "Автор: %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Удалить %1$@? Файлы и сохранённые данные тоже удалятся.";
 "settingsAddedPanels" = "Добавленные";
 "settingsAddedStopped" = "Остановлено: публикация отозвана из раздела «Сообщество» как вредоносная. Ничего не делает, пока вы не включите снова.";

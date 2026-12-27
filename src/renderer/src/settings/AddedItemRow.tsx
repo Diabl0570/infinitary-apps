@@ -1,5 +1,5 @@
 import type { AddedItem } from "@shared/addedItems";
-import { addedStateLine } from "@shared/addedItemWords";
+import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
 import { useShellStore } from "../app/store";
@@ -20,7 +20,7 @@ export function AddedLines({ added }: { added: AddedItem }) {
   return (
     <>
       <div data-added-from="" style={{ ...QUIET, overflowWrap: "anywhere" }}>
-        {m.settingsAddedFrom(added)}
+        {addedFromLine(added)}
       </div>
       {line ? (
         <div

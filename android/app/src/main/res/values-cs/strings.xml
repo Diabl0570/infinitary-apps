@@ -7683,6 +7683,8 @@
     <string name="settingsAddRepositoryTitle">Přidat repozitář</string>
     <string name="settingsAddedAsking">Jeho karta čeká na vaši odpověď.</string>
     <string name="settingsAddedFrom">Autor %1$s · %2$s · verze %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · verze %2$s</string>
+    <string name="settingsAddedFromUnversioned">Autor %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Odebrat %1$s? Odeberou se i soubory a uložená data.</string>
     <string name="settingsAddedPanels">Přidané</string>
     <string name="settingsAddedStopped">Zastaveno: položka byla stažena z Komunity jako škodlivá. Nic nedělá, dokud ji znovu nezapnete.</string>

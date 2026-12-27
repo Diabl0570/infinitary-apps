@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Add a repository";
 "settingsAddedAsking" = "Its card is waiting for your answer.";
 "settingsAddedFrom" = "By %1$@ · %2$@ · version %3$@";
+"settingsAddedFromFolder" = "%1$@ · version %2$@";
+"settingsAddedFromUnversioned" = "By %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Remove %1$@? Its files and saved data go with it.";
 "settingsAddedPanels" = "Added";
 "settingsAddedStopped" = "Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.";

@@ -6460,6 +6460,8 @@ object PhoneMessages {
     fun `settingsAddRepositoryTitle`(): String = PhoneWords.format("settingsAddRepositoryTitle", listOf())
     fun `settingsAddedAsking`(): String = PhoneWords.format("settingsAddedAsking", listOf())
     fun `settingsAddedFrom`(`author`: String, `source`: String, `version`: String): String = PhoneWords.format("settingsAddedFrom", listOf(`author`, `source`, `version`))
+    fun `settingsAddedFromFolder`(`source`: String, `version`: String): String = PhoneWords.format("settingsAddedFromFolder", listOf(`source`, `version`))
+    fun `settingsAddedFromUnversioned`(`author`: String, `source`: String): String = PhoneWords.format("settingsAddedFromUnversioned", listOf(`author`, `source`))
     fun `settingsAddedPanelRemoveAsk`(`name`: String): String = PhoneWords.format("settingsAddedPanelRemoveAsk", listOf(`name`))
     fun `settingsAddedPanels`(): String = PhoneWords.format("settingsAddedPanels", listOf())
     fun `settingsAddedStopped`(): String = PhoneWords.format("settingsAddedStopped", listOf())

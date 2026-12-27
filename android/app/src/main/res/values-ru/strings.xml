@@ -7683,6 +7683,8 @@
     <string name="settingsAddRepositoryTitle">Добавить репозиторий</string>
     <string name="settingsAddedAsking">Карточка ждёт вашего ответа.</string>
     <string name="settingsAddedFrom">Автор: %1$s · %2$s · версия %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · версия %2$s</string>
+    <string name="settingsAddedFromUnversioned">Автор: %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Удалить %1$s? Файлы и сохранённые данные тоже удалятся.</string>
     <string name="settingsAddedPanels">Добавленные</string>
     <string name="settingsAddedStopped">Остановлено: публикация отозвана из раздела «Сообщество» как вредоносная. Ничего не делает, пока вы не включите снова.</string>

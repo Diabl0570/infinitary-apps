@@ -137,6 +137,7 @@ La versión nueva entra sin tarjeta, a menos que haya cambiado lo que pide leer 
 
 Un panel que agregaste aparece en **Agregados**, en **Configuración**, **Paneles**, y un manual que agregaste tiene su propia fila en **Configuración**, **Manuales**.
 Cada fila nombra al autor, de dónde vino y su versión, con **Quitar**.
+Si un panel de tu propia carpeta no nombra autor o versión, la fila lo omite.
 
 Infinitary busca una vez al día versiones más nuevas de lo que agregaste desde la lista pública.
 Cuando hay una, Actividad lo dice una vez y la fila muestra **Actualizar**.

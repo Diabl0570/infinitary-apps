@@ -564,6 +564,7 @@ at the add and at every load of what they added.
 A `name` that draws nothing, such as only spaces or zero-width characters, counts as none.
 No maker is an empty value in the record and the snapshot (`by: null`), never a word standing in for one, and every reader draws it as the captain's own:
 nothing follows the title in the header, on its cards, in Settings or in the remove question,
+its row under Settings, Panels, Added gives only its folder and any version (`addedFromLine`, `src/shared/addedItemWords.ts`),
 the feed says `added "My clock"`,
 Observe says `added`,
 and the first mate's surfaces list says `(added)`.
@@ -730,7 +731,7 @@ what the list last said,
 Update or Turn back on,
 and Remove.
 The phones' Runbooks page shows the runbook's part in the same words (`addedLines`, `src/renderer/src/settings/phonePages.ts`).
-Items added by an address, a package or a folder show who made them, their source and version with Remove; nothing is read about them, and they update as before.
+Items added by an address, a package or a folder show who made them when they name it, their source and version with Remove; nothing is read about them, and they update as before.
 
 `src/core/plugins/listedUpdates.bounded.test.ts` checks three rules on the real installer, panel host and runbooks.
 An update never widens what an item reaches without a card naming the new reach: every change between two reads a panel or a runbook's panel may declare.

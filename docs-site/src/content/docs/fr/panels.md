@@ -137,6 +137,7 @@ La nouvelle version entre sans carte, sauf si ce qu’elle demande à lire ou à
 
 Un panneau que vous avez ajouté figure sous **Ajoutés** dans **Réglages**, **Panneaux**, et une procédure ajoutée a sa propre ligne dans **Réglages**, **Procédures**.
 Chaque ligne indique l’auteur, la provenance et la version, avec **Retirer**.
+Si un panneau de votre propre dossier ne nomme pas d’auteur ou de version, la ligne l’omet.
 
 Infinitary cherche une fois par jour des versions plus récentes de ce que vous avez ajouté depuis la liste publique.
 Quand il y en a une, Activité le dit une fois et la ligne affiche **Mettre à jour**.

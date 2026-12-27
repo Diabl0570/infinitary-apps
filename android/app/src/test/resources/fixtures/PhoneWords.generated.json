@@ -5559,6 +5559,8 @@
   {"said":{"m":"settingsAddRepositoryTitle"},"words":"Add a repository"},
   {"said":{"m":"settingsAddedAsking"},"words":"Its card is waiting for your answer."},
   {"said":{"m":"settingsAddedFrom","a":{"author":"‹author›","source":"‹source›","version":"‹version›"}},"words":"By ‹author› · ‹source› · version ‹version›"},
+  {"said":{"m":"settingsAddedFromFolder","a":{"source":"‹source›","version":"‹version›"}},"words":"‹source› · version ‹version›"},
+  {"said":{"m":"settingsAddedFromUnversioned","a":{"author":"‹author›","source":"‹source›"}},"words":"By ‹author› · ‹source›"},
   {"said":{"m":"settingsAddedPanelRemoveAsk","a":{"name":"‹name›"}},"words":"Remove ‹name›? Its files and saved data go with it."},
   {"said":{"m":"settingsAddedPanels"},"words":"Added"},
   {"said":{"m":"settingsAddedStopped"},"words":"Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on."},

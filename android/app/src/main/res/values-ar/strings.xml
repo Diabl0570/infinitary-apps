@@ -8173,6 +8173,8 @@
     <string name="settingsAddRepositoryTitle">إضافة مستودع</string>
     <string name="settingsAddedAsking">بطاقته بانتظار إجابتك.</string>
     <string name="settingsAddedFrom">من %1$s · %2$s · النسخة %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · النسخة %2$s</string>
+    <string name="settingsAddedFromUnversioned">من %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">إزالة %1$s؟ تُزال معه ملفاته وبياناته المحفوظة.</string>
     <string name="settingsAddedPanels">المُضافة</string>
     <string name="settingsAddedStopped">متوقف: سُحب من المجتمع لأنه ضار. لن يفعل شيئًا حتى تشغّله مجددًا.</string>

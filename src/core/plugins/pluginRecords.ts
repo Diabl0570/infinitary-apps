@@ -190,7 +190,7 @@ export class PluginRecords {
     const address = listing ? spec.slice(0, spec.lastIndexOf("#")) : spec;
     const item = {
       id,
-      author: record.name ?? id,
+      author: record.name ?? "",
       source: listing?.folder ? `${address}/${listing.folder}` : address,
       version: record.version ?? "",
     };

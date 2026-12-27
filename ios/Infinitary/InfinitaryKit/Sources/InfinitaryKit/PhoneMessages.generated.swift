@@ -6460,6 +6460,8 @@ public enum PhoneMessages {
     public static func `settingsAddRepositoryTitle`() -> String { PhoneWords.format("settingsAddRepositoryTitle", []) }
     public static func `settingsAddedAsking`() -> String { PhoneWords.format("settingsAddedAsking", []) }
     public static func `settingsAddedFrom`(`author`: String, `source`: String, `version`: String) -> String { PhoneWords.format("settingsAddedFrom", [`author`, `source`, `version`]) }
+    public static func `settingsAddedFromFolder`(`source`: String, `version`: String) -> String { PhoneWords.format("settingsAddedFromFolder", [`source`, `version`]) }
+    public static func `settingsAddedFromUnversioned`(`author`: String, `source`: String) -> String { PhoneWords.format("settingsAddedFromUnversioned", [`author`, `source`]) }
     public static func `settingsAddedPanelRemoveAsk`(`name`: String) -> String { PhoneWords.format("settingsAddedPanelRemoveAsk", [`name`]) }
     public static func `settingsAddedPanels`() -> String { PhoneWords.format("settingsAddedPanels", []) }
     public static func `settingsAddedStopped`() -> String { PhoneWords.format("settingsAddedStopped", []) }
@@ -17136,6 +17138,8 @@ extension PhoneWords {
         "settingsAddRepositoryTitle": [],
         "settingsAddedAsking": [],
         "settingsAddedFrom": ["author", "source", "version"],
+        "settingsAddedFromFolder": ["source", "version"],
+        "settingsAddedFromUnversioned": ["author", "source"],
         "settingsAddedPanelRemoveAsk": ["name"],
         "settingsAddedPanels": [],
         "settingsAddedStopped": [],

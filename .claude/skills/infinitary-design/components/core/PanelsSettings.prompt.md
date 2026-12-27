@@ -56,7 +56,7 @@ While a row asks, it does not drag.
 
 **Added.**
 Between the key line and From your projects, the panels a person added sit under the micro label "Added", one settings row each.
-Under the name, a quiet line names the author, the source and the version, and a second line says what Community last said: a newer version in `--fg-1`, a listing taken back in the quiet color, a stopped copy in `--warn`.
+Under the name, a quiet line names the author, the source and the version, leaving out an author or version a folder's panel does not name, and a second line says what Community last said: a newer version in `--fg-1`, a listing taken back in the quiet color, a stopped copy in `--warn`.
 Its controls are Update (primary) or Turn back on (secondary) when one applies, then Remove (secondary), which asks once in their place.
 An added runbook's row in Settings, Runbooks carries the same two lines and controls beside its switch; a stopped one shows no switch.
 

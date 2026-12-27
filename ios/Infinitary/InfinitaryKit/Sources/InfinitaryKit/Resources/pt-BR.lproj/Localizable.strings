@@ -6210,6 +6210,8 @@
 "settingsAddRepositoryTitle" = "Adicionar um repositório";
 "settingsAddedAsking" = "O cartão dele espera a sua resposta.";
 "settingsAddedFrom" = "De %1$@ · %2$@ · versão %3$@";
+"settingsAddedFromFolder" = "%1$@ · versão %2$@";
+"settingsAddedFromUnversioned" = "De %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Remover %1$@? Os arquivos e os dados salvos vão junto.";
 "settingsAddedPanels" = "Adicionados";
 "settingsAddedStopped" = "Parado: foi retirado de Comunidade por ser nocivo. Não faz nada até você ativar de novo.";

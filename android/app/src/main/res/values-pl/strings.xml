@@ -7683,6 +7683,8 @@
     <string name="settingsAddRepositoryTitle">Dodaj repozytorium</string>
     <string name="settingsAddedAsking">Karta tej pozycji czeka na twoją odpowiedź.</string>
     <string name="settingsAddedFrom">Od %1$s · %2$s · wersja %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · wersja %2$s</string>
+    <string name="settingsAddedFromUnversioned">Od %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Usunąć %1$s? Znikną też pliki i zapisane dane.</string>
     <string name="settingsAddedPanels">Dodane</string>
     <string name="settingsAddedStopped">Zatrzymano: pozycję wycofano z sekcji Społeczność jako szkodliwą. Nic nie robi, dopóki nie włączysz jej ponownie.</string>

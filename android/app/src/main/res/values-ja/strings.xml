@@ -6948,6 +6948,8 @@
     <string name="settingsAddRepositoryTitle">リポジトリを追加</string>
     <string name="settingsAddedAsking">カードが回答を待っています。</string>
     <string name="settingsAddedFrom">作者 %1$s · %2$s · バージョン %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · バージョン %2$s</string>
+    <string name="settingsAddedFromUnversioned">作者 %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">%1$s を削除しますか？ファイルと保存データも一緒に削除されます。</string>
     <string name="settingsAddedPanels">追加済み</string>
     <string name="settingsAddedStopped">停止中：有害なためコミュニティから取り下げられました。オンに戻すまで何もしません。</string>

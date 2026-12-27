@@ -137,6 +137,7 @@ Die neue Version kommt ohne Karte hinein, außer wenn sich geändert hat, was si
 
 Ein Panel, das du hinzugefügt hast, steht unter **Hinzugefügt** in **Einstellungen**, **Panels**, und ein hinzugefügter Leitfaden hat seine eigene Zeile in **Einstellungen**, **Leitfäden**.
 Jede Zeile nennt den Autor, die Herkunft und die Version, mit **Entfernen**.
+Nennt ein Panel aus deinem eigenen Ordner keinen Autor oder keine Version, lässt die Zeile das weg.
 
 Infinitary prüft einmal am Tag, ob es neuere Versionen von dem gibt, was du aus der öffentlichen Liste hinzugefügt hast.
 Gibt es eine, sagt Aktivität das einmal, und die Zeile zeigt **Aktualisieren**.

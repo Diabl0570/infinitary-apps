@@ -196244,6 +196244,80 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `By ${author} · ${source} · version ${version}`;
   }
+  function settingsAddedFromFolder(input) {
+    const source = input.source;
+    const version = input.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${source} · النسخة ${version}`;
+      case "cs":
+        return `${source} · verze ${version}`;
+      case "de":
+        return `${source} · Version ${version}`;
+      case "es":
+        return `${source} · versión ${version}`;
+      case "fr":
+        return `${source} · version ${version}`;
+      case "ja":
+        return `${source} · バージョン ${version}`;
+      case "ko":
+        return `${source} · 버전 ${version}`;
+      case "pl":
+        return `${source} · wersja ${version}`;
+      case "pt-BR":
+        return `${source} · versão ${version}`;
+      case "ru":
+        return `${source} · версия ${version}`;
+      case "vi":
+        return `${source} · phiên bản ${version}`;
+      case "zh-Hans":
+        return `${source} · 版本 ${version}`;
+      case "zh-Hant":
+        return `${source} · 版本 ${version}`;
+      case "en-XA":
+        return `[${source} · ṽéŕšîöñ ${version} ~~~~]`;
+      case "ar-XB":
+        return `${source}‮ · version ‬${version}`;
+    }
+    return `${source} · version ${version}`;
+  }
+  function settingsAddedFromUnversioned(input) {
+    const author = input.author;
+    const source = input.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${author} · ${source}`;
+      case "cs":
+        return `Autor ${author} · ${source}`;
+      case "de":
+        return `Von ${author} · ${source}`;
+      case "es":
+        return `De ${author} · ${source}`;
+      case "fr":
+        return `Par ${author} · ${source}`;
+      case "ja":
+        return `作者 ${author} · ${source}`;
+      case "ko":
+        return `제작 ${author} · ${source}`;
+      case "pl":
+        return `Od ${author} · ${source}`;
+      case "pt-BR":
+        return `De ${author} · ${source}`;
+      case "ru":
+        return `Автор: ${author} · ${source}`;
+      case "vi":
+        return `Của ${author} · ${source}`;
+      case "zh-Hans":
+        return `作者 ${author} · ${source}`;
+      case "zh-Hant":
+        return `作者 ${author} · ${source}`;
+      case "en-XA":
+        return `[Ɓý ${author} · ${source} ~~]`;
+      case "ar-XB":
+        return `‮By ‬${author}‮ · ‬${source}`;
+    }
+    return `By ${author} · ${source}`;
+  }
   function settingsAddedPanelRemoveAsk(input) {
     const name = input.name;
     switch (currentLanguage()) {
@@ -361814,6 +361888,8 @@ var PhoneCardCatalog = (function(exports) {
     settingsAddRepositoryTitle,
     settingsAddedAsking,
     settingsAddedFrom,
+    settingsAddedFromFolder,
+    settingsAddedFromUnversioned,
     settingsAddedPanelRemoveAsk,
     settingsAddedPanels,
     settingsAddedStopped,
@@ -371096,6 +371172,8 @@ var PhoneCardCatalog = (function(exports) {
     "settingsAddRepositoryTitle": [],
     "settingsAddedAsking": [],
     "settingsAddedFrom": ["author", "source", "version"],
+    "settingsAddedFromFolder": ["source", "version"],
+    "settingsAddedFromUnversioned": ["author", "source"],
     "settingsAddedPanelRemoveAsk": ["name"],
     "settingsAddedPanels": [],
     "settingsAddedStopped": [],
@@ -380383,6 +380461,8 @@ var PhoneCardCatalog = (function(exports) {
     settingsAddRepositoryTitle,
     settingsAddedAsking,
     settingsAddedFrom,
+    settingsAddedFromFolder,
+    settingsAddedFromUnversioned,
     settingsAddedPanelRemoveAsk,
     settingsAddedPanels,
     settingsAddedStopped,

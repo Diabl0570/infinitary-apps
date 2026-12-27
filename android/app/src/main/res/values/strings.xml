@@ -7193,6 +7193,8 @@
     <string name="settingsAddRepositoryTitle">Add a repository</string>
     <string name="settingsAddedAsking">Its card is waiting for your answer.</string>
     <string name="settingsAddedFrom">By %1$s · %2$s · version %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · version %2$s</string>
+    <string name="settingsAddedFromUnversioned">By %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Remove %1$s? Its files and saved data go with it.</string>
     <string name="settingsAddedPanels">Added</string>
     <string name="settingsAddedStopped">Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.</string>

@@ -7438,6 +7438,8 @@
     <string name="settingsAddRepositoryTitle">Agregar un repositorio</string>
     <string name="settingsAddedAsking">Su tarjeta espera tu respuesta.</string>
     <string name="settingsAddedFrom">De %1$s · %2$s · versión %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · versión %2$s</string>
+    <string name="settingsAddedFromUnversioned">De %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">¿Quitar %1$s? Sus archivos y datos guardados se quitan con él.</string>
     <string name="settingsAddedPanels">Agregados</string>
     <string name="settingsAddedStopped">Detenido: se retiró de Comunidad por ser dañino. No hace nada hasta que lo vuelvas a activar.</string>

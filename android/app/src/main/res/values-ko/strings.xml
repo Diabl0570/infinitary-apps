@@ -6948,6 +6948,8 @@
     <string name="settingsAddRepositoryTitle">저장소 추가</string>
     <string name="settingsAddedAsking">카드가 답을 기다리고 있어요.</string>
     <string name="settingsAddedFrom">제작 %1$s · %2$s · 버전 %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · 버전 %2$s</string>
+    <string name="settingsAddedFromUnversioned">제작 %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">%1$s을(를) 제거할까요? 파일과 저장된 데이터도 함께 제거돼요.</string>
     <string name="settingsAddedPanels">추가한 항목</string>
     <string name="settingsAddedStopped">중지됨: 해로워서 커뮤니티에서 내려갔어요. 다시 켜기 전까지 아무것도 하지 않아요.</string>
