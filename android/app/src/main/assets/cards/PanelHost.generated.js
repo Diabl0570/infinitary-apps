@@ -10727,7 +10727,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * chrome draws as one quiet chip after the Quick mark's place. `careful`
      * says the author's Infinitary Careful record covers the version on offer,
      * so the chrome asks the captain to confirm a press of Review carefully
-     * before it runs (the button's `care`). Host-computed
+     * before it runs (the button's `care`). `story` names the author's own
+     * story as the body draws it now, in its fold (`TheirStories.draw`): it can
+     * join, change or leave the body under one offer, so a view that keeps a
+     * drawn body by its offer draws it again when this changes. Host-computed
      * on the stage's snapshot from the task's merge review and the app's
      * sign-ins (`pullIsTheirs`), never stored on the row and never an author's.
      */
@@ -10735,7 +10738,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       handle: string().max(256),
       host: string().max(256),
       request: _enum(["pull", "merge"]),
-      careful: literal(true).optional()
+      careful: literal(true).optional(),
+      story: string().max(64).optional()
     }).optional(),
     /**
      * A crewmate's card from an unsafe data reader (docs/agents-reach.md, "An
@@ -28703,9 +28707,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     filingNew: boolean().optional(),
     /**
      * A crew filing waiting in the backlog (docs/task-graph.md, "The quiet
-     * ledger"), derived at read: `unread` while the first mate owes it a
-     * reading, `yours` once it waits for the captain's Start, with the first
-     * mate's verdict when they gave one. Absent on any other row, and from
+     * ledger"), derived at read: `unread` before the first mate's verdict,
+     * `yours` after it, with that verdict. Absent on any other row, and from
      * an older home.
      */
     crewFiling: object({ state: _enum(["unread", "yours"]), verdict: string().optional() }).optional(),
@@ -29048,7 +29051,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     plan: taskPlanSchema.nullable(),
     /**
      * How a closed row closed: when, and the words recorded with the close
-     * (a drop's reason) when there were any beyond the reason's own word.
+     * (a drop's reason) when there were any beyond the reason's own word, with
+     * the fact they were worded from where the app wrote them (`noteSaid`).
      * A close as done adds the delivery facts it recorded (`facts`), and
      * `onWord` when the captain's own word asked it (INF-3169's plan, piece
      * 3); both are absent on any other close, and from an older home.
@@ -29056,6 +29060,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     closing: object({
       at: number$1(),
       note: string().nullable(),
+      noteSaid: saidSchema.optional(),
       facts: array(recordDeliveryFactSchema).optional(),
       onWord: literal(true).optional()
     }).nullable(),
