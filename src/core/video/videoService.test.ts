@@ -174,6 +174,30 @@ describe("generateVideo", () => {
     expect(at.booked).toHaveLength(1);
   });
 
+  // The plan's item 9, "cost booked under the task": both calls read the finished request before either books it.
+  it("books a video once when two calls find it made at the same moment", async () => {
+    let made = false;
+    const options: Partial<VideoServiceOptions> = {};
+    const at = computer({ made: () => made }, options);
+    await at.call({});
+    made = true;
+    const waiting: (() => void)[] = [];
+    options.fetch = async (input, init) => {
+      if (String(input).endsWith("/videos/req-1"))
+        await new Promise<void>((resolve) => {
+          waiting.push(resolve);
+          if (waiting.length >= 2) for (const go of waiting) go();
+        });
+      return at.fetch(input, init);
+    };
+    await Promise.all([
+      at.call({ request: "req-1", path: "collected.mp4" }),
+      at.call({ path: "next.mp4" }),
+    ]);
+    // The collected video's cost, and the next one's where that call sent it.
+    expect(at.booked).toHaveLength(at.posts.length);
+  });
+
   it("collects only the task's own request", async () => {
     const at = computer({ made: () => false });
     await at.call({});
