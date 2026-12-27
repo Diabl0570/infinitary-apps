@@ -65,6 +65,14 @@ jobs:
           "$RUNTIME" info
         env:
           RUNTIME: ${{ matrix.runtime }}
+      - name: Run the kit without the guard, which must fail exec-killed
+        run: |
+          cp -R worker-environments "$RUNNER_TEMP/before"
+          cp tests/containers/exec-before.sh "$RUNNER_TEMP/before/drivers/container/exec.sh"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/node_modules" || true
+          if node "$RUNNER_TEMP/before/kit/run.ts" -- node "$RUNNER_TEMP/before/drivers/container/main.ts" --runtime "$RUNTIME" 2>&1 | tee "$RUNNER_TEMP/before.log" | grep "^failed"; then echo "the kit failed without the guard"; else echo "THE KIT PASSED WITHOUT THE GUARD"; fi
+        env:
+          RUNTIME: ${{ matrix.runtime }}
       - name: Run the kit
         run: node worker-environments/kit/run.ts --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/container/main.ts" --runtime "$RUNTIME"
         env:
