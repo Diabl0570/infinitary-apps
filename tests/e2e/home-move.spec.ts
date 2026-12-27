@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { createServer as createTlsServer } from "node:tls";
@@ -14,6 +14,7 @@ import { HOME_MOVE_WORDS } from "../../src/core/homeMove/words";
 import { MOVE_SPACE_ASKED_OPENING } from "../../src/core/orchestrator/noticeWakes";
 import { createClientTailscaleDialer } from "../../src/core/tailscale/clientDialer";
 import { writeTailscaleEnabledFile } from "../../src/core/tailscale/tailscaleService";
+import { fileSizeWords } from "../../src/shared/attachments";
 import { CONNECTION_PORT } from "../../src/shared/connection";
 import { buildPairingLink, parsePairingLink, splitDialAddress } from "../../src/shared/devices";
 import type { HomeMoved } from "../../src/shared/homeMove";
@@ -25,14 +26,17 @@ import { writeTailscaleStandIn } from "../helpers/tailscaleStandIn";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "./accountFixtures";
 import { endCommands } from "./commandRun";
 import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
+import { leaveSettings } from "./handoverCards";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { appVersion, MACBOOK, moveNow, projectRepository } from "./homeMoveFixtures";
+import { seedKeptFiles } from "./keptFilesFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
 import { activityFrame } from "./rails";
 import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
+import { settingRow } from "./settings";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -112,6 +116,18 @@ test("the captain moves the live first mate to a computer that runs work: the ol
   const startHeld = new Promise<void>((resolve) => {
     releaseStart = resolve;
   });
+  await openDevices(pro.page);
+  await pro.page.getByRole("tab", { name: m.settingsGeneralHeading(), exact: true }).click();
+  await settingRow(pro.page, "kept-working-files")
+    .getByRole("combobox", { name: m.settingsGeneralKeptFilesLength() })
+    .selectOption("90-days");
+  await leaveSettings(pro.page);
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  seedKeptFiles(dataDir, [
+    { key: "SITE-4", closedAt: now - 40 * day, evidenceBytes: 6_000, keptAt: now },
+    { key: "SITE-5", closedAt: now - 2 * day, evidenceBytes: 6_000, keptAt: now },
+  ]);
   const started = startHelper({
     dataDir,
     say: () => {},
@@ -217,6 +233,45 @@ test("the captain moves the live first mate to a computer that runs work: the ol
       encoding: "utf8",
     });
     expect(branches.split("\n")).toContain("footer");
+  });
+
+  await test.step("PROBE: the new first mate lists, ends and removes the files kept there", async () => {
+    if (!mini) throw new Error("The work mode never started the first mate.");
+    const { page } = await mini;
+    const keptDir = join(miniRoot, "kept-files");
+    console.log(
+      "PROBE after the move",
+      JSON.stringify({
+        kept: readdirSync(keptDir).sort(),
+        index: JSON.parse(readFileSync(join(keptDir, "index.json"), "utf8")),
+        oldPlace: existsSync(join(dataDir, "kept-files")),
+      }),
+    );
+    await openDevices(page);
+    await page.getByRole("tab", { name: m.settingsGeneralHeading(), exact: true }).click();
+    const row = settingRow(page, "kept-working-files");
+    const held = row.locator("[data-kept-files-held]");
+    const select = row.getByRole("combobox", { name: m.settingsGeneralKeptFilesLength() });
+    await expect(held).toHaveText(
+      m.settingsGeneralKeptFilesHeld({ count: 2, size: fileSizeWords(12_000) }),
+    );
+    await expect(select).toHaveValue("90-days");
+    await regionShot(row, test.info().outputPath("evidence", "arrived-two-tasks.png"));
+    await select.selectOption("week");
+    await row.getByRole("button", { name: m.settingsGeneralKeptFilesShorterConfirm() }).click();
+    await expect(held).toHaveText(
+      m.settingsGeneralKeptFilesHeld({ count: 1, size: fileSizeWords(6_000) }),
+    );
+    await expect.poll(() => readdirSync(keptDir).sort()).toEqual(["SITE-5", "index.json"]);
+    console.log("PROBE after a shorter time", JSON.stringify(readdirSync(keptDir).sort()));
+    await regionShot(row, test.info().outputPath("evidence", "arrived-shorter-time.png"));
+    await row.getByRole("button", { name: m.settingsGeneralKeptFilesRemove() }).click();
+    await row.getByRole("button", { name: m.settingsGeneralKeptFilesRemoveConfirm() }).click();
+    await expect(held).toHaveCount(0);
+    await expect.poll(() => readdirSync(keptDir)).toEqual(["index.json"]);
+    console.log("PROBE after Remove", JSON.stringify(readdirSync(keptDir)));
+    await regionShot(row, test.info().outputPath("evidence", "arrived-removed.png"));
+    await leaveSettings(page);
   });
 
   // INF-13729's finding 2: the arrival turns Start at login on there, and Activity says so.
