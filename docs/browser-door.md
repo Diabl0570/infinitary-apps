@@ -171,6 +171,8 @@ A page the first mate opens for a request, such as a sign-in's, reaches every ta
 Only the tab that was just pressed opens it, and never one a welcome sent again after a drop.
 When the browser blocks it, a strip at the bottom of the window shows its address to press (`showBlockedPage`,
 `src/web/blockedPage.ts`).
+A link the captain presses in the window does the same (`openPage`):
+Safari blocks a plain http one to a listed private site, since the page asks the first mate for the list between the press and the new tab.
 A page cannot listen for a sign-in whose browser returns to the first mate's own loopback address,
 so until that sign-in ends, Settings → Integrations asks for the address the browser ended on (`docs/view.md`, "A sign-in that returns to the first mate's computer").
 

@@ -29,6 +29,7 @@ import { privateSitesViewSchema } from "@shared/privateSites";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { opensFromCard } from "../core/openExternal";
 import { pickFiles } from "./filePicks";
+import { openPage } from "./homePages";
 
 /**
  * What a browser answers itself (docs/browser-door.md, "What stays with the
@@ -55,6 +56,8 @@ export type StandInContext = {
   leave: () => void;
   /** Asks the first mate over the connection, as every view request goes. */
   ask: (channel: string, args: unknown[]) => Promise<unknown>;
+  /** The browser refused to open this address, so the page shows it to press. */
+  blocked: (url: string) => void;
 };
 
 type Answer = (args: unknown[], context: StandInContext) => unknown;
@@ -84,7 +87,8 @@ async function openListedSite(url: string, context: StandInContext): Promise<unk
     return privateSitesViewSchema.parse(view).sites;
   };
   if (!(await opensFromCard(url, readSites))) return { ok: false, refused: true };
-  window.open(url, "_blank", "noopener,noreferrer");
+  // Safari no longer counts the press once the list has come over the connection.
+  openPage(url, context.blocked);
   return ok;
 }
 
@@ -308,7 +312,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:app:open-external": ([url], context) => {
     if (typeof url !== "string") return { ok: false, refused: true };
     if (!isSafeCardHref(url)) return openListedSite(url, context);
-    window.open(url, "_blank", "noopener,noreferrer");
+    openPage(url, context.blocked);
     // The first mate keeps that the project's page was opened, so later notes leave their star ask
     // out (docs/release-notes.md, "The star ask"); one out of reach records nothing.
     if (url === STAR_PAGE_URL) context.ask("inf:star:opened", []).catch(() => {});

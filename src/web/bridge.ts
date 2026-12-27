@@ -191,8 +191,9 @@ async function start(): Promise<void> {
       linkBack,
       signIn: pages.waiting(),
     });
+  const blocked = (url: string) => void showBlockedPage(url);
   const pages = new HomePages({
-    blocked: (url) => void showBlockedPage(url),
+    blocked,
     changed: () => push("inf:devices:this-mac", thisMac()),
   });
   const picks = new FilePicks();
@@ -267,6 +268,7 @@ async function start(): Promise<void> {
       void forgetKey().finally(() => location.reload());
     },
     ask: (channel, args) => link.invoke(channel, args),
+    blocked,
   };
   const api = createApi(
     {
