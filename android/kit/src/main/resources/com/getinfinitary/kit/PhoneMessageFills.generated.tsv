@@ -5592,6 +5592,7 @@ recordNoteMergeBatchFormedWithout	note
 recordNoteMergeBatchLeftOut	reason	
 recordNoteMergeBatchLeftOutAhead	reason	
 recordNoteMergeBatchRebuild	head,reason	
+recordNoteMergeBatchRebuildEarly	head,reason	
 recordNoteMergeBatchRebuildMain	head,reason	
 recordNoteMergeBatchRebuildWaiting	head,reason	
 recordNoteMergeBatchSentBack	count,evidence	count
