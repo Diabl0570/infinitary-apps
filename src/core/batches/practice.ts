@@ -482,7 +482,7 @@ export class BatchPractice {
       if (open?.hold && !onApproved) return undefined;
       // A change whose approval does not stand now, such as one being read again, is tried by
       // nobody and holds up only what waits for it.
-      const line = without(coming, (change) => !approved(change), closed);
+      const line = [...without(coming, (change) => !approved(change), closed), ...this.earlyOf(repo, record, without(coming, (change) => !approved(change), closed), closed)];
       return {
         repo,
         record,
