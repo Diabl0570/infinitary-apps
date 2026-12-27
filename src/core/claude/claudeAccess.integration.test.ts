@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
@@ -289,7 +290,7 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
               NO_PROXY: "127.0.0.1",
             },
           },
-          async (query) => {
+          async (query: Pick<Query, "close" | "supportedModels">) => {
             await query.supportedModels();
             await vi.waitFor(() => expect(asked).not.toEqual([]), { timeout: 5_000 });
           },
