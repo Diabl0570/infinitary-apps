@@ -16,6 +16,7 @@ import type {
   PanelComputerResourceReading,
   PanelComputerResources,
 } from "./personal/computerContracts";
+import { containerAppOrders } from "./runsIn";
 
 /** Resource facts are observations, never a promise or an enforced process limit. */
 export const RESOURCE_SAMPLE_MS = 250;
@@ -279,6 +280,7 @@ export const resourceOrders = {
   ...keptJobOrders,
   ...keptFilesOrders,
   ...awakeOrders,
+  ...containerAppOrders,
   [DISK_ORDER]: {
     effect: "read",
     request: z.union([z.tuple([]), z.tuple([diskReceiptSchema])]),

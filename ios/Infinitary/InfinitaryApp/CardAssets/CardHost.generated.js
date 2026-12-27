@@ -70047,6 +70047,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `You moved this task to the Claude account ${account}; it keeps its conversation`;
   }
+  function crewmateCloneBranchApart(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتوي فرع المشروع ${branch} على إيداعات لا توجد في نسخة هذه المهمة، لذلك تُحفظ إيداعات المهمة منفصلة عنه. انقل تلك الإيداعات إلى فرع آخر في المشروع، فتنتقل إيداعات المهمة إلى ${branch}.`;
+      case "cs":
+        return `Větev projektu ${branch} má commity, které kopie tohoto úkolu neobsahuje, a proto jsou commity úkolu uloženy odděleně. Přesuňte je do jiné větve projektu a commity úkolu se dostanou do ${branch}.`;
+      case "de":
+        return `Der Branch ${branch} des Projekts hat Commits, die in der Kopie dieser Aufgabe fehlen, deshalb bleiben die Commits der Aufgabe davon getrennt. Verschiebe sie auf einen anderen Branch des Projekts, dann kommen die Commits der Aufgabe auf ${branch}.`;
+      case "es":
+        return `La rama ${branch} del proyecto tiene commits que la copia de esta tarea no contiene, así que los commits de la tarea se guardan aparte. Mueve esos commits a otra rama del proyecto y los de la tarea pasarán a ${branch}.`;
+      case "fr":
+        return `La branche ${branch} du projet contient des commits absents de la copie de cette tâche ; les commits de la tâche sont donc gardés à part. Déplacez-les vers une autre branche du projet, et ceux de la tâche iront sur ${branch}.`;
+      case "ja":
+        return `プロジェクトのブランチ ${branch} に、このタスクのコピーにはないコミットがあるため、タスクのコミットは別に保管されています。それらをプロジェクトの別のブランチに移すと、タスクのコミットが ${branch} に入ります。`;
+      case "ko":
+        return `프로젝트의 브랜치 ${branch}에 이 작업의 사본에 없는 커밋이 있어, 작업의 커밋은 따로 보관됩니다. 그 커밋을 프로젝트의 다른 브랜치로 옮기면 작업의 커밋이 ${branch}에 들어갑니다.`;
+      case "pl":
+        return `Gałąź projektu ${branch} ma commity, których nie ma w kopii tego zadania, dlatego commity zadania są przechowywane osobno. Przenieś je do innej gałęzi projektu, a commity zadania trafią do ${branch}.`;
+      case "pt-BR":
+        return `A branch ${branch} do projeto tem commits que a cópia desta tarefa não contém, por isso os commits da tarefa ficam guardados à parte. Mova esses commits para outra branch do projeto, e os da tarefa irão para ${branch}.`;
+      case "ru":
+        return `В ветке проекта ${branch} есть коммиты, которых нет в копии этой задачи, поэтому коммиты задачи хранятся отдельно. Перенесите их в другую ветку проекта, и коммиты задачи попадут в ${branch}.`;
+      case "vi":
+        return `Nhánh ${branch} của dự án có các commit mà bản sao của tác vụ này không có, nên các commit của tác vụ được giữ riêng. Hãy chuyển các commit đó sang một nhánh khác của dự án, rồi commit của tác vụ sẽ vào ${branch}.`;
+      case "zh-Hans":
+        return `项目的分支 ${branch} 上有此任务副本中没有的提交，因此任务的提交与它分开保存。把那些提交移到项目的另一个分支，任务的提交就会进入 ${branch}。`;
+      case "zh-Hant":
+        return `專案的分支 ${branch} 上有此任務副本中沒有的提交，因此任務的提交與它分開保存。把那些提交移到專案的另一個分支，任務的提交就會進入 ${branch}。`;
+      case "en-XA":
+        return `[Ţĥé þŕöĵéçţ’š öŵñ ƀŕáñçĥ ${branch} ĥáš çöɱɱîţš ţĥîš ţášķ’š çöþý ðöéš ñöţ ĥöļð, šö ţĥé ţášķ’š çöɱɱîţš áŕé ķéþţ áþáŕţ ƒŕöɱ îţ. Ṁöṽé ţĥöšé ţö áñöţĥéŕ ƀŕáñçĥ öƒ ţĥé þŕöĵéçţ, áñð ţĥé ţášķ’š öŵñ ĝö öñţö ${branch}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The project’s own branch ‬${branch}‮ has commits this task’s copy does not hold, so the task’s commits are kept apart from it. Move those to another branch of the project, and the task’s own go onto ‬${branch}‮.‬`;
+    }
+    return `The project’s own branch ${branch} has commits this task’s copy does not hold, so the task’s commits are kept apart from it. Move those to another branch of the project, and the task’s own go onto ${branch}.`;
+  }
   function crewmateClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -275488,6 +275524,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Where its crewmates run their commands. In a container, commands reach the network and the task’s own copy and folders, not the computer’s other files. The container app must be installed and running on each computer that runs its tasks, or they do not start. Tasks already started keep what they have.`;
   }
+  function settingsProjectsRunsInMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مثبّت`;
+      case "cs":
+        return `není nainstalováno`;
+      case "de":
+        return `nicht installiert`;
+      case "es":
+        return `no está instalado`;
+      case "fr":
+        return `non installé`;
+      case "ja":
+        return `インストールされていません`;
+      case "ko":
+        return `설치되지 않음`;
+      case "pl":
+        return `niezainstalowane`;
+      case "pt-BR":
+        return `não instalado`;
+      case "ru":
+        return `не установлено`;
+      case "vi":
+        return `chưa cài`;
+      case "zh-Hans":
+        return `未安装`;
+      case "zh-Hant":
+        return `未安裝`;
+      case "en-XA":
+        return `[ñöţ îñšţáļļéð ~~~~~]`;
+      case "ar-XB":
+        return `‮not installed‬`;
+    }
+    return `not installed`;
+  }
+  function settingsProjectsRunsInStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل`;
+      case "cs":
+        return `neběží`;
+      case "de":
+        return `läuft nicht`;
+      case "es":
+        return `no está en marcha`;
+      case "fr":
+        return `non lancé`;
+      case "ja":
+        return `動いていません`;
+      case "ko":
+        return `실행 중이 아님`;
+      case "pl":
+        return `nie działa`;
+      case "pt-BR":
+        return `não está aberto`;
+      case "ru":
+        return `не запущено`;
+      case "vi":
+        return `chưa chạy`;
+      case "zh-Hans":
+        return `未运行`;
+      case "zh-Hant":
+        return `未執行`;
+      case "en-XA":
+        return `[ñöţ ŕûññîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮not running‬`;
+    }
+    return `not running`;
+  }
+  function settingsProjectsRunsInUnsupported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير متاح على Windows بعد`;
+      case "cs":
+        return `na Windows zatím ne`;
+      case "de":
+        return `noch nicht unter Windows`;
+      case "es":
+        return `todavía no en Windows`;
+      case "fr":
+        return `pas encore sous Windows`;
+      case "ja":
+        return `Windows ではまだ使えません`;
+      case "ko":
+        return `Windows에서는 아직 안 됨`;
+      case "pl":
+        return `jeszcze nie w systemie Windows`;
+      case "pt-BR":
+        return `ainda não no Windows`;
+      case "ru":
+        return `пока не на Windows`;
+      case "vi":
+        return `chưa dùng được trên Windows`;
+      case "zh-Hans":
+        return `尚不支持 Windows`;
+      case "zh-Hant":
+        return `尚不支援 Windows`;
+      case "en-XA":
+        return `[ñöţ öñ Ŵîñðöŵš ýéţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮not on Windows yet‬`;
+    }
+    return `not on Windows yet`;
+  }
   function settingsProjectsRunsInWorkingCopy() {
     switch (currentLanguage()) {
       case "ar":
@@ -358166,6 +358307,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateClaudeRanOutMoved,
     crewmateClaudeRunOutMoveFailed,
     crewmateClaudeSwitched,
+    crewmateCloneBranchApart,
     crewmateClosed,
     crewmateCompacted,
     crewmateContainerMissing,
@@ -363529,6 +363671,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsRunsIn,
     settingsProjectsRunsInContainer,
     settingsProjectsRunsInDescription,
+    settingsProjectsRunsInMissing,
+    settingsProjectsRunsInStopped,
+    settingsProjectsRunsInUnsupported,
     settingsProjectsRunsInWorkingCopy,
     settingsProjectsSaveDetails,
     settingsProjectsScope,
@@ -367262,6 +367407,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateClaudeRanOutMoved": ["account", "from"],
     "crewmateClaudeRunOutMoveFailed": ["detail", "from"],
     "crewmateClaudeSwitched": ["account"],
+    "crewmateCloneBranchApart": ["branch"],
     "crewmateClosed": [],
     "crewmateCompacted": [],
     "crewmateContainerMissing": ["computer", "runtime"],
@@ -372625,6 +372771,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsRunsIn": [],
     "settingsProjectsRunsInContainer": [],
     "settingsProjectsRunsInDescription": [],
+    "settingsProjectsRunsInMissing": [],
+    "settingsProjectsRunsInStopped": [],
+    "settingsProjectsRunsInUnsupported": [],
     "settingsProjectsRunsInWorkingCopy": [],
     "settingsProjectsSaveDetails": [],
     "settingsProjectsScope": [],
@@ -393904,7 +394053,12 @@ ${startersHtml()}`;
      * Absent while it does not, on a computer that cannot read its graphics chip
      * or whether someone is there, and from an older computer (`graphics-use.md`).
      */
-    fillsGraphics: loadFillsGraphicsSchema.optional()
+    fillsGraphics: loadFillsGraphicsSchema.optional(),
+    /**
+     * It holds room for its task's container, for as long as the container is open.
+     * Absent for a command, and from an older computer (`load-container.md`).
+     */
+    container: literal(true).optional()
   });
   const crewBytesSchema = number$1().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({
@@ -394214,7 +394368,9 @@ ${startersHtml()}`;
     /** The folder the crewmate's shell was in when it registered the stop. */
     cwd: string().max(4096).optional(),
     /** When it was registered, in ms since the epoch. */
-    at: number$1().int().nonnegative()
+    at: number$1().int().nonnegative(),
+    /** Registered by a task whose commands run in a container: it runs in one, and never on the computer. */
+    inside: literal(true).optional()
   });
   const taskKeepSchema = object({
     id: string().regex(/^s[1-9][0-9]*$/),
@@ -394393,6 +394549,20 @@ ${startersHtml()}`;
         outcome: _enum(["ran", "failed", "timed-out"]),
         exitCode: number$1().int().optional()
       })
+    }
+  });
+  const containerRuntimeSchema = _enum(["docker", "podman", "container"]);
+  const runsInSchema = containerRuntimeSchema.nullable();
+  containerRuntimeSchema.options;
+  object({
+    runtime: containerRuntimeSchema,
+    /** `stopped`: installed, and its engine or service does not answer. `unsupported`: a Windows computer. */
+    state: _enum(["ready", "stopped", "missing", "unsupported"])
+  });
+  const CONTAINER_APPS_ORDER = "inf:computer:container-apps";
+  ({
+    [CONTAINER_APPS_ORDER]: {
+      request: tuple([])
     }
   });
   const RESOURCE_SAMPLE_MS = 250;
@@ -396851,14 +397021,6 @@ ${startersHtml()}`;
   strictObject({
     path: string().min(1).max(512),
     change: _enum(["add", "edit", "remove"])
-  });
-  const containerRuntimeSchema = _enum(["docker", "podman", "container"]);
-  const runsInSchema = containerRuntimeSchema.nullable();
-  containerRuntimeSchema.options;
-  object({
-    runtime: containerRuntimeSchema,
-    /** `stopped`: installed, and its engine or service does not answer. `unsupported`: a Windows computer. */
-    state: _enum(["ready", "stopped", "missing", "unsupported"])
   });
   const repoSetupKindSchema = _enum(["clone", "init", "adopt"]);
   const projectKeyChoiceSchema = string().trim().min(1).max(16);
