@@ -1486,6 +1486,9 @@ export async function startGitHubStub(
     serveNext: (pull) => {
       queued.push({ ...pull });
     },
+    serveAttachment: (address, { bytes, type }) => {
+      evidence.set(address.split("/").at(-1) as string, { bytes, mediaType: type });
+    },
     serveNumbered(pull: {
       number: number;
       branch: string;
