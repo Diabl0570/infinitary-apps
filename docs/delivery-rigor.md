@@ -383,7 +383,12 @@ It is display only too, and its risk table never reaches the card's risk dots or
 
 A ready plan card carries a Critique button left of its default choice, keyed ⌘2, in every catalog language (#426).
 A ready plan card is an open answer task's decision that is a plan, by its task's shape or the parts it declares, that asks nothing more and is no design-only preview, with exactly one default and no host effect (`isReadyPlanCard` in `src/core/orchestrator/planCritiques.ts`).
-The host adds the button as the card goes up (`withPlanCritique` in `planCritiques.ts`) as an action with `critique: true` and no effect, after the plan's own choices; no agent declares it, a body's script cannot press it, and the card lint does not count it among the author's two or three choices.
+The host adds the button as the card goes up (`withPlanCritique` in `planCritiques.ts`,
+through `withSecondReads`) as an action with `critique: true` and no effect,
+after the plan's own choices;
+no agent declares it,
+a body's script cannot press it,
+and the card lint does not count it among the author's two or three choices.
 The button shows while no critique runs on the version shown and none finished at it, and reads Critique again once a finished critique read an earlier version.
 A plan card's version is a digest of what its planner wrote on it (`planCardVersion`), recorded on the planner as `delivery.planCritique.shown` when the card goes up, so the host's own redraws are the same version and a planner's revision is a new one.
 
@@ -441,7 +446,7 @@ The critic's words and its answer shape are scored by the evaluation kept in `te
 A reviewer's own Review finding card with a choice open carries an Advise button left of its default choice, keyed ⌘2, in every catalog language.
 Such a card is an independent review's (`host:review`) decision with exactly one default and no host effect or care (`advisedBuilder` in `src/core/orchestrator/reviewAdvices.ts`),
 so the first mate's card about a blocked review and a merge card carry none.
-The host adds the button as the card goes up (`withReviewAdvice`),
+The host adds the button as the card goes up (`withReviewAdvice`, through `withSecondReads`),
 as an action with `advise: true`;
 no agent declares it,
 a body's script cannot press it,

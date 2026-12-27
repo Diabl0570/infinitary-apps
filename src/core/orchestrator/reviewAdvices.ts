@@ -11,10 +11,11 @@ import type { EmittedAction } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { ReviewAdvice, ReviewAdviceRun } from "../storage/taskRecordTypes";
 import { TaskService } from "../tasks/taskService";
+import { crewmateCardId } from "./cardEmit";
 import type { CardService } from "./cardService";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
-import { planCardVersion } from "./planCritiques";
+import { keepPlanShown, planCardVersion, withPlanCritique } from "./planCritiques";
 import { askedQuestions, drawnWithAdvice, recommendedPicksOf } from "./reviewAdviceDraw";
 import { reviewedTaskOf } from "./reviewCard";
 import type { PickTarget } from "./reviewModelMenu";
@@ -160,6 +161,27 @@ export function keepFindingShown(
     ...others,
     ...(builderId ? [{ ...known, cardId, version: planCardVersion(declared) }] : []),
   ]);
+}
+
+/** A crewmate's card as it goes up, with the second read it takes: Critique on a plan, Advise on a finding. */
+export function withSecondReads<
+  C extends { title: string; body: string; actions: EmittedAction[] },
+>(tasks: Tasks, taskId: string, declared: FindingCardInput & { id?: string }, card: C): C {
+  const critiqued = withPlanCritique(tasks, taskId, declared, card);
+  const cardId = declared.id ? crewmateCardId(taskId, declared.id) : undefined;
+  return withReviewAdvice(tasks, taskId, cardId, declared, critiqued);
+}
+
+/** Keep the card up now for whichever second read it takes. */
+export function keepSecondReadsShown(
+  tasks: Tasks,
+  cards: Pick<CardService, "get">,
+  taskId: string,
+  cardId: string,
+  declared: FindingCardInput,
+): void {
+  keepPlanShown(tasks, taskId, cardId, declared);
+  keepFindingShown(tasks, cards, taskId, cardId, declared);
 }
 
 /** End the Advise press's send-away of this card (`endAway`). */

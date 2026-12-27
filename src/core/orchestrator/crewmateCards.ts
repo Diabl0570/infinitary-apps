@@ -89,11 +89,10 @@ import {
 } from "./mergeAuthorization";
 import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
-import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { skipRulesStrip, writeAskStrip } from "./requestStrips";
-import { keepFindingShown, withReviewAdvice } from "./reviewAdvices";
+import { keepSecondReadsShown, withSecondReads } from "./reviewAdvices";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -1078,25 +1077,18 @@ export class CrewmateCards {
         : card;
       const id = this.host.cards.emitCrewmateCard(
         task.id,
-        withReviewAdvice(
+        withSecondReads(
           this.options.tasks,
           task.id,
-          input.id ? crewmateCardId(task.id, input.id) : undefined,
           input,
-          withPlanCritique(
-            this.options.tasks,
-            task.id,
-            input,
-            risk ? { ...withReason, risk } : withReason,
-          ),
+          risk ? { ...withReason, risk } : withReason,
         ),
         task.title,
         task.session?.modelLabel() ?? task.session?.modelRef()?.id ?? "Unknown model",
         this.host.cardPlace(task.id),
         this.takesChange(task.id, CARD_ASKS_AGAIN),
       );
-      keepPlanShown(this.options.tasks, task.id, id, input);
-      keepFindingShown(this.options.tasks, this.host.cards, task.id, id, input);
+      keepSecondReadsShown(this.options.tasks, this.host.cards, task.id, id, input);
       // An older computer's steps were taken with no moment, so the first mate hears which.
       if (unsaidSteps.length)
         this.host.notifyOp(
