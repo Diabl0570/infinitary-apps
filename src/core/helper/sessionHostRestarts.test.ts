@@ -661,3 +661,4 @@ async function saveAnswer(host: SessionHost): Promise<unknown> {
   await expect.poll(() => answer, { timeout: 5_000 }).toBeDefined();
   return answer;
 }
+// Runs beside the timed case.

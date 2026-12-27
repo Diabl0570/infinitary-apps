@@ -1,9 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { GateAction } from "@shared/actionGate";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { Type } from "typebox";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { startTrace, traceReport } from "./contractTrace";
 import {
   crewmateResume,
   crewmateResumeToken,
@@ -489,6 +490,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
     }
 
     beforeEach(async () => {
+        startTrace(process.env.CONTRACT_VARY === "1");
       world = await harness.world();
     });
 
@@ -1225,20 +1227,51 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(said.at(-1)).toEqual({ role: "assistant", text: "left" });
         });
 
-        it("carries its record on across a resume, only ever appending to it", async () => {
+        it.each(
+          Array.from({ length: Number(process.env.CONTRACT_ROUNDS ?? 1) }, (_, round) => round),
+        )("carries its record on across a resume, only ever appending to it (%i)", async (round) => {
+          const began = Date.now();
+          const steps: string[] = [];
+          let step = "open 1";
+          let last = began;
+          const at = (next: string) => {
+            steps.push(`${step.replace(" ", "")}=${Date.now() - last}`);
+            last = Date.now();
+            step = next;
+          };
+          const late = new Promise<never>((_, reject) => {
+            const timer = setTimeout(() => {
+              const report = `STUCK round ${round} after ${Date.now() - began} ms, ${traceReport(step)}`;
+              if (process.env.STALL_LOG) appendFileSync(process.env.STALL_LOG, `${report}\n`);
+              reject(new Error(report));
+            }, 4_000);
+            onTestFinished(() => {
+              clearTimeout(timer);
+              at("end");
+              if (process.env.STALL_LOG)
+                appendFileSync(process.env.STALL_LOG, `ROUND ${round} ${Date.now() - began} ms ${steps.join(" ")}\n`);
+            });
+          });
+          const resume = async () => {
           world.answer({ text: "left" });
           const first = await open(crewmateOn(world));
+          at("prompt 1");
           await first.prompt("Remember the word cobalt.");
+          at("closed 1");
           first.dispose();
           await first.closed();
+          at("open 2");
           const path = first.recordPath() ?? "";
           const before = readFileSync(path, "utf8");
           const token = crewmateResumeToken(first.resume());
           const second = await open(crewmateOn(world, token ? { resumeToken: token } : {}));
           expect(second.recordPath()).toBe(path);
+          at("prompt 2");
           await second.prompt(QUESTION);
+          at("closed 2");
           second.dispose();
           await second.closed();
+          at("read");
           const after = readFileSync(path, "utf8");
           expect(after.length).toBeGreaterThan(before.length);
           expect(after.startsWith(before)).toBe(true);
@@ -1249,6 +1282,8 @@ export function describeSessionContract(harness: SessionContractHarness): void {
             expect.stringContaining("Remember the word cobalt."),
             expect.stringContaining(QUESTION),
           ]);
+          };
+          await Promise.race([resume(), late]);
         });
 
         it("starts a fresh conversation from a token another backend wrote", async () => {
