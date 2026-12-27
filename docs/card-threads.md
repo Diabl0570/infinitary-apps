@@ -979,6 +979,12 @@ With Point at off, selecting text shows two small buttons under the words, Copy 
 Copy shows the copy key (⌘C, or Ctrl+C on Windows and Linux) and copies the selected words whole, through the window's own copy command on the card's frame, the one the key runs (`inf:window:copy`); a press on it leaves the frame's focus and selection in place, never writes the note's shortened excerpt, and reads Copied for a moment.
 Words in a choice's label can be selected and annotated like any other words, and the note is a text note on the choice's question: dragging across them leaves the choice as it was, while a click on them, a double-click's first click included, still picks it.
 Words in a link, a task key the body links among them, a button or a section's summary are annotated the same way, as a text note on the part around them, while a press on them keeps its own action; only words inside a field the person types in offer no Annotate.
+Any other selected words open a note too (`cardNoteParts` in `src/shared/cardParts.ts`).
+Words outside every part, such as a boxed row's or a fold's title, take it on their nearest block.
+Words that no single block or part holds take it on the whole body.
+Those blocks hold selected words only: Point at, ⇧V and the revision bars know the parts alone.
+A note runs from the selection's first word to its last, whatever empty edge the selection itself has.
+Select all notes the card's words.
 Annotate shows ⏎ as its key: a click on it, or Enter or Tab in the frame while the words are selected, opens the popover with the caret in its comment.
 Words can be selected by keys alone with Select words in the card, v in Vim and tmux, and the buttons follow them as they grow (`docs/keyboard.md`, "Selecting words by keys"); ⇧V there points at the part holding them.
 The buttons leave when a press in the card or the window clears the selection, and on Escape.
@@ -1004,6 +1010,7 @@ A text note highlights only its selected range, including while queued and when 
 A whole-part note highlights its part instead.
 Notes identify parts by their normalized revision-navigation identity, preserving moved unchanged parts without guessing edited ones.
 A missing part says “This part is no longer in the card”.
+A home older than notes on blocks cannot find such a note's place and tells the author so, and the note's words and comment still arrive.
 A view without the body bridge says “This part cannot be shown in this view”, rather than declaring the part missing.
 Edit in that view explains that editing is unavailable, rather than silently doing nothing.
 The author reads a Pointed at block after the captain's words, with the kind, excerpt, range offsets, body line and optional comment.

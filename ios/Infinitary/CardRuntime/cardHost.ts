@@ -10,7 +10,7 @@ import { taskKeysIn } from "../../../src/shared/taskKeys";
 import { cardBodyHtml, cardBodyMarkup, cardStylesheet, expandedStamp } from "../../../src/renderer/src/cards/prototypeSrcdoc";
 import { type CardNote, cardNoteSchema, cardNotesSchema } from "../../../src/shared/cardNotes";
 import { noteTarget, pickedNote } from "../../../src/shared/cardNoteTargets";
-import { cardNavigationParts, type NavigationPart } from "../../../src/shared/cardParts";
+import { cardNoteParts, type NavigationPart } from "../../../src/shared/cardParts";
 import { setCurrentLanguage } from "../../../src/shared/i18n/current";
 import { wordSaidBody } from "../../../src/shared/i18n/said";
 import { appBodyOf } from "../../../src/shared/welcome";
@@ -419,7 +419,7 @@ async function draw(given: Input, mount: number): Promise<void> {
   const cover = value.expanded ? expandedStamp(value.expanded.index, value.expanded.state) : "";
   const drawn = `${cover}${cardBodyHtml(shown)}<i hidden data-inf-revision-offer="${OFFER}"></i>`;
   const toRendered = (start: number) => (split && start > split.at ? start - split.facts.length : start);
-  notes = { parts: cardNavigationParts(drawn), source: cardBodyHtml(value.body), toRendered, queued: [] };
+  notes = { parts: cardNoteParts(drawn), source: cardBodyHtml(value.body), toRendered, queued: [] };
   pointing = false;
   selectionAsked = false;
   // The Mac's card mount (frameMounts.ts): each script the body runs opens with the frame's WebRTC guard, and only

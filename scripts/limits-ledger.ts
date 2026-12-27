@@ -1300,6 +1300,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/cardNotes.ts": {
+    NOTE_KEY_MAX: physical(
+      "a block with a longer one is no place of its own, so words selected in it take their note on the whole card, whose key is cut to this length",
+    ),
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },

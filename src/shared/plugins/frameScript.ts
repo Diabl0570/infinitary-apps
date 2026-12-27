@@ -622,10 +622,10 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || !Number.isSafeInteger(data.start)) return;
       var stamp = document.querySelector("[data-inf-revision-offer]");
       if (!stamp || stamp.getAttribute("data-inf-revision-offer") !== data.offerId) return;
-      var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
-      var target = targets.length === 1 ? targets[0] : null;
+      var target = annotationAt(data.start);
       if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
-      var ancestor = target.parentElement;
+      var held = data.span ? annotationRange(target, data.span) : null;
+      var ancestor = held ? held.startContainer.parentElement : target.parentElement;
       while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
       resize();
       requestAnimationFrame(function () {
@@ -1114,4 +1114,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-HTWFTwUgTqJ8ALjVNUNh42FkbBi5ozJlLZGApXTjtrs=";
+export const FRAME_BRIDGE_SHA256 = "sha256-icbt3id+EXz8rKtckhvFTtG5+joGtjQsFoaPq6Dvp5U=";
