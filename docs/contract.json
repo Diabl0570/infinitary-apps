@@ -189650,6 +189650,21 @@
                                 "serverReason": {
                                   "type": "string"
                                 },
+                                "replyRefused": {
+                                  "type": "object",
+                                  "properties": {
+                                    "rule": {
+                                      "type": "string"
+                                    },
+                                    "conversation": {
+                                      "type": "boolean",
+                                      "const": true
+                                    }
+                                  },
+                                  "required": [
+                                    "rule"
+                                  ]
+                                },
                                 "bypassWithheld": {
                                   "type": "boolean",
                                   "const": true
@@ -192276,6 +192291,21 @@
                                     },
                                     "serverReason": {
                                       "type": "string"
+                                    },
+                                    "replyRefused": {
+                                      "type": "object",
+                                      "properties": {
+                                        "rule": {
+                                          "type": "string"
+                                        },
+                                        "conversation": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      },
+                                      "required": [
+                                        "rule"
+                                      ]
                                     },
                                     "bypassWithheld": {
                                       "type": "boolean",
@@ -197296,6 +197326,21 @@
               },
               "serverReason": {
                 "type": "string"
+              },
+              "replyRefused": {
+                "type": "object",
+                "properties": {
+                  "rule": {
+                    "type": "string"
+                  },
+                  "conversation": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "rule"
+                ]
               },
               "bypassWithheld": {
                 "type": "boolean",
