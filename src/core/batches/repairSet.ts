@@ -274,6 +274,31 @@ export function otherAwaited(record: BatchRecord, taskId: string): string | unde
   return awaited !== undefined && awaited === commitOf(taskId) ? undefined : awaits;
 }
 
+/** The approved changes in line that carry a declared fix. */
+export function fixesInLine(record: BatchRecord): BatchRecord["line"] {
+  return record.line.filter((entry) => declarationsOf(record, entry).length > 0);
+}
+
+/**
+ * Whether the held batch, as its record stands, takes an early run with a declared fix at all:
+ * held for its checks at its version, with no rerun declared passed there, no merge sent and no
+ * held change or joined fix refused. `trialStartTarget` starts none otherwise, and the answer to
+ * a declaration promises none.
+ */
+export function takesTrial(record: BatchRecord): boolean {
+  const open = record.open;
+  return (
+    open?.number !== undefined &&
+    open.hold?.reason === "checks" &&
+    open.hold.head === open.head &&
+    record.repairSet?.passed?.head !== open.head &&
+    !open.unconfirmed &&
+    !open.queued &&
+    !hasMemberRefusal(record) &&
+    !hasJoinedFixRefusal(record)
+  );
+}
+
 /** Whether an approved change in line is refused at its current version in `repairSet`. */
 export function isRefusedFix(
   record: BatchRecord,

@@ -2729,7 +2729,8 @@ and the answers that end it,
 instead of saying the batch combines now (`combineStops`,
 `otherAwaited`,
 `BATCH_DECLARATION_WORDS.fixStopped`);
-it promises an early run only where one would stand.
+every answer promises an early run only where one would stand:
+the batch's record takes one (`takesTrial`, which `startTrial` reads too) and no other approved fix waits in line, which goes first (`BATCH_DECLARATION_WORDS.noEarlyRun`).
 A fix declared again once the batch carries it hears that nothing combines until a rerun passes or a new version of it is approved (`BATCH_DECLARATION_WORDS.fixCarried`).
 `startTrial` records the same refusals instead of returning in silence (`src/core/batches/trial.ts`);
 its combine reads what the batch's own combine reads,

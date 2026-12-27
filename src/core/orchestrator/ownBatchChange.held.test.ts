@@ -11,6 +11,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { repairFixesOf, repairTrialOf } from "../../shared/batches";
 import type { ChangePresentation } from "../../shared/changePresentation";
 import { BATCH_WORDS } from "../batches/batches";
+import { ForgeError } from "../forge";
 import { BATCH_OPEN_WORDS } from "./changePublication";
 import { BATCH_DECLARATION_WORDS } from "./checkChangeTool";
 import { MERGE_CARD_WORDS } from "./mergeCardSteps";
@@ -574,6 +575,82 @@ describe("a repair's answer to its project's held batch", () => {
       }
     },
   );
+
+  // Intent: outside request #978: a declaration says truly what the batch does with the fix. An
+  // approved fix in line goes first, and the pass that takes it drops any other fix's early run.
+  it.each([
+    ["alone", false],
+    ["beside a send-back", true],
+  ])(
+    "answers a fix declared %s while another approved fix waits unrefused in line with that fix, and no early run stands",
+    async (_how, sendsBack) => {
+      const at = await held({ fixOnHeld: true });
+      const fix = {
+        taskId: "first001",
+        branch: "fm/task-first001",
+        head: AXIS_HEAD,
+        title: "test: match the date test to the parser",
+        body: "",
+      };
+      insertTask(at.tasks, { id: fix.taskId, repoId: REPO, branch: fix.branch });
+      await at.batches.declareFix(REPO, fix.taskId);
+      await at.batches.revise(REPO, fix, fix.branch);
+      await at.pass();
+      at.forge.report([{ name: "unit-tests", state: "pending" }]);
+      at.approvals.set(fix.taskId, fix.head);
+      at.batches.enqueue(REPO, { ...fix, at: 10_500 });
+      await at.pass();
+      expect(repairTrialOf(at.batches.record(REPO))?.task).toBe(fix.taskId);
+      expect(at.line().map((change) => change.taskId)).toEqual([fix.taskId]);
+      const first = at.tasks.get(fix.taskId)?.key;
+      expect(first).toBeTruthy();
+
+      const answer = await at.service.checkTool.checkForCrew(TASK, {
+        batch: {
+          fix: true,
+          evidence,
+          ...(sendsBack
+            ? {
+                sendBack: [
+                  { task: "parser01", reason: "its date test fails on the batch's version" },
+                ],
+              }
+            : {}),
+        },
+      });
+      await at.confirmed();
+      await at.pass();
+
+      const others = sendsBack ? ["export02", "legend03"] : ["parser01", "export02", "legend03"];
+      expect(at.open()?.members.map((member) => member.taskId)).toEqual([...others, fix.taskId]);
+      expect(repairTrialOf(at.batches.record(REPO))).toBeUndefined();
+      expect(answer).toContain(`${first}'s approved fix already waits in line`);
+      expect(answer).toContain("no early run with this fix stands");
+      expect(answer).not.toContain("the batch runs its checks at its held version plus the fix");
+      expect(answer).not.toContain("combining nothing");
+    },
+  );
+
+  // Intent: outside request #978: a declaration says truly what the batch does with the fix. An early
+  // run answers failed checks only, so a batch held because its merge was refused starts none.
+  it("answers a fix declared on a batch whose merge was refused with no early run, and none starts", async () => {
+    const at = await held({ fixOnHeld: true });
+    vi.spyOn(at.forge, "putIn").mockRejectedValue(
+      new ForgeError("refused", "Merge commits are not allowed on this repository."),
+    );
+    at.forge.report([{ name: "unit-tests", state: "success" }], "clean");
+    await at.pass();
+    expect(at.open()?.hold).toMatchObject({ reason: "merge-way", checks: [] });
+
+    const answer = await at.service.checkTool.checkForCrew(TASK, {
+      batch: { fix: true, evidence },
+    });
+    await at.confirmed();
+
+    expect(repairTrialOf(at.batches.record(REPO))).toBeUndefined();
+    expect(answer).toContain("No early run starts with it");
+    expect(answer).not.toContain("the batch runs its checks at its held version plus the fix");
+  });
 
   // Intent: outside request #978: a declaration says truly whether the batch combines, and one
   // repeated once the batch carries the fix combines nothing.
