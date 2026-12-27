@@ -200,7 +200,6 @@ export class NextMove {
     // wakes the first mate; one someone outside ends is read on for the
     // first mate's one wake a stay, since only it sees that end.
     const owner = this.owners.ownerOf(record, pass, now);
-    if (owner && owner.kind !== "firstmate" && owner.kind !== "outside") return undefined;
     // A parent whose parts do the work is read through its parts. A task that
     // delivers an answer is read itself: the walk ends there, so its parts,
     // ideas for later, are never read in its place.

@@ -879,7 +879,7 @@ export class IdleLadder {
       now - record.idleSince >= STALL_WAKE_MS
     )
       this.steers.tellMergeLine(record);
-    if (turn === "captain" || turn === "moving") return;
+    if (turn === "captain") return;
     if (turn !== "thread") {
       this.checkJobBound(record, now);
       this.checkCheckBackBound(record, now);
