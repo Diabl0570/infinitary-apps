@@ -948,7 +948,7 @@ A failed batch still needs a repair.
   Under another task's version every other task's work must go in by the same rule (`stackGoesInto`),
   since an approval covers its own task's work alone and the whole branch may merge from there:
   the part that task's record names and the base its approval last moved onto, while the version still holds them and whatever became of them,
-  and any other version that goes in by itself (`otherVersionsUnder`), and so on down.
+  and any other version that goes in by itself, into whatever branch (`otherVersionsUnder`), and so on down.
   A git read that fails on the way refuses the repair, and its crewmate declares it again.
   A task the change's own record puts it behind is not asked, nor is the work under its version,
   since the line holds the change until that one merges.
@@ -962,10 +962,19 @@ A failed batch still needs a repair.
   since it ends the approval.
   The app reads the base once, at the declaration:
   an approval withdrawn later, or already waiting on newer words or an undecided repair, does not end this change's own approval,
-  so that work can still go in under this change.
+  so that work can still go in under this change,
+  except in a batch where this change's record names no base: the line keeps that work out (docs/forge.md, "Batches of your own"),
+  unless the branch holds two tasks' versions on separate lines or that task's merge leaves it open.
   Another task's version under the approved head is read as the base too when no record of the change names it, since a crewmate may move its branch onto one by itself (`stackedOnVersions`, INF-17265): the nearest version recorded on another task's change in the project that holds the base above and each other such version.
-  It counts only while that work goes in by itself: that task's change had a merge approval at one of its versions, the task did not close without its work merging, and the version carries no earlier version of this change.
+  It counts only while that work goes in by itself:
+  that task's change,
+  its own or another's pull request at the version its approval covered,
+  had a merge approval at one of its versions and goes into the branch this change goes into,
+  where a request stacked on another task's branch goes where that task's change goes, merged or not (`workEndsIn`),
+  the task did not close without its work merging,
+  and the version carries no earlier version of this change.
   Any other work under the approved head goes in with it, so its paths count as the approved change's own.
+  The batch line reads what a change that names no base sits on by the same rule, with the additions docs/forge.md names ("Batches of your own").
   The commits of the branch work goes into never do:
   where the approved head leaves that branch (`workBranchRef`) is the base once it holds the one read above,
   as for a repair moved back onto another task's merged version,

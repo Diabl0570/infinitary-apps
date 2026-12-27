@@ -24,9 +24,9 @@ import { LEFT_OUT_WORDS } from "./leftOutWords";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
 import {
+  holdingBase,
   mergedTree,
   readRemote,
-  rebased,
   type Settled,
   type StackReplay,
   settledTree,
@@ -476,7 +476,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       }
       const own = await settledTree(
         input.repoDir,
-        await rebased(input.repoDir, head, work.from),
+        await holdingBase(input.repoDir, head, work.from),
         work.theirs,
         regenerates,
       );
@@ -634,7 +634,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     const ownFrom = work?.from ?? parent?.head;
     const settled = await settledTree(
       input.repoDir,
-      ownFrom ? await rebased(input.repoDir, head, ownFrom) : head,
+      ownFrom ? await holdingBase(input.repoDir, head, ownFrom) : head,
       work?.theirs ?? change.head,
       regenerates,
     );
@@ -894,9 +894,16 @@ export async function versionsClash(
 }
 
 /** The default branch's version where the project lives, fetched into `ref`. */
-export async function fetchDefault(input: {
+export async function fetchDefault(
+  input: Omit<Parameters<typeof fetchBranch>[0], "branch"> & { defaultBranch: string },
+): Promise<string> {
+  return fetchBranch({ ...input, branch: input.defaultBranch });
+}
+
+/** A branch's version where the project lives, fetched into `ref`. */
+async function fetchBranch(input: {
   repoDir: string;
-  defaultBranch: string;
+  branch: string;
   ref: string;
   remote?: string;
   timeoutMs?: number;
@@ -908,7 +915,7 @@ export async function fetchDefault(input: {
       "--quiet",
       "--no-tags",
       input.remote ?? "origin",
-      `+refs/heads/${input.defaultBranch}:${input.ref}`,
+      `+refs/heads/${input.branch}:${input.ref}`,
     ],
     input.timeoutMs,
   );
@@ -930,28 +937,30 @@ export async function batchVersionIn(input: {
   remote?: string;
   timeoutMs?: number;
 }): Promise<string | undefined | null> {
-  if (!(await readable(input.repoDir, input.head))) {
-    const fetched = await readRemote(
-      input.repoDir,
-      [
-        "fetch",
-        "--quiet",
-        "--no-tags",
-        input.remote ?? "origin",
-        `+refs/heads/${input.branch}:${BUILT_REF}`,
-      ],
-      input.timeoutMs,
-    )
-      .then(() => git(input.repoDir, ["rev-parse", "--verify", `${BUILT_REF}^{commit}`]))
-      .catch(unread);
-    if (fetched !== input.head) return null;
-  }
+  if (!(await headHere(input))) return null;
   const defaultTip = await fetchDefault({ ...input, ref: BUILT_DEFAULT_REF }).catch(unread);
   if (!defaultTip) return null;
   const unmerged: string[] = [];
   for (const version of input.versions)
     if (!(await contains(input.repoDir, defaultTip, version))) unmerged.push(version);
   return nearestAncestor(input.repoDir, input.head, unmerged);
+}
+
+/**
+ * Whether this clone holds a change's version `head`, fetching its branch where
+ * it does not. False when the branch is no longer there; a fetch the time limit
+ * cut throws (`unread`).
+ */
+export async function headHere(input: {
+  repoDir: string;
+  branch: string;
+  head: string;
+  remote?: string;
+  timeoutMs?: number;
+}): Promise<boolean> {
+  if (await readable(input.repoDir, input.head)) return true;
+  const fetched = await fetchBranch({ ...input, ref: BUILT_REF }).catch(unread);
+  return fetched === input.head;
 }
 
 /** A missing merge base is an expected Git result, unlike an unreadable commit. */
@@ -1025,7 +1034,7 @@ async function baseOf(
  * batch's version may be held whole by none, so its own work is looked for
  * first (`ownLanding`).
  */
-async function landedUnder(
+export async function landedUnder(
   repoDir: string,
   head: string,
   version: string,
@@ -1187,7 +1196,7 @@ async function ownClash(
   /** As `CombineInput.regenerates`. */
   regenerates?: boolean,
 ) {
-  const onto = from ? await rebased(repoDir, ours, from) : ours;
+  const onto = from ? await holdingBase(repoDir, ours, from) : ours;
   return (await settledTree(repoDir, onto, theirs, regenerates)) === null;
 }
 

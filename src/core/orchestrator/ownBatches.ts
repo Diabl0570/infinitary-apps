@@ -9,6 +9,7 @@ import {
 import { type Said, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { Batches, type BatchesOptions } from "../batches/batches";
+import { headHere } from "../batches/combine";
 import { StalledBatches } from "../batches/stalled";
 import type { WorkflowRun } from "../forge";
 import { currentRequest } from "../session/requestLimit";
@@ -17,6 +18,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
+import { unnamedBase } from "./baseFollow";
 import { approvalReview, batchTakes } from "./batchMembership";
 import type { ChangePresentations } from "./changePresentations";
 import { BATCH_SENT_BACK_WORDS, type RunBatchFacts } from "./deliveryWakes";
@@ -86,7 +88,10 @@ export function createOwnBatches(owners: {
   /** The open batch's checks reading changed (`Batches.checksReading`). */
   checksRead?: (repoId: string) => void;
   /** The combine, the push and the read of merged commits; git's own where left out. */
-  git?: Pick<BatchesOptions, "combine" | "push" | "landed" | "branchName" | "leftovers">;
+  git?: Pick<
+    BatchesOptions,
+    "combine" | "push" | "landed" | "branchName" | "leftovers" | "unnamedBase"
+  >;
   /**
    * What the stuck rule reads (`batchHoldState`): `batches.list`'s answer
    * and the board's rows, or null before the board is read. Absent, no
@@ -148,12 +153,18 @@ export function createOwnBatches(owners: {
     }
     return "checking" as const;
   };
-  /** Every version the task under a change pushed: the change may have been built on any of them. */
+  /**
+   * Every version the task under a change pushed: the change may have been built on any of them.
+   * That task is the one the change's record names or, where it names none, the one its branch
+   * was found to sit on (`unnamedBase`).
+   */
   const parentVersions = (change: BatchChange): string[] => {
     const builtOn = tasks.graph.startedOn(tasks.get(change.taskId));
-    if (!builtOn) return [];
-    const pushed = tasks.changeFor(builtOn.task.id)?.versions ?? [];
-    return [...new Set([builtOn.head, ...pushed.map((version) => version.head)])];
+    const under = builtOn?.task.id ?? change.after;
+    const pushed = (under && tasks.changeFor(under)?.versions) || [];
+    return [
+      ...new Set([...(builtOn ? [builtOn.head] : []), ...pushed.map((version) => version.head)]),
+    ];
   };
   const batches = new Batches({
     repos: owners.repos,
@@ -237,14 +248,26 @@ export function createOwnBatches(owners: {
       const record = tasks.get(taskId);
       return record ? TaskGraph.mergedAt(record) : undefined;
     },
+    unnamedBase: async (change, repo) => {
+      const record = tasks.get(change.taskId);
+      if (!record) return undefined;
+      const { path: repoDir, origin } = repo;
+      const { branch, head } = change;
+      if (!(await headHere({ repoDir, branch, head, ...(origin ? { remote: origin } : {}) })))
+        return null;
+      return unnamedBase(tasks, record, repoDir, head, owners.repos);
+    },
     unmergedBase: (change) => {
-      const builtOn = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));
-      if (!builtOn || !TaskService.isClosed(builtOn.task)) return undefined;
-      // The change may have been brought onto a newer version its base's approval covered.
-      const approval = builtOn.task.delivery?.mergeAuthorization;
-      return [
-        ...new Set([builtOn.head, ...(approval ? [TaskGraph.newestApproved(approval)] : [])]),
-      ];
+      const recorded = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));
+      const base = recorded?.task ?? (change.after ? tasks.get(change.after) : undefined);
+      if (!base || !TaskService.isClosed(base) || TaskGraph.mergedAt(base)) return undefined;
+      // The change may have been brought onto a newer version its base's approval covered, and one
+      // whose record names no base (`unnamedBase`) may hold any version that task pushed.
+      const approval = base.delivery?.mergeAuthorization;
+      const versions = recorded
+        ? [recorded.head]
+        : (tasks.changeFor(base.id)?.versions ?? []).map((version) => version.head);
+      return [...new Set([...versions, ...(approval ? [TaskGraph.newestApproved(approval)] : [])])];
     },
     mergedBase: (change) => {
       const builtOn = tasks.graph.startedOn(tasks.get(change.taskId));
