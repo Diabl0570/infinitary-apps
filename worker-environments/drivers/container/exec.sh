@@ -84,6 +84,7 @@ done
 sweep "$1" KILL
 exit 0
 '
+<<<<<<< HEAD
 # Its input ends when this program is killed outright, with its whole group or
 # alone, as an agent's client stops a command: it then sweeps from inside,
 # where no kill here reaches it. A line of input first says the command ended
@@ -98,6 +99,14 @@ for turn in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
 done
 '
 sweep() { "$runtime" exec "$container" /bin/sh -c "$SWEEP" workenv "$tag" </dev/null >/dev/null 2>&1; }
+=======
+# As the command's own user: root in a container without every capability can
+# neither read nor end another user's processes.
+sweep() {
+  "$runtime" exec ${user:+--user "$user"} "$container" /bin/sh -c "$SWEEP" workenv "$tag" \
+    </dev/null >/dev/null 2>&1
+}
+>>>>>>> e1ed9084d3 (fix(environments): end a contained command as the user it runs as)
 
 stop() {
   trap '' TERM INT HUP
