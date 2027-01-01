@@ -1898,6 +1898,8 @@ Hashing the listed files gives the turn back the same way (`fullCopy`), since a 
 A full copy and every look wait until that first list is whole: it then reads each file before a full copy does, so a change the watch missed after the full copy read a file still differs from the list at the next look.
 A task that makes or deletes whole project trees changes hundreds of thousands of files at once, so no part of a burst takes the main thread for longer the more files it holds.
 Each thread hands over at most `CHANGED_PER_MESSAGE` paths and sends the next only once the main thread read the last, since every message already there is read in the same turn.
+The watch's thread ends only once its last name was read,
+though every folder it watched is gone.
 The main thread notes the named files for `WALK_SLICE_MS` a turn (`flush`, `src/core/standby/stream.ts`), and the wait before an act counts every file named before it.
 How each copy stands is told at once when its state changes,
 and how much waits or crossed at most every 250 ms,
@@ -3399,6 +3401,7 @@ A link that expires with nothing paired stops the listener.
   and a stream begun anew;
   and a stream begun anew while a batch is read or on its way,
   at each of 20 turns,
+  reads no kept change of the old one,
   takes the copy whole at once,
   never in sync on the old one's answer.
 - `src/core/standby/keeper.bounded.test.ts`:
@@ -3461,6 +3464,7 @@ A link that expires with nothing paired stops the listener.
   "the watch's own thread,
   which only a Linux home opens":
   a large removal is named a part a turn,
+  to its last file even when the watched folder itself goes and the thread ends with it;
   and a thread none of whose folders could be watched ends,
   so it is opened again.
 - `src/core/standby/pinnedCopy.test.ts`: a bounded check on real SQLite that a database copied from a read pinned in one turn holds exactly what it held in that turn, for every subset of the six places a save can fall in a copy of six turns, each with and without a checkpoint after the save.

@@ -135,51 +135,62 @@ describe.skipIf(process.platform !== "linux")(
   "the watch's own thread, which only a Linux home opens",
   () => {
     // Every message already there is read in one turn: a removed tree's names, sent all at once, held the main thread.
-    it("names a large removal a part a turn, never the next before the main thread's other work had its turn", async () => {
-      const crewmates = tasksFolder();
-      const files: string[] = [];
-      // Few enough that Linux keeps every event of the removal, up to four a file, until the thread reads it.
-      for (let file = 0; file < CHANGED_PER_MESSAGE * 3; file++)
-        files.push(join(crewmates, "t1", "evidence", `run-${file}.log`));
-      for (const abs of files) writeFileSync(abs, "ok\n");
-      const opened: Opened = { heard: new Set(), lost: 0, failed: [] };
-      const turns = countTurns();
-      closing.push(turns.stop);
-      const parts: { turn: number; paths: number }[] = [];
-      let removed = false;
-      let held = false;
-      const into = heardInto(opened);
-      const thread = new WatchThread(
-        [{ dir: crewmates, recursive: true, inTasks: true }],
-        [...SKIPPED_IN_TASK],
-        {
-          ...into,
-          touched: (paths) => {
-            parts.push({ turn: turns.now(), paths: paths.length });
-            into.touched(paths);
-            if (!removed || held) return;
-            // Held once while the thread runs on: a part it sent unasked is then there for this same turn, however the two happen to run.
-            held = true;
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+    it.each([
+      ["files in the watched folder", false],
+      ["the watched folder itself, which ends the thread", true],
+    ])(
+      "names a large removal a part a turn, never the next before the main thread's other work had its turn: %s",
+      async (_what, whole) => {
+        const crewmates = tasksFolder();
+        const files: string[] = [];
+        // Few enough that Linux keeps every event of the removal, up to four a file, until the thread reads it.
+        for (let file = 0; file < CHANGED_PER_MESSAGE * 3; file++)
+          files.push(join(crewmates, "t1", "evidence", `run-${file}.log`));
+        for (const abs of files) writeFileSync(abs, "ok\n");
+        const opened: Opened = { heard: new Set(), lost: 0, failed: [] };
+        const turns = countTurns();
+        closing.push(turns.stop);
+        const parts: { turn: number; paths: number }[] = [];
+        let removed = false;
+        let held = false;
+        const into = heardInto(opened);
+        const thread = new WatchThread(
+          [{ dir: crewmates, recursive: true, inTasks: true }],
+          [...SKIPPED_IN_TASK],
+          {
+            ...into,
+            touched: (paths) => {
+              parts.push({ turn: turns.now(), paths: paths.length });
+              into.touched(paths);
+              if (!removed || held) return;
+              // Held once while the thread runs on: a part it sent unasked is then there for this same turn, however the two happen to run.
+              held = true;
+              Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+            },
           },
-        },
-        (why) => opened.failed.push(why),
-      );
-      closing.push(() => thread.close());
-      await heardWrite(opened, join(crewmates, "t1", "evidence", "first.log"));
-      opened.heard.clear();
-      for (const abs of files) rmSync(abs);
-      removed = true;
-      await vi.waitFor(
-        () => expect(files.filter((abs) => !opened.heard.has(abs))).toHaveLength(0),
-        {
-          interval: 10,
-        },
-      );
-      expect(Math.max(...parts.map((part) => part.paths))).toBeLessThanOrEqual(CHANGED_PER_MESSAGE);
-      expect(new Set(parts.map((part) => part.turn)).size).toBe(parts.length);
-      expect(opened.failed).toEqual([]);
-    });
+          (why) => opened.failed.push(why),
+        );
+        closing.push(() => thread.close());
+        await heardWrite(opened, join(crewmates, "t1", "evidence", "first.log"));
+        opened.heard.clear();
+        if (whole) rmSync(crewmates, { recursive: true });
+        else for (const abs of files) rmSync(abs);
+        removed = true;
+        await vi.waitFor(
+          () => expect(files.filter((abs) => !opened.heard.has(abs))).toHaveLength(0),
+          {
+            interval: 10,
+          },
+        );
+        expect(Math.max(...parts.map((part) => part.paths))).toBeLessThanOrEqual(
+          CHANGED_PER_MESSAGE,
+        );
+        expect(new Set(parts.map((part) => part.turn)).size).toBe(parts.length);
+        await vi.waitFor(() =>
+          expect(opened.failed).toEqual(whole ? ["the watch thread ended (0)"] : []),
+        );
+      },
+    );
 
     it("ends once none of its folders could be watched, so the stream opens it again", async () => {
       const opened: Opened = { heard: new Set(), lost: 0, failed: [] };

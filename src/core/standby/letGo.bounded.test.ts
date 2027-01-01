@@ -31,8 +31,8 @@ vi.mock("./watchThread", async (load) => ({
   },
 }));
 
-/** While full, the disk takes no new file, as one with no room left. */
-const disk = vi.hoisted(() => ({ full: false, refused: 0 }));
+/** While full, the disk takes no new file, as one with no room left; `read` is each kept change read from it. */
+const disk = vi.hoisted(() => ({ full: false, refused: 0, read: [] as string[] }));
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
   const writeFileSync = ((...args: Parameters<typeof actual.writeFileSync>) => {
@@ -42,7 +42,12 @@ vi.mock("node:fs", async (load) => {
     }
     return actual.writeFileSync(...args);
   }) as typeof actual.writeFileSync;
-  return { ...actual, writeFileSync };
+  const readFileSync = ((...args: Parameters<typeof actual.readFileSync>) => {
+    const path = String(args[0]);
+    if (/[\\/]standby-stream[\\/]log[\\/]/.test(path)) disk.read.push(path);
+    return actual.readFileSync(...args);
+  }) as typeof actual.readFileSync;
+  return { ...actual, readFileSync, writeFileSync };
 });
 
 const opened: (() => void)[] = [];
@@ -333,20 +338,28 @@ describe("a kept change another copy still needs", () => {
     at.s.name("one", true);
     const inSync = () => vi.waitFor(() => expect(at.inSync()).toBe(true), { interval: 1 });
     await inSync();
+    const readBefore = new Set<number>();
     for (let turns = 0; turns < 20; turns++) {
       one.reach = false;
       at.hear();
       for (let change = 0; change < 8; change++) at.save();
+      disk.read.length = 0;
       one.reach = true;
       at.hear();
       for (let waited = 0; waited < turns; waited++) await turn();
+      readBefore.add(disk.read.length);
+      disk.read.length = 0;
       at.loseSave();
       await inSync();
+      // A kept file goes a moment later, so reading it would fail only now and then.
+      expect(disk.read, `read after the stream lost ${turns} turns in`).toEqual([]);
       expect(
         at.logged.filter((line) => line.startsWith("keeping a copy")),
         `lost ${turns} turns after the copy came back`,
       ).toEqual([]);
       expect(one.fulls, `full copies, the last after ${turns} turns`).toBe(turns + 2);
     }
+    // The stream was lost with none of the batch read, with all of it and at each change between.
+    expect([...readBefore].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });

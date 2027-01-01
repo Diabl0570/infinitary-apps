@@ -94,13 +94,15 @@ let since = 0;
 let unread = false;
 let ending = false;
 function send() {
-  if (unread || batch.size === 0) return;
+  if (unread) return;
+  if (batch.size === 0) return parentPort.unref();
   const paths = [];
   for (const abs of batch) {
     batch.delete(abs);
     if (paths.push(abs) === ${CHANGED_PER_MESSAGE}) break;
   }
   unread = true;
+  parentPort.ref();
   parentPort.postMessage({ kind: "touched", paths });
 }
 function read() {
@@ -112,7 +114,8 @@ function turnEnded() {
   send();
 }
 parentPort.on("message", read);
-// A listener keeps the thread alive, and one whose watches all failed must end to be opened again.
+// A listener keeps the thread alive, and one whose watches are all gone must end to be opened again.
+// Only a part not yet read holds it, since the names still here would end with the thread.
 parentPort.unref();
 // Persistent: the thread's own loop lives only as long as its watches keep it, and the main thread unrefs the thread.
 openWatches(require("node:fs"), require("node:path"), workerData.places, workerData.skipped, true, {
