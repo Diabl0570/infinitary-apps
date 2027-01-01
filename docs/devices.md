@@ -1867,6 +1867,8 @@ A read of the database, begun in the turn that read the log to its end and held 
 A fold the thread failed runs on the main thread instead, right after the next read of the log in the same turn.
 A log that began again unread anyway starts a new stream.
 So does a change the home cannot keep on its disk, or a turn that could not read the record's changes: every copy then takes a full copy rather than miss one.
+A batch still being read or on its way then is dropped with the old stream,
+and its answer counts for nothing (`sendBatch`).
 Any other file of the record is a change when the watch on the record's folders names it, or when the look over the whole record, a minute after the last one ended, finds it changed: a file that only grew sends what it added, any other its whole content, and another database its own consistent copy, taken with SQLite's backup.
 What the home keeps of each file a copy holds is its size and SHA-256 alone, so a record of a million files costs the home a few hundred bytes a file, never its last bytes.
 A file that only grew is told by its last 4 KB and the hash's state at its end, kept only for the `ENDINGS_KEPT`, 1,024, file contents the home read or saw grow most recently and shared by every copy (`Endings`, `src/core/standby/known.ts`): the home then reads and hashes only what the file added.
@@ -3390,11 +3392,15 @@ A link that expires with nothing paired stops the listener.
   100,000 file changes and 2,000 database changes that waited while full copies failed go over many turns of the main thread once one succeeds,
   and kept changes go so when the failing copy is turned off or the stream begins anew;
   what a stop left on its way out is removed at the next start;
-  and a bounded check that a kept change is there for every copy that still needs it,
+  a bounded check that a kept change is there for every copy that still needs it,
   for every order of saves,
   two copies going and coming back,
   each turned off and on,
-  and a stream begun anew.
+  and a stream begun anew;
+  and a stream begun anew while a batch is read or on its way,
+  at each of 20 turns,
+  takes the copy whole at once,
+  never in sync on the old one's answer.
 - `src/core/standby/keeper.bounded.test.ts`:
   a bounded check on real files that a full copy after one given up holds exactly what was listed last and keeps no blob it does not name,
   for every pair of six small records,

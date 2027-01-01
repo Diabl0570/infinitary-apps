@@ -60,7 +60,8 @@ type Computer = {
   fulls: number;
 };
 
-function home(ids: string[]) {
+/** With `manyTurns` the home gives up its turn at every step it may, and a batch takes one to cross. */
+function home(ids: string[], manyTurns = false) {
   const userData = scratchDir("infinitary-standby-let-go-");
   const stagingDir = join(scratchDir("infinitary-standby-let-go-staging-"), "standby-stream");
   const db = new Database(join(userData, "firstmate.db"));
@@ -83,6 +84,7 @@ function home(ids: string[]) {
     claudeDir: null,
     stagingDir,
     watchApart: false,
+    ...(manyTurns ? { walkSliceMs: 0 } : {}),
     pagesDatabases: () => [{ path: "firstmate.db", connection: () => db }],
     inReach: (id) => there(id)?.reach ?? false,
     speaksCopy: (id) => there(id)?.reach ?? false,
@@ -110,6 +112,7 @@ function home(ids: string[]) {
         return { ok: true };
       }
       if (channel === STANDBY_APPLY_ORDER) {
+        if (manyTurns) await turn();
         if (copy.stream !== order.stream || copy.seq !== order.from)
           return { ok: false, stream: copy.stream, seq: copy.seq };
         copy.seq = order.through as number;
@@ -320,5 +323,30 @@ describe("a kept change another copy still needs", () => {
         at.save();
         await settle(`${order.join(", ")}${apart ? ", a turn apart" : ""}`);
       }
+  });
+
+  it("is not read any more once the stream begins anew, however far the home is in reading a batch of them", async () => {
+    const at = home(["one"], true);
+    const [one] = at.computers;
+    if (!one) throw new Error("no computer");
+    at.s.start();
+    at.s.name("one", true);
+    const inSync = () => vi.waitFor(() => expect(at.inSync()).toBe(true), { interval: 1 });
+    await inSync();
+    for (let turns = 0; turns < 20; turns++) {
+      one.reach = false;
+      at.hear();
+      for (let change = 0; change < 8; change++) at.save();
+      one.reach = true;
+      at.hear();
+      for (let waited = 0; waited < turns; waited++) await turn();
+      at.loseSave();
+      await inSync();
+      expect(
+        at.logged.filter((line) => line.startsWith("keeping a copy")),
+        `lost ${turns} turns after the copy came back`,
+      ).toEqual([]);
+      expect(one.fulls, `full copies, the last after ${turns} turns`).toBe(turns + 2);
+    }
   });
 });

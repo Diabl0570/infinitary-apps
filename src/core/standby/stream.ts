@@ -1292,6 +1292,8 @@ export class StandbyStream {
     const turn = turnTaker(this.host.walkSliceMs);
     for (const entry of batch) {
       await turn();
+      // The stream began anew meanwhile, and these changes' kept files went with the old one.
+      if (follower.ack !== ack) return;
       // Stopping early is safe: an entry left out is sent in the next batch,
       // and a later touch of the same file is still ahead of the copy.
       if (bytes >= PIECE) break;
@@ -1330,6 +1332,8 @@ export class StandbyStream {
         { stream: this.stream, from: ack, through: last, at: lastAt, changes },
       ]),
     );
+    // An answer to the old stream's order says nothing of the new one.
+    if (follower.ack !== ack) return;
     if (!answer.ok) {
       follower.ack = null;
       throw new Error("its copy is not where the home thought; it is asked where it is");
