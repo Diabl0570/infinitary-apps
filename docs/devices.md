@@ -1905,6 +1905,10 @@ modification time and change time,
 once it had stood so for two seconds (`SAME_TICK_MS`),
 since a write within one tick of the disk's clock keeps all three.
 A named log of another database is always a change, since the database's own file stands still while its log grows.
+A folder removed and made again before its removal is sent has its files' changes waiting too, some of them ahead of its own.
+Those bring what it holds,
+so a removal is sent for a folder's path only while no folder stands there or an empty one,
+or while the copy still holds a plain file of that name (`fileChange`).
 The home keeps the changes on its own disk, in `standby-stream/` beside the record and never part of it, until every copy has them, but never more than a full copy's size.
 The staged copies wait in the same folder,
 which the home clears as it starts,
@@ -3412,7 +3416,7 @@ A link that expires with nothing paired stops the listener.
   and a bounded check that a look finds exactly the files that differ from what was last known,
   for every case of two files each gone or in one of three readings at the listing and at the look,
   the first with or without a reading the home sent between.
-- `src/core/standby/standby.test.ts`,
+- `src/core/standby/manyFiles.test.ts`,
   "many files named at once,
   and named again":
   a file named again and again while a copy waits is one change,
@@ -3425,8 +3429,12 @@ A link that expires with nothing paired stops the listener.
   a file changed after one copy took it,
   and after another's full copy read it,
   reaches both;
-  and the home's other work has its turn between files,
-  while the wait before an act and a full copy begun meanwhile still end with every file on the copy.
+  the home's other work has its turn between files,
+  while the wait before an act and a full copy begun meanwhile still end with every file on the copy;
+  and a folder made again while its files' changes wait keeps them on every copy,
+  with one copy or two,
+  and with a full copy under way,
+  as does one that took a file's name.
 - `src/core/standby/waiting.test.ts`:
   the changes waiting read as a plain list would after every step of adding,
   giving and letting go,
